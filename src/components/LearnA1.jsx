@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import PracticeBanner from './PracticeBanner.jsx';
 import units from '../data/a1-course.json';
+import reviewQuestions from '../data/a1-unit-review.js';
 import { courseTopics, extraLessons, grammarNotes, writingPractice } from '../data/a1-grammar.js';
 import { speakGerman } from '../germanSpeech.js';
 import { readLocal, writeLocal } from '../useAccount.js';
 
 const course = units.flatMap((unit, index) => [
   ...unit.lessons.flatMap(lesson => [lesson, ...(extraLessons[lesson.id] ?? [])]),
-  { id: 'review-' + (index + 1), title: 'Unit practice', practice: unit.review, task: unit.task },
+  { id: 'review-' + (index + 1), title: 'Unit practice', practice: [...unit.review, ...reviewQuestions[index]], task: unit.task, previousQuestionCount: unit.review.length },
 ].map(lesson => ({ ...lesson, unit, number: index + 1 })));
 
 const lessonsById = new Map(course.map(lesson => [lesson.id, lesson]));
@@ -58,7 +59,13 @@ export default function LearnA1({ lessonId, learner }) {
 
   function finish(score) {
     const saved = readResults(storageKey);
-    const updated = { ...results, ...saved, [lesson.id]: Math.max(score, results[lesson.id] ?? 0, saved[lesson.id] ?? 0) };
+    const total = lesson.practice.length;
+    const scores = [results[lesson.id], saved[lesson.id]].map(value => {
+      const previous = resultScore(lesson, value);
+      return previous?.total === total ? previous.correct : 0;
+    });
+    const best = Math.max(score, ...scores);
+    const updated = { ...results, ...saved, [lesson.id]: lesson.previousQuestionCount ? { correct: best, total } : best };
     setResults(updated);
     setStorageError(!writeLocal(storageKey, updated));
   }
@@ -92,9 +99,7 @@ export default function LearnA1({ lessonId, learner }) {
                   <a href={'#learn/' + item.id} aria-current={lesson?.id === item.id ? 'page' : undefined}
                     onClick={() => selectTopic(item.id)}>
                     <span>{item.title}</span>
-                    {Object.hasOwn(results, item.id) && <small aria-label={results[item.id] + ' of ' + item.practice.length + ' correct, best score'}>
-                      {results[item.id]}/{item.practice.length}
-                    </small>}
+                    <BestScore score={resultScore(item, results[item.id])} />
                   </a>
                 </li>)}
               </ul>
@@ -226,6 +231,19 @@ function Listening({ text }) {
       </details>
     </div>
   );
+}
+
+function resultScore(lesson, value) {
+  if (typeof value === 'number') {
+    return { correct: value, total: lesson.previousQuestionCount ?? lesson.practice.length };
+  }
+  return value;
+}
+
+function BestScore({ score }) {
+  if (!score) return null;
+  const { correct, total } = score;
+  return <small aria-label={correct + ' of ' + total + ' correct, best score'}>{correct}/{total}</small>;
 }
 
 function readResults(storageKey) {
