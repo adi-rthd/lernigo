@@ -196,7 +196,7 @@
     "lessons": [
       {
         "id": "present-tense",
-        "title": "Change the verb to match the person",
+        "title": "Regular verbs in the present tense",
         "rule": "For regular verbs like wohnen, remove -en and add an ending: ich -e, du -st, er/sie/es -t, wir -en, ihr -t, sie/Sie -en. A few common verbs, such as sprechen, also change their stem in some forms. Learn du sprichst and er/sie spricht as examples.",
         "examples": [
           [
@@ -570,7 +570,7 @@
     "lessons": [
       {
         "id": "accusative",
-        "title": "Why is it den or einen Kaffee?",
+        "title": "Accusative: den or einen Kaffee?",
         "rule": "A direct object in these examples is the thing you drink, eat, or order. For a masculine direct object, der becomes den and ein becomes einen. Feminine and neuter articles keep the same forms shown in Unit 3: die/eine and das/ein. The definite plural stays die.",
         "examples": [
           [
@@ -798,7 +798,7 @@
       },
       {
         "id": "separable-verbs",
-        "title": "Describe your routine with separable verbs",
+        "title": "Separable verbs (trennbare Verben)",
         "rule": "In a simple main clause, the prefix of a separable verb goes to the end. With aufstehen, write Ich stehe … auf. If you start with a time phrase, the conjugated verb still occupies the second position, so the subject follows it.",
         "examples": [
           [
@@ -911,7 +911,7 @@
       },
       {
         "id": "modal-verbs",
-        "title": "Say what you can, want to, or must do",
+        "title": "Modal verbs and the sentence bracket",
         "rule": "Können expresses ability or possibility, wollen expresses intention, and müssen expresses necessity. With ich, use kann, will, or muss. In a simple statement, the modal is the conjugated verb and the other verb goes at the end in its infinitive form.",
         "examples": [
           [
@@ -1336,7 +1336,7 @@
     "lessons": [
       {
         "id": "dative-articles",
-        "title": "Recognize basic dative articles",
+        "title": "Dative articles and endings",
         "rule": "In the dative, der and das usually become dem, die for one feminine noun becomes der, and plural die becomes den. A plural noun often also gets an -n if it can take one, as in mit den Kindern. Learn the form in short phrases.",
         "examples": [
           [
@@ -1864,7 +1864,7 @@
       },
       {
         "id": "review-writing",
-        "title": "Write a short message",
+        "title": "Write an informal email or message",
         "rule": "Start with a greeting. Cover each point the prompt asks for in a short sentence, then close with your name. To move a meeting, say when you can’t come and suggest a different time.",
         "examples": [
           [

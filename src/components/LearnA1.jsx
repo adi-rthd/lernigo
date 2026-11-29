@@ -1,13 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import PracticeBanner from './PracticeBanner.jsx';
 import units from '../data/a1-course.json';
+import { courseTopics, extraLessons, grammarNotes, writingPractice } from '../data/a1-grammar.js';
 import { speakGerman } from '../germanSpeech.js';
 import { readLocal, writeLocal } from '../useAccount.js';
 
 const course = units.flatMap((unit, index) => [
-  ...unit.lessons,
+  ...unit.lessons.flatMap(lesson => [lesson, ...(extraLessons[lesson.id] ?? [])]),
   { id: 'review-' + (index + 1), title: 'Unit practice', practice: unit.review, task: unit.task },
 ].map(lesson => ({ ...lesson, unit, number: index + 1 })));
+
+const lessonsById = new Map(course.map(lesson => [lesson.id, lesson]));
+const courseDescription = 'Build German sentences, conjugate verbs, choose the right case, and practise writing everyday messages.';
 
 function progressKey(learner) {
   return 'lernigo:learn-a1:' + learner;
@@ -19,7 +23,7 @@ export function HomeA1({ learner }) {
       <CourseProgress results={readResults(progressKey(learner))}>
         <header className="a1-overview-heading">
           <h2 id="home-a1-title"><a href="#learn">Learn A1</a></h2>
-          <p>Learn everyday German with short explanations, examples, and practice.</p>
+          <p>{courseDescription}</p>
         </header>
       </CourseProgress>
     </section>
@@ -102,13 +106,14 @@ export default function LearnA1({ lessonId, learner }) {
         <div className="intro a1-intro">
           {lesson && <p className="kicker">Unit {lesson.number} · {lesson.unit.title}</p>}
           <h1 tabIndex={-1} ref={heading}>{lesson?.title ?? 'Learn A1'}</h1>
-          {!lesson && <p>Learn everyday German with short explanations, examples, and practice.</p>}
+          {!lesson && <p>{courseDescription}</p>}
           <a className="outline exam-course-link" href="#exam">A1 Exam prep</a>
         </div>
         {lesson ? <>
           {lesson.rule && <div className="panel a1-card">
             <h2>The rule</h2>
             <p>{lesson.rule}</p>
+            {grammarNotes[lesson.id] && <GrammarTable notes={grammarNotes[lesson.id]} />}
             {lesson.examples.length > 0 && <dl className="a1-examples">
               {lesson.examples.map(([german, english]) => <div key={german}>
                 <dt lang="de">{german}</dt><dd>{english}</dd>
@@ -119,16 +124,30 @@ export default function LearnA1({ lessonId, learner }) {
           {lesson.task && <div className="panel a1-card">
             <h2>Try it yourself</h2><p>{lesson.task}</p>
           </div>}
+          {writingPractice[lesson.id] && <WritingPractice key={lesson.id} exercise={writingPractice[lesson.id]} />}
           <PracticeBanner inline />
           <Practice key={lesson.id} questions={lesson.practice} onFinish={finish} next={next} />
           {storageError && <p role="status">This browser couldn’t save your progress.</p>}
         </> : <>
           <CourseProgress results={results} />
           <div className="panel a1-card">
-            <h2>What you’ll learn</h2>
+            <h2>Grammar and writing</h2>
+            <div className="a1-course-topics">
+              {courseTopics.map(topic => <div key={topic.title}>
+                <h3>{topic.title}</h3>
+                <ul>
+                  {topic.lessons.map(id => <li key={id}>
+                    <a href={'#learn/' + id}>{lessonsById.get(id).title}</a>
+                  </li>)}
+                </ul>
+              </div>)}
+            </div>
+          </div>
+          <div className="panel a1-card">
+            <h2>Course units</h2>
             <dl className="a1-examples">
               {units.map((unit, i) => <div key={unit.title}>
-                <dt>Unit {i + 1} · {unit.title}</dt><dd>{unit.goal}</dd>
+                <dt><a href={'#learn/' + unit.lessons[0].id}>Unit {i + 1} · {unit.title}</a></dt><dd>{unit.goal}</dd>
               </div>)}
             </dl>
           </div>
@@ -136,6 +155,40 @@ export default function LearnA1({ lessonId, learner }) {
         </>}
       </div>
     </section>
+  );
+}
+
+function GrammarTable({ notes }) {
+  return (
+    <div className="a1-grammar">
+      <div className="a1-table-scroll" tabIndex={0} role="region" aria-label="Grammar patterns">
+        <table>
+          <thead><tr>{notes.headings.map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
+          <tbody>{notes.rows.map(row => <tr key={row.join('|')}>
+            <th scope="row">{row[0]}</th>
+            {row.slice(1).map((cell, index) => <td key={notes.headings[index + 1]}>{cell}</td>)}
+          </tr>)}</tbody>
+        </table>
+      </div>
+      <p>{notes.tip}</p>
+    </div>
+  );
+}
+
+function WritingPractice({ exercise }) {
+  return (
+    <div className="panel a1-card a1-writing">
+      <h2>Write your own message</h2>
+      <p>{exercise.prompt}</p>
+      <label className="field">Your German message
+        <textarea autoComplete="off" lang="de" rows={6} />
+      </label>
+      <details>
+        <summary>Show model and checklist</summary>
+        <p className="a1-model-message" lang="de">{exercise.model.join('\n')}</p>
+        <ul>{exercise.checks.map(check => <li key={check}>{check}</li>)}</ul>
+      </details>
+    </div>
   );
 }
 

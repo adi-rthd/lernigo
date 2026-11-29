@@ -605,6 +605,25 @@ dialog::backdrop { background: var(--backdrop); }
   .home-intro { flex-wrap: wrap; }
 }
 
+.a1-course-topics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.a1-course-topics > div { padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
+.a1-course-topics h3 { margin: 0; font-size: 1rem; }
+.a1-course-topics ul, .a1-writing ul { margin: 6px 0 0; padding-inline-start: 20px; }
+.a1-course-topics li + li { margin-top: 4px; }
+.a1-course-topics a, .a1-examples dt a { text-decoration: underline; text-underline-offset: .15em; }
+.a1-grammar, .a1-writing .field, .a1-writing details { margin-top: 12px; }
+.a1-table-scroll { overflow-x: auto; }
+.a1-grammar table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.a1-grammar th, .a1-grammar td { border: 1px solid var(--line); padding: 8px; text-align: start; overflow-wrap: normal; }
+.a1-grammar thead th, .a1-model-message { background: var(--tint); }
+.a1-table-scroll + p { margin-top: 8px; }
+.a1-model-message { margin-top: 8px; padding: 10px; border-radius: 8px; white-space: pre-line; }
+
 .exam-prep { width: min(100%, 740px); margin-inline: auto; }
 .exam-home { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
 .exam-course-link { margin-top: 12px; }
@@ -617,6 +636,6 @@ dialog::backdrop { background: var(--backdrop); }
 .exam-mock-audio { display: grid; gap: 6px; margin-top: 12px; }
 .exam-mock-audio audio { display: block; width: min(100%, 420px); color-scheme: light dark; }
 .exam-mock ul { margin: 6px 0 0; padding-inline-start: 20px; }
-.exam-task textarea { width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); font: inherit; font-size: max(16px, 1em); resize: vertical; }
+.a1-writing textarea, .exam-task textarea { width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); font: inherit; font-size: max(16px, 1em); resize: vertical; }
 .exam-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr)); gap: 8px 12px; }
 .exam-fields .field { margin: 0; }
