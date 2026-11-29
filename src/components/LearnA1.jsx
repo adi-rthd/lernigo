@@ -112,7 +112,6 @@ export default function LearnA1({ lessonId, learner }) {
           {lesson && <p className="kicker">Unit {lesson.number} · {lesson.unit.title}</p>}
           <h1 tabIndex={-1} ref={heading}>{lesson?.title ?? 'Learn A1'}</h1>
           {!lesson && <p>{courseDescription}</p>}
-          <a className="outline exam-course-link" href="#exam">A1 Exam prep</a>
         </div>
         {lesson ? <>
           {grammarReminders[lesson.id] && <GrammarReminder key={lesson.id} reminder={grammarReminders[lesson.id]} />}
@@ -136,6 +135,7 @@ export default function LearnA1({ lessonId, learner }) {
           {storageError && <p role="status">This browser couldn’t save your progress.</p>}
         </> : <>
           <CourseProgress results={results} />
+          <a className="outline exam-course-link" href="#exam">A1 Exam prep</a>
           <div className="panel a1-card">
             <h2>Grammar and writing</h2>
             <div className="a1-course-topics">

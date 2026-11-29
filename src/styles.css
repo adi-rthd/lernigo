@@ -686,7 +686,7 @@ dialog::backdrop { background: var(--backdrop); }
 
 .exam-prep { width: min(100%, 740px); margin-inline: auto; }
 .exam-home { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
-.exam-course-link { margin-top: 12px; }
+.exam-course-link { margin-bottom: 14px; }
 .exam-settings, .exam-task { display: grid; justify-items: start; gap: 12px; }
 .exam-task .a1-choices, .exam-task .a1-actions, .exam-task > .field, .exam-fields { width: 100%; margin: 0; }
 .exam-passage { width: 100%; background: var(--tint); padding: 12px; border-radius: 8px; }
