@@ -3,11 +3,17 @@ export const exams = {
     name: 'Goethe-Zertifikat A1',
     format: 'Listening about 20 min · Reading 25 min · Writing 20 min · Speaking 15 min',
     source: 'https://www.goethe.de/ins/de/en/m/prf/gzsd1/inf.html',
+    mock: 'https://www.goethe.de/pro/relaunch/prf/materialien/A1_sd1/sd_1_modellsatz.pdf',
+    mockLabel: 'Open model exam PDF',
+    materials: 'https://www.goethe.de/ins/de/en/prf/gzsd1/ueb.html',
+    materialsLabel: 'Listening audio and speaking video',
   },
   telc: {
     name: 'telc Deutsch A1',
     format: 'Listening about 20 min · Reading and writing 45 min together · Speaking about 15 min',
     source: 'https://www.telc.net/en/language-examinations/certificate-exams/german/start-german1-telc-german-a1/',
+    mock: 'https://www.telc.net/fileadmin/user_upload/mock_exams/Deutsch/telc_deutsch_a1.zip',
+    mockLabel: 'Download mock exam PDF and audio (ZIP)',
   },
 };
 

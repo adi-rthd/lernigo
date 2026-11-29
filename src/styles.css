@@ -613,6 +613,7 @@ dialog::backdrop { background: var(--backdrop); }
 .exam-passage { width: 100%; background: var(--tint); padding: 12px; border-radius: 8px; }
 .exam-passage h3 { margin: 0 0 8px; }
 .exam-source { text-decoration: underline; }
+.exam-mock ul { margin: 6px 0 0; padding-inline-start: 20px; }
 .exam-task textarea { width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); font: inherit; font-size: max(16px, 1em); resize: vertical; }
 .exam-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr)); gap: 8px 12px; }
 .exam-fields .field { margin: 0; }

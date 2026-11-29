@@ -30,6 +30,13 @@ export default function ExamPrep() {
         </label>
         <p>{exam.format}</p>
         <a className="exam-source" href={exam.source} target="_blank" rel="noopener noreferrer">Official {exam.name} format</a>
+        <div className="exam-mock">
+          <h2>Official mock exam</h2>
+          <ul>
+            <li><a className="exam-source" href={exam.mock} target="_blank" rel="noopener noreferrer">{exam.mockLabel}</a></li>
+            {exam.materials && <li><a className="exam-source" href={exam.materials} target="_blank" rel="noopener noreferrer">{exam.materialsLabel}</a></li>}
+          </ul>
+        </div>
         <label className="field">Practice skill
           <select value={skill} onChange={event => setSkill(event.target.value)}>
             {Object.entries(skills).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
