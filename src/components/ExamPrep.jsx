@@ -36,6 +36,10 @@ export default function ExamPrep() {
             <li><a className="exam-source" href={exam.mock} target="_blank" rel="noopener noreferrer">{exam.mockLabel}</a></li>
             {exam.materials && <li><a className="exam-source" href={exam.materials} target="_blank" rel="noopener noreferrer">{exam.materialsLabel}</a></li>}
           </ul>
+          {exam.listeningAudio && <div className="exam-mock-audio">
+            <p id="exam-mock-listening">Model exam listening audio · 17:08</p>
+            <audio controls preload="none" src={exam.listeningAudio} aria-labelledby="exam-mock-listening" />
+          </div>}
         </div>
         <label className="field">Practice skill
           <select value={skill} onChange={event => setSkill(event.target.value)}>

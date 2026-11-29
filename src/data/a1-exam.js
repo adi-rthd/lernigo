@@ -5,6 +5,7 @@ export const exams = {
     source: 'https://www.goethe.de/ins/de/en/m/prf/gzsd1/inf.html',
     mock: 'https://www.goethe.de/pro/relaunch/prf/materialien/A1_sd1/sd_1_modellsatz.pdf',
     mockLabel: 'Open model exam PDF',
+    listeningAudio: 'https://goethemp4s.akamaized.net/resources/files/mp477/pruefungstraining_1_hoeren_a1_erwachsene-v2.mp4',
     materials: 'https://www.goethe.de/ins/de/en/prf/gzsd1/ueb.html',
     materialsLabel: 'Listening audio and speaking video',
   },
