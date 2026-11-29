@@ -229,6 +229,7 @@ export const courseTopics = [
 
 export const grammarReminders = {
   'accusative-prepositions': {
+    compact: true,
     rows: [
       ['durch', 'through', 'durch den Tunnel'],
       ['für', 'for', 'für meinen Vater'],
@@ -242,6 +243,7 @@ export const grammarReminders = {
     ],
   },
   'dative-prepositions': {
+    compact: true,
     rows: [
       ['aus', 'from / out of', 'aus dem Haus'],
       ['bei', 'at / with', 'bei meiner Tante'],
@@ -257,6 +259,7 @@ export const grammarReminders = {
     ],
   },
   'describing-a-room': {
+    keyRule: 'Location (wo?) takes dative. Destination (wohin?) takes accusative.',
     rows: [
       ['an · auf · hinter', 'at / on · on top of · behind'],
       ['in · neben · über', 'in · next to · above'],
@@ -271,6 +274,7 @@ export const grammarReminders = {
     rows: [['der → den · ein → einen · kein → keinen', 'Masculine articles change in the accusative.', 'Ich kaufe einen Apfel.']],
   },
   negation: {
+    compact: true,
     rows: [
       ['nein', 'no, as an answer', 'Kommst du? — Nein.'],
       ['kein / keine', 'no / not a / not any before a noun', 'Ich habe keinen Stift.'],

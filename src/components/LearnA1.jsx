@@ -115,9 +115,9 @@ export default function LearnA1({ lessonId, learner }) {
           <a className="outline exam-course-link" href="#exam">A1 Exam prep</a>
         </div>
         {lesson ? <>
+          {grammarReminders[lesson.id] && <GrammarReminder key={lesson.id} reminder={grammarReminders[lesson.id]} />}
           {lesson.rule && <div className="panel a1-card">
             <h2>The rule</h2>
-            {grammarReminders[lesson.id] && <GrammarReminder reminder={grammarReminders[lesson.id]} />}
             <p>{lesson.rule}</p>
             {grammarNotes[lesson.id] && <GrammarTable notes={grammarNotes[lesson.id]} />}
             {lesson.examples.length > 0 && <dl className="a1-examples">
@@ -165,16 +165,25 @@ export default function LearnA1({ lessonId, learner }) {
 }
 
 function GrammarReminder({ reminder }) {
+  const examples = reminder.rows.filter(([, , example]) => example);
+
   return (
     <aside className="a1-reminder" aria-labelledby="a1-reminder-title">
-      <h3 id="a1-reminder-title">Remember this</h3>
-      <dl className="a1-reminder-rows">
-        {reminder.rows.map(([term, meaning, example]) => <div key={term}>
+      <h2 id="a1-reminder-title">Remember this</h2>
+      {reminder.keyRule && <p className="a1-reminder-rule">{reminder.keyRule}</p>}
+      <dl className="a1-reminder-rows" data-compact={reminder.compact}>
+        {reminder.rows.map(([term, meaning]) => <div key={term}>
           <dt lang="de">{term}</dt>
-          <dd>{meaning}{example && <span lang="de">{example}</span>}</dd>
+          <dd>{meaning}</dd>
         </div>)}
       </dl>
-      {reminder.notes?.map(([label, detail]) => <p key={label}><strong>{label}.</strong> {detail}</p>)}
+      {(examples.length > 0 || reminder.notes?.length > 0) && <details className="a1-reminder-details">
+        <summary>{examples.length > 0 ? 'Examples and usage' : 'See how it works'}</summary>
+        {examples.length > 0 && <ul lang="de">
+          {examples.map(([term, , example]) => <li key={term}>{example}</li>)}
+        </ul>}
+        {reminder.notes?.map(([label, detail]) => <p key={label}><strong>{label}.</strong> {detail}</p>)}
+      </details>}
     </aside>
   );
 }
