@@ -83,7 +83,8 @@ export default function App() {
   function changeTheme(next) {
     setTheme(next);
     document.documentElement.dataset.theme = next;
-    document.querySelector('meta[name="theme-color"]').content = next === 'dark' ? '#17201c' : '#f7f5ed';
+    const background = getComputedStyle(document.documentElement).getPropertyValue('--ivory').trim();
+    document.querySelector('meta[name="theme-color"]').content = background;
     try {
       localStorage.setItem('lernigo:theme', next);
     } catch {
@@ -191,6 +192,7 @@ export default function App() {
               <select value={theme} onChange={event => changeTheme(event.target.value)}>
                 <option value="light">Light</option>
                 <option value="dark">Dark</option>
+                <option value="monochrome">Black &amp; White</option>
               </select>
             </label>
             <label className="check">

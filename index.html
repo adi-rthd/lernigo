@@ -8,9 +8,11 @@
     <link rel="icon" type="image/svg+xml" href="/lernigo.svg">
     <script>
       try {
-        if (localStorage.getItem('lernigo:theme') === 'dark') {
-          document.documentElement.dataset.theme = 'dark';
-          document.querySelector('meta[name="theme-color"]').content = '#17201c';
+        const theme = localStorage.getItem('lernigo:theme');
+        const colors = { dark: '#17201c', monochrome: '#000000' };
+        if (Object.hasOwn(colors, theme)) {
+          document.documentElement.dataset.theme = theme;
+          document.querySelector('meta[name="theme-color"]').content = colors[theme];
         }
       } catch {}
     </script>
