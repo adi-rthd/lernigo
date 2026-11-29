@@ -494,9 +494,13 @@
       },
       {
         "id": "negation",
-        "title": "Say “no” or “not” in a sentence",
-        "rule": "Use kein to negate a noun that would take ein or have no article. The ending follows the noun’s gender, number and case. Use nicht to negate a description or an activity, as in nicht teuer or Ich arbeite heute nicht.",
+        "title": "No and not in German (nein, kein, nicht)",
+        "rule": "Nein means “no” as an answer. Kein means “no” or “not a / not any” before a noun that would normally take ein or no article. Its ending changes with gender, number and case (for example, eine Tasche becomes keine Tasche). Nicht means “not.” Use it to negate a description or an action, as in nicht teuer (not expensive) or Ich arbeite heute nicht (I’m not working today).",
         "examples": [
+          [
+            "Kommst du heute? — Nein.",
+            "Are you coming today? — No."
+          ],
           [
             "Ich habe keine Tasche.",
             "I don’t have a bag."
