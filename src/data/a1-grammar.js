@@ -226,3 +226,74 @@ export const courseTopics = [
   { title: 'Cases and prepositions', lessons: ['noun-articles', 'accusative', 'dative-articles', 'accusative-prepositions', 'dative-prepositions', 'describing-a-room', 'object-pronouns'] },
   { title: 'Writing', lessons: ['review-writing', 'formal-email'] },
 ];
+
+export const grammarReminders = {
+  'accusative-prepositions': {
+    rows: [
+      ['durch', 'through', 'durch den Tunnel'],
+      ['für', 'for', 'für meinen Vater'],
+      ['gegen', 'against', 'gegen den Wind'],
+      ['ohne', 'without', 'ohne einen Schlüssel'],
+      ['um', 'around / at a time', 'um den See · um acht Uhr'],
+    ],
+    notes: [
+      ['Also useful at A1', 'bis nächsten Montag (until next Monday). In bis zum Bahnhof, zu determines the case, so zum is zu + dem.'],
+      ['Other forms worth recognizing', 'den Fluss entlang (along the river) uses accusative when entlang follows the noun. Wider means “against” and is formal, as in wider seinen Willen (against his will).'],
+    ],
+  },
+  'dative-prepositions': {
+    rows: [
+      ['aus', 'from / out of', 'aus dem Haus'],
+      ['bei', 'at / with', 'bei meiner Tante'],
+      ['mit', 'with / by', 'mit dem Bus'],
+      ['nach', 'to / after', 'nach Bonn · nach dem Kurs'],
+      ['seit', 'since / for', 'seit einem Jahr'],
+      ['von', 'from', 'von meiner Schwester'],
+      ['zu', 'to', 'zur Schule'],
+    ],
+    notes: [
+      ['Also worth recognizing', 'ab helps give a starting point (ab dem ersten Mai), außer means “except” (außer mir), and gegenüber means “opposite” (gegenüber dem Hotel).'],
+      ['Common contractions', 'zum = zu + dem, zur = zu + der, vom = von + dem.'],
+    ],
+  },
+  'describing-a-room': {
+    rows: [
+      ['an · auf · hinter', 'at / on · on top of · behind'],
+      ['in · neben · über', 'in · next to · above'],
+      ['unter · vor · zwischen', 'under · in front of · between'],
+    ],
+    notes: [
+      ['Wo? (Where?) → dative', 'Das Handy liegt auf dem Tisch. The phone is already on the table.'],
+      ['Wohin? (To where?) → accusative', 'Ich lege das Handy auf den Tisch. The table is where I put it.'],
+    ],
+  },
+  accusative: {
+    rows: [['der → den · ein → einen · kein → keinen', 'Masculine articles change in the accusative.', 'Ich kaufe einen Apfel.']],
+  },
+  negation: {
+    rows: [
+      ['nein', 'no, as an answer', 'Kommst du? — Nein.'],
+      ['kein / keine', 'no / not a / not any before a noun', 'Ich habe keinen Stift.'],
+      ['nicht', 'not', 'Das ist nicht teuer.'],
+    ],
+  },
+  'sentence-order': {
+    rows: [
+      ['Heute lerne ich Deutsch.', 'In a statement the conjugated verb is second.'],
+      ['Lernst du heute Deutsch?', 'In a yes/no question the conjugated verb comes first.'],
+      ['Wann lernst du Deutsch?', 'In a W-question the question word normally comes first, then the verb.'],
+    ],
+  },
+  'separable-verbs': {
+    rows: [
+      ['Ich stehe früh auf.', 'The prefix goes to the end in a main-clause statement.'],
+      ['Ich muss früh aufstehen.', 'With a modal, the whole infinitive goes to the end.'],
+    ],
+  },
+  'modal-verbs': {
+    rows: [
+      ['Heute muss ich arbeiten.', 'Conjugate the modal. Leave the main verb in the infinitive at the end.'],
+      ['Kannst du morgen kommen?', 'In a yes/no question the conjugated modal comes first.'],
+    ],
+  },
+};

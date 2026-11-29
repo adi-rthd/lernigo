@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import PracticeBanner from './PracticeBanner.jsx';
 import units from '../data/a1-course.json';
 import reviewQuestions from '../data/a1-unit-review.js';
-import { courseTopics, extraLessons, grammarNotes, writingPractice } from '../data/a1-grammar.js';
+import { courseTopics, extraLessons, grammarNotes, grammarReminders, writingPractice } from '../data/a1-grammar.js';
 import { speakGerman } from '../germanSpeech.js';
 import { readLocal, writeLocal } from '../useAccount.js';
 
@@ -117,6 +117,7 @@ export default function LearnA1({ lessonId, learner }) {
         {lesson ? <>
           {lesson.rule && <div className="panel a1-card">
             <h2>The rule</h2>
+            {grammarReminders[lesson.id] && <GrammarReminder reminder={grammarReminders[lesson.id]} />}
             <p>{lesson.rule}</p>
             {grammarNotes[lesson.id] && <GrammarTable notes={grammarNotes[lesson.id]} />}
             {lesson.examples.length > 0 && <dl className="a1-examples">
@@ -160,6 +161,21 @@ export default function LearnA1({ lessonId, learner }) {
         </>}
       </div>
     </section>
+  );
+}
+
+function GrammarReminder({ reminder }) {
+  return (
+    <aside className="a1-reminder" aria-labelledby="a1-reminder-title">
+      <h3 id="a1-reminder-title">Remember this</h3>
+      <dl className="a1-reminder-rows">
+        {reminder.rows.map(([term, meaning, example]) => <div key={term}>
+          <dt lang="de">{term}</dt>
+          <dd>{meaning}{example && <span lang="de">{example}</span>}</dd>
+        </div>)}
+      </dl>
+      {reminder.notes?.map(([label, detail]) => <p key={label}><strong>{label}.</strong> {detail}</p>)}
+    </aside>
   );
 }
 

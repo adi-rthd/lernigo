@@ -652,6 +652,27 @@ dialog::backdrop { background: var(--backdrop); }
 .a1-course-topics ul, .a1-writing ul { margin: 6px 0 0; padding-inline-start: 20px; }
 .a1-course-topics li + li { margin-top: 4px; }
 .a1-course-topics a, .a1-examples dt a { text-decoration: underline; text-underline-offset: .15em; }
+.a1-reminder {
+  margin: 10px 0 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-inline-start: 4px solid var(--forest);
+  border-radius: 8px;
+  background: var(--tint);
+}
+.a1-reminder h3 { margin: 0; color: var(--forest-deep); font-size: 1rem; }
+.a1-reminder-rows { margin: 6px 0 0; }
+.a1-reminder-rows > div {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 6px 12px;
+  padding: 7px 0;
+}
+.a1-reminder-rows > div + div { border-top: 1px solid var(--line); }
+.a1-reminder-rows dt { font-weight: 700; }
+.a1-reminder-rows dd { margin: 0; }
+.a1-reminder-rows dd span { display: block; color: var(--muted); }
+.a1-reminder > p { margin-top: 8px; font-size: .9rem; }
 .a1-grammar, .a1-writing .field, .a1-writing details { margin-top: 12px; }
 .a1-table-scroll { overflow-x: auto; }
 .a1-grammar table { width: 100%; border-collapse: collapse; font-size: .9rem; }
