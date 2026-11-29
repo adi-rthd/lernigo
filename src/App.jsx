@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AccountDialog, ProfileSettings } from './components/Account.jsx';
 import Challenges from './components/Challenges.jsx';
+import ExamPrep from './components/ExamPrep.jsx';
 import Game from './components/Game.jsx';
 import LearnA1, { HomeA1 } from './components/LearnA1.jsx';
 import Practice from './components/Practice.jsx';
@@ -37,7 +38,7 @@ const navigation = [
 
 function currentPage() {
   const hash = location.hash.slice(1);
-  if (hash.startsWith('learn/')) return hash;
+  if (hash === 'exam' || hash.startsWith('learn/')) return hash;
   return navigation.some(([id]) => id === hash) ? hash : 'home';
 }
 
@@ -160,6 +161,17 @@ export default function App() {
               </> : <p role="status">Checking your session…</p>}
             </div>
           </section>)}
+        {page === 'exam' && (ready && user
+          ? <ExamPrep key={learner} />
+          : <section id="exam" className="exam-prep">
+            <div className="intro"><h1>A1 Exam prep</h1></div>
+            <div className="panel end-state">
+              {ready ? <>
+                <p>Sign in to practise for Goethe and telc A1.</p>
+                <div className="end-actions"><button type="button" className="primary" onClick={() => setDialogOpen(true)}>Sign in</button></div>
+              </> : <p role="status">Checking your session…</p>}
+            </div>
+          </section>)}
         {page === 'read' && <Read cards={a1Cards} />}
         {page === 'progress' && <Progress level={level} cards={cards} records={records}
           source={user ? account.progressMessage : 'Guest progress on this browser'}
@@ -193,7 +205,7 @@ export default function App() {
       <footer><span>Lernigo</span><span>German vocabulary · {availableLevels.join(", ")}</span></footer>
       {dialogOpen && <AccountDialog account={account} onClose={() => setDialogOpen(false)} onRegistered={() => {
         setReview(null);
-        if (page !== 'game' && page !== 'home' && page !== 'learn') location.hash = 'practice';
+        if (page !== 'game' && page !== 'home' && page !== 'learn' && page !== 'exam') location.hash = 'practice';
       }} />}
     </>
   );
@@ -223,6 +235,10 @@ function StudyPages({ page, level, learner, cards, records, locked, track, sound
               </div>
             </div>
           </section>)}
+        {page === 'home' && <div className="panel a1-card exam-home">
+          <div><h2>A1 Exam prep</h2><p>Practise for Goethe and telc.</p></div>
+          <a className="outline" href="#exam">Open exam prep</a>
+        </div>}
         <Challenges cards={a1Cards} {...{ records, progress, sound }} disabled={saving || !ready}
           onSignIn={signedIn ? null : onSignIn} />
       </section>

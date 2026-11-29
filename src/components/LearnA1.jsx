@@ -103,6 +103,7 @@ export default function LearnA1({ lessonId, learner }) {
           {lesson && <p className="kicker">Unit {lesson.number} · {lesson.unit.title}</p>}
           <h1 tabIndex={-1} ref={heading}>{lesson?.title ?? 'Learn A1'}</h1>
           {!lesson && <p>Learn everyday German with short explanations, examples, and practice.</p>}
+          <a className="outline exam-course-link" href="#exam">A1 Exam prep</a>
         </div>
         {lesson ? <>
           {lesson.rule && <div className="panel a1-card">
