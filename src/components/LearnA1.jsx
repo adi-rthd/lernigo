@@ -23,7 +23,7 @@ function buildCourse(units, route, description, additions = {}) {
 }
 
 const courses = {
-  A1: buildCourse(a1Units, '#learn',
+  A1: buildCourse(a1Units, '#learn-a1',
     'Build German sentences, conjugate verbs, choose the right case, and practise writing everyday messages.',
     { extras: extraLessons, reviews: reviewQuestions }),
   A2: buildCourse(a2Units, '#learn-a2',
@@ -32,6 +32,26 @@ const courses = {
 
 function progressKey(learner, courseLevel) {
   return 'lernigo:learn-' + courseLevel.toLowerCase() + ':' + learner;
+}
+
+export function CourseCatalogue() {
+  return (
+    <section id="learn" aria-labelledby="learn-title">
+      <div className="intro">
+        <h1 id="learn-title">Learn German</h1>
+        <p>Choose a course to get started or pick up where you left off.</p>
+      </div>
+      <div className="course-catalogue">
+        {Object.entries(courses).map(([level, course]) => (
+          <article className="panel a1-card course-catalogue-card" key={level}>
+            <h2>Learn {level}</h2>
+            <p>{course.description}</p>
+            <a className="primary" href={course.route}>Open {level} course</a>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
 }
 
 export function HomeCourse({ learner, courseLevel }) {
@@ -130,6 +150,7 @@ export default function LearnCourse({ lessonId, learner, courseLevel }) {
       </aside>
       <div className="a1-content">
         <div className="intro a1-intro">
+          <a className="course-back" href="#learn">← All courses</a>
           {lesson && <p className="kicker">Unit {lesson.number} · {lesson.unit.title}</p>}
           <h1 tabIndex={-1} ref={heading}>{lesson?.title ?? 'Learn ' + courseLevel}</h1>
           {!lesson && <p>{description}</p>}
@@ -156,10 +177,6 @@ export default function LearnCourse({ lessonId, learner, courseLevel }) {
           {storageError && <p role="status">This browser couldn’t save your progress.</p>}
         </> : <>
           <CourseProgress course={course} results={results} />
-          <div className="a1-actions exam-course-link">
-            {isA1 && <a className="outline" href="#exam">A1 Exam prep</a>}
-            <a className="outline" href={isA1 ? '#learn-a2' : '#learn'}>Learn {isA1 ? 'A2' : 'A1'}</a>
-          </div>
           {isA1 && <div className="panel a1-card">
             <h2>Grammar and writing</h2>
             <div className="a1-course-topics">

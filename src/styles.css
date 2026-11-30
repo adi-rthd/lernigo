@@ -357,8 +357,6 @@ dialog::backdrop { background: var(--backdrop); }
   .quiz-options { grid-template-columns: 1fr; }
 }
 
-.site-header nav a[data-locked] { color: var(--muted); opacity: .8; }
-.site-header nav a[data-locked]::after { content: " 🔒"; font-size: .64em; }
 .game-lobby { display: grid; gap: 14px; max-width: 460px; }
 .game-room { display: grid; gap: 12px; max-width: 730px; }
 .game-panel { padding: 18px; }
@@ -686,7 +684,28 @@ dialog::backdrop { background: var(--backdrop); }
 
 .exam-prep { width: min(100%, 740px); margin-inline: auto; }
 .exam-home { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
-.exam-course-link { margin-bottom: 14px; }
+.course-catalogue {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 16px;
+}
+.course-catalogue-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+.course-catalogue-card h2 { font-size: 1.3rem; color: var(--forest-deep); }
+.course-catalogue-card p { line-height: 1.5; }
+.course-catalogue-card .primary { margin-top: auto; }
+.course-back {
+  display: inline-block;
+  margin-bottom: 14px;
+  font-weight: 650;
+  color: var(--forest-deep);
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
 .exam-settings, .exam-task { display: grid; justify-items: start; gap: 12px; }
 .exam-task .a1-choices, .exam-task .a1-actions, .exam-task > .field, .exam-fields { width: 100%; margin: 0; }
 .exam-passage { width: 100%; background: var(--tint); padding: 12px; border-radius: 8px; }

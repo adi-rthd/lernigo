@@ -3,7 +3,7 @@ import { AccountDialog, ProfileSettings } from './components/Account.jsx';
 import Challenges from './components/Challenges.jsx';
 import ExamPrep from './components/ExamPrep.jsx';
 import Game from './components/Game.jsx';
-import LearnCourse, { HomeCourse } from './components/LearnA1.jsx';
+import LearnCourse, { CourseCatalogue, HomeCourse } from './components/LearnA1.jsx';
 import Practice from './components/Practice.jsx';
 import PracticeBanner from './components/PracticeBanner.jsx';
 import Progress from './components/Progress.jsx';
@@ -22,23 +22,22 @@ const guestDeck = [
   ...a1Cards.filter(card => card.kind === 'verb').slice(0, 2),
 ];
 
-const lockedTabs = new Set(['leaderboard', 'cheat-sheet']);
+const hiddenTabs = new Map([['leaderboard', 'Leaderboard'], ['cheat-sheet', 'Cheat sheet']]);
 
 const navigation = [
   ['home', 'Home'],
   ['practice', 'Practice'],
-  ['learn', 'Learn A1'],
+  ['learn', 'Learn'],
   ['read', 'Read'],
   ['game', 'Game'],
   ['progress', 'Progress'],
-  ['leaderboard', 'Leaderboard'],
-  ['cheat-sheet', 'Cheat sheet'],
   ['settings', 'Settings'],
 ];
 
 function currentPage() {
   const hash = location.hash.slice(1);
-  if (hash === 'exam' || hash === 'learn-a2' || hash.startsWith('learn/') || hash.startsWith('learn-a2/')) return hash;
+  if (hash.startsWith('learn/')) return 'learn-a1' + hash.slice('learn'.length);
+  if (/^learn-a[12](?:\/|$)/.test(hash) || hash === 'exam' || hiddenTabs.has(hash)) return hash;
   return navigation.some(([id]) => id === hash) ? hash : 'home';
 }
 
@@ -48,7 +47,8 @@ export default function App() {
   const [route, setRoute] = useState(currentPage);
   const [page, lessonId] = route.split('/');
   const courseLevel = page === 'learn-a2' ? 'A2' : 'A1';
-  const isCourse = page === 'learn' || page === 'learn-a2';
+  const isCourse = page === 'learn-a1' || page === 'learn-a2';
+  const activeTab = isCourse ? 'learn' : page;
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef(null);
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme ?? 'light');
@@ -143,8 +143,7 @@ export default function App() {
             <span className="menu-icon" aria-hidden="true"><span /><span /><span /></span>
           </button>
           <nav id="main-navigation" aria-label="Main navigation" data-open={menuOpen}>
-            {navigation.map(([id, label]) => <a key={id} href={'#' + id} onClick={() => setMenuOpen(false)} aria-current={page === id ? 'page' : undefined}
-              data-locked={lockedTabs.has(id) || undefined} aria-label={lockedTabs.has(id) ? label + ' (locked)' : undefined}>{label}</a>)}
+            {navigation.map(([id, label]) => <a key={id} href={'#' + id} onClick={() => setMenuOpen(false)} aria-current={activeTab === id ? 'page' : undefined}>{label}</a>)}
           </nav>
         </div>
       </header>
@@ -153,10 +152,11 @@ export default function App() {
           signedIn={!!user} guestRemaining={guestLimit - guestAttempts}
           onSignIn={() => setDialogOpen(true)}
           review={review?.level === level && review.learner === learner ? review : null} onExitReview={() => setReview(null)} />
+        {page === 'learn' && <CourseCatalogue />}
         {isCourse && (ready && user
           ? <LearnCourse key={'course:' + learner + ':' + courseLevel} lessonId={lessonId} learner={learner} courseLevel={courseLevel} />
           : <section id={page}>
-            <div className="intro"><h1>Learn {courseLevel}</h1></div>
+            <div className="intro"><a className="course-back" href="#learn">← All courses</a><h1>Learn {courseLevel}</h1></div>
             <div className="panel end-state">
               {ready ? <>
                 <p>Sign in to access the {courseLevel} course.</p>
@@ -181,8 +181,8 @@ export default function App() {
           onReview={startReview} saving={saving || locked} />}
         <Game active={page === 'game'} user={user} online={ready} name={account.profile?.username} game={api?.game}
           cards={a1Cards} sound={sound} onSignIn={() => setDialogOpen(true)} />
-        {lockedTabs.has(page) && <section id={page}>
-          <div className="intro"><h1>{navigation.find(([id]) => id === page)[1]}</h1></div>
+        {hiddenTabs.has(page) && <section id={page}>
+          <div className="intro"><h1>{hiddenTabs.get(page)}</h1></div>
           <div className="panel game-panel"><h2>Temporarily locked</h2>
             <a className="outline" href="#practice">Back to practice</a></div>
         </section>}
@@ -209,7 +209,7 @@ export default function App() {
       <footer><span>Lernigo</span><span>German vocabulary · {availableLevels.join(", ")}</span></footer>
       {dialogOpen && <AccountDialog account={account} onClose={() => setDialogOpen(false)} onRegistered={() => {
         setReview(null);
-        if (page !== 'game' && page !== 'home' && !isCourse && page !== 'exam') location.hash = 'practice';
+        if (page !== 'game' && page !== 'home' && page !== 'learn' && !isCourse && page !== 'exam') location.hash = 'practice';
       }} />}
     </>
   );
