@@ -2,13 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import PracticeBanner from './PracticeBanner.jsx';
 import a1Units from '../data/a1-course.json';
 import a2Units from '../data/a2-course.js';
+import a2Topics from '../data/a2-topics.js';
 import reviewQuestions from '../data/a1-unit-review.js';
-import { courseTopics, extraLessons, grammarNotes, grammarReminders, writingPractice } from '../data/a1-grammar.js';
+import { courseTopics as a1Topics, extraLessons, grammarNotes, grammarReminders, writingPractice } from '../data/a1-grammar.js';
 import { speakGerman } from '../germanSpeech.js';
 import { readLocal, writeLocal } from '../useAccount.js';
 
 function buildCourse(units, route, description, additions = {}) {
-  const { extras = {}, reviews = [] } = additions;
+  const { topics, extras = {}, reviews = [] } = additions;
   const activities = units.flatMap((unit, index) => [
     ...unit.lessons.flatMap(lesson => [lesson, ...(extras[lesson.id] ?? [])]),
     {
@@ -26,15 +27,16 @@ function buildCourse(units, route, description, additions = {}) {
       previousQuestionCount: reviews[index] ? unit.review.length : undefined,
     },
   ].map(lesson => ({ ...lesson, unit, number: index + 1 })));
-  return { units, activities, route, description };
+  return { units, activities, route, description, topics };
 }
 
 const courses = {
   A1: buildCourse(a1Units, '#learn-a1',
     'Build German sentences, conjugate verbs, choose the right case, and practise writing everyday messages.',
-    { extras: extraLessons, reviews: reviewQuestions }),
+    { topics: a1Topics, extras: extraLessons, reviews: reviewQuestions }),
   A2: buildCourse(a2Units, '#learn-a2',
-    'Work through 12 units on everyday German, from study and work to travel, housing, and community life.'),
+    'Work through 12 units on everyday German, from study and work to travel, housing, and community life.',
+    { topics: a2Topics }),
 };
 
 function progressKey(learner, courseLevel) {
@@ -78,8 +80,7 @@ export function HomeCourse({ learner, courseLevel }) {
 
 export default function LearnCourse({ lessonId, learner, courseLevel }) {
   const course = courses[courseLevel];
-  const { units, activities, route, description } = course;
-  const isA1 = courseLevel === 'A1';
+  const { units, activities, route, description, topics } = course;
   const storageKey = progressKey(learner, courseLevel);
   const [results, setResults] = useState(() => readResults(storageKey));
   const [storageError, setStorageError] = useState(false);
@@ -197,10 +198,10 @@ export default function LearnCourse({ lessonId, learner, courseLevel }) {
           {storageError && <p role="status">This browser couldn’t save your progress.</p>}
         </> : <>
           <CourseProgress course={course} results={results} />
-          {isA1 && <div className="panel a1-card">
+          <div className="panel a1-card">
             <h2>Grammar and writing</h2>
             <div className="a1-course-topics">
-              {courseTopics.map(topic => <div key={topic.title}>
+              {topics.map(topic => <div key={topic.title}>
                 <h3>{topic.title}</h3>
                 <ul>
                   {topic.lessons.map(id => <li key={id}>
@@ -209,7 +210,7 @@ export default function LearnCourse({ lessonId, learner, courseLevel }) {
                 </ul>
               </div>)}
             </div>
-          </div>}
+          </div>
           <div className="panel a1-card">
             <h2>Course units</h2>
             <dl className="a1-examples">
