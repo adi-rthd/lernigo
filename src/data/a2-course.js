@@ -313,8 +313,9 @@ export default [
       {
         id: "time-prepositions-a2",
         title: "Plan around dates and times",
-        rule: "Use seit for something that began in the past and is still true. Use vor for how long ago something happened and in for how far away a future event is. Von … bis … describes a time range.",
+        rule: "Use seit for something that began in the past and is still true. Use vor for how long ago something happened and in for how far away a future event is. Von … bis … describes a time range. Timetables use the 24-hour clock. When discussing the same time in conversation, you can use expressions such as halb sechs nachmittags for 17:30.",
         examples: [
+          ["Der Zug fährt um siebzehn Uhr dreißig. Das ist halb sechs nachmittags.", "The train leaves at 17:30. That’s 5:30 p.m."],
           ["Ich warte seit zwanzig Minuten.", "I’ve been waiting for twenty minutes."],
           ["Der Bus ist vor fünf Minuten abgefahren. Der nächste kommt in zehn Minuten.", "The bus left five minutes ago. The next one comes in ten minutes."],
         ],

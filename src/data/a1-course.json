@@ -724,8 +724,8 @@
     "lessons": [
       {
         "id": "clock-times",
-        "title": "Tell the time",
-        "rule": "Ask Wie spät ist es? To tell the hour, use Es ist plus the number and Uhr. Use fünf Uhr dreißig for 5:30. In everyday speech, halb sechs also means 5:30 because it is halfway to six.",
+        "title": "Tell the time in 24-hour and 12-hour German",
+        "rule": "Use 24-hour time (offizielle Uhrzeit) in timetables and announcements. Say the hour, then Uhr, then the minutes: siebzehn Uhr dreißig. In everyday speech (inoffizielle Uhrzeit), you often use the 12-hour clock with nach, vor, or halb. Add morgens, nachmittags, or abends if the time of day is unclear.",
         "examples": [
           [
             "Es ist acht Uhr.",
@@ -756,8 +756,49 @@
             ],
             2,
             "Dreizehn is thirteen and fünfzehn is fifteen."
+          ],
+          [
+            "How would you say 17:15 in everyday speech?",
+            [
+              "Viertel vor fünf nachmittags",
+              "Viertel nach fünf nachmittags",
+              "halb fünf nachmittags"
+            ],
+            1,
+            "Viertel nach fünf is a quarter past five. Nachmittags tells you it is 17:15."
+          ],
+          [
+            "What is halb sechs nachmittags in 24-hour time?",
+            [
+              "18:30",
+              "17:30",
+              "18:00"
+            ],
+            1,
+            "Halb sechs is half an hour before six. In the afternoon, that is 17:30."
+          ],
+          [
+            "How would you say 17:45 in a timetable announcement?",
+            [
+              "siebzehn Uhr vierzehn",
+              "sieben Uhr fünfundvierzig",
+              "siebzehn Uhr fünfundvierzig"
+            ],
+            2,
+            "Read 17 as siebzehn and 45 as fünfundvierzig."
+          ],
+          [
+            "Translate Viertel vor sechs morgens to 24-hour time.",
+            [
+              "05:45",
+              "06:15",
+              "17:45"
+            ],
+            0,
+            "Viertel vor sechs is a quarter to six. Morgens makes it 05:45."
           ]
-        ]
+        ],
+        "previousQuestionCount": 2
       },
       {
         "id": "days-and-dates",

@@ -1,5 +1,17 @@
 // Teaching notes keyed by course lesson ID so existing progress and links stay valid.
 export const grammarNotes = {
+  'clock-times': {
+    headings: ['Time', 'Official · 24-hour', 'Everyday · 12-hour'],
+    rows: [
+      ['17:00', 'siebzehn Uhr', 'fünf Uhr nachmittags'],
+      ['17:05', 'siebzehn Uhr fünf', 'fünf nach fünf nachmittags'],
+      ['17:15', 'siebzehn Uhr fünfzehn', 'Viertel nach fünf nachmittags'],
+      ['17:30', 'siebzehn Uhr dreißig', 'halb sechs nachmittags'],
+      ['17:45', 'siebzehn Uhr fünfundvierzig', 'Viertel vor sechs nachmittags'],
+      ['17:55', 'siebzehn Uhr fünfundfünfzig', 'fünf vor sechs nachmittags'],
+    ],
+    tip: 'Nach counts minutes past the named hour. Vor counts minutes before it. Halb names the upcoming hour: halb sechs is 5:30, or 17:30 in the afternoon.',
+  },
   'du-sie': {
     headings: ['Subject', 'sein (to be)', 'haben (to have)'],
     rows: [
@@ -224,6 +236,7 @@ export const courseTopics = [
   { title: 'Sentence building', lessons: ['sentence-order', 'w-questions', 'negation', 'main-clause-connectors'] },
   { title: 'Verb forms and tenses', lessons: ['du-sie', 'present-tense', 'irregular-present', 'separable-verbs', 'modal-verbs', 'perfekt-with-haben', 'perfekt-with-sein', 'war-and-hatte'] },
   { title: 'Cases and prepositions', lessons: ['noun-articles', 'accusative', 'dative-articles', 'accusative-prepositions', 'dative-prepositions', 'describing-a-room', 'object-pronouns'] },
+  { title: 'Time and dates', lessons: ['clock-times', 'days-and-dates'] },
   { title: 'Writing', lessons: ['review-writing', 'formal-email'] },
 ];
 
