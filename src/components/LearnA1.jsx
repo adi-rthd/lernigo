@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import PracticeBanner from './PracticeBanner.jsx';
 import a1Units from '../data/a1-course.json';
+import { essentialLessons } from '../data/a1-essentials.js';
 import a2Units from '../data/a2-course.js';
 import a2Topics from '../data/a2-topics.js';
 import reviewQuestions from '../data/a1-unit-review.js';
@@ -9,9 +10,9 @@ import { speakGerman } from '../germanSpeech.js';
 import { readLocal, writeLocal } from '../useAccount.js';
 
 function buildCourse(units, route, description, additions = {}) {
-  const { topics, extras = {}, reviews = [] } = additions;
+  const { topics, extras = [], reviews = [] } = additions;
   const activities = units.flatMap((unit, index) => [
-    ...unit.lessons.flatMap(lesson => [lesson, ...(extras[lesson.id] ?? [])]),
+    ...unit.lessons.flatMap(lesson => [lesson, ...extras.flatMap(group => group[lesson.id] ?? [])]),
     {
       id: 'review-' + (index + 1),
       title: 'Unit practice',
@@ -33,7 +34,7 @@ function buildCourse(units, route, description, additions = {}) {
 const courses = {
   A1: buildCourse(a1Units, '#learn-a1',
     'Build German sentences, conjugate verbs, choose the right case, and practise writing everyday messages.',
-    { topics: a1Topics, extras: extraLessons, reviews: reviewQuestions }),
+    { topics: a1Topics, extras: [extraLessons, essentialLessons], reviews: reviewQuestions }),
   A2: buildCourse(a2Units, '#learn-a2',
     'Work through 12 units on everyday German, from study and work to travel, housing, and community life.',
     { topics: a2Topics }),
@@ -176,7 +177,7 @@ export default function LearnCourse({ lessonId, learner, courseLevel }) {
               </div>)}
             </dl>}
             {lesson.passage && <p className="a1-model-message" lang="de">{lesson.passage}</p>}
-            {lesson.audio && <Listening key={lesson.id} text={lesson.audio} />}
+            {lesson.audio && <Listening key={lesson.id} text={lesson.audio} label={lesson.audioLabel} />}
           </div>}
           {lesson.task && <div className="panel a1-card">
             <h2>Try it yourself</h2><p>{lesson.task}</p>
@@ -301,7 +302,7 @@ function CourseProgress({ course: { activities, route }, results, children }) {
   );
 }
 
-function Listening({ text }) {
+function Listening({ text, label = 'Play announcement' }) {
   const [error, setError] = useState('');
 
   useEffect(() => () => window.speechSynthesis?.cancel(), []);
@@ -309,7 +310,7 @@ function Listening({ text }) {
   return (
     <div className="a1-listening">
       <button className="outline" type="button" onClick={() => speakGerman(text, setError)}>
-        Play announcement
+        {label}
       </button>
       {error && <p role="status">{error} You can use the transcript below.</p>}
       <details>

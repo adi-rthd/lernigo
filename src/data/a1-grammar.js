@@ -233,11 +233,12 @@ export const extraLessons = {
 };
 
 export const courseTopics = [
-  { title: 'Sentence building', lessons: ['sentence-order', 'w-questions', 'negation', 'main-clause-connectors'] },
-  { title: 'Verb forms and tenses', lessons: ['du-sie', 'present-tense', 'irregular-present', 'separable-verbs', 'modal-verbs', 'perfekt-with-haben', 'perfekt-with-sein', 'war-and-hatte'] },
-  { title: 'Cases and prepositions', lessons: ['noun-articles', 'accusative', 'dative-articles', 'accusative-prepositions', 'dative-prepositions', 'describing-a-room', 'object-pronouns'] },
-  { title: 'Time and dates', lessons: ['clock-times', 'days-and-dates'] },
-  { title: 'Writing', lessons: ['review-writing', 'formal-email'] },
+  { title: 'Sentence building', lessons: ['sentence-order', 'w-questions', 'negation', 'main-clause-connectors', 'wer-wen-wem', 'general-man-a1'] },
+  { title: 'Verb forms and tenses', lessons: ['du-sie', 'present-tense', 'irregular-present', 'separable-verbs', 'modal-verbs', 'perfekt-with-haben', 'perfekt-with-sein', 'war-and-hatte', 'imperative-a1', 'participle-no-ge'] },
+  { title: 'Cases and prepositions', lessons: ['noun-articles', 'accusative', 'dative-articles', 'accusative-prepositions', 'dative-prepositions', 'describing-a-room', 'object-pronouns', 'dative-verbs-a1', 'possessives-accusative-a1', 'demonstratives-a1'] },
+  { title: 'Numbers, time, and dates', lessons: ['numbers-prices-a1', 'clock-times', 'days-and-dates', 'ordinals-time-ranges'] },
+  { title: 'Pronunciation and everyday German', lessons: ['pronunciation-a1', 'rental-ads-a1', 'job-phone-a1', 'hotel-and-weather-a1', 'everyday-words-a1'] },
+  { title: 'Writing', lessons: ['review-writing', 'formal-email', 'postcard-a1'] },
 ];
 
 export const grammarReminders = {
