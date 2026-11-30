@@ -3,7 +3,7 @@ import { AccountDialog, ProfileSettings } from './components/Account.jsx';
 import Challenges from './components/Challenges.jsx';
 import ExamPrep from './components/ExamPrep.jsx';
 import Game from './components/Game.jsx';
-import LearnA1, { HomeA1 } from './components/LearnA1.jsx';
+import LearnCourse, { HomeCourse } from './components/LearnA1.jsx';
 import Practice from './components/Practice.jsx';
 import PracticeBanner from './components/PracticeBanner.jsx';
 import Progress from './components/Progress.jsx';
@@ -38,7 +38,7 @@ const navigation = [
 
 function currentPage() {
   const hash = location.hash.slice(1);
-  if (hash === 'exam' || hash.startsWith('learn/')) return hash;
+  if (hash === 'exam' || hash === 'learn-a2' || hash.startsWith('learn/') || hash.startsWith('learn-a2/')) return hash;
   return navigation.some(([id]) => id === hash) ? hash : 'home';
 }
 
@@ -47,6 +47,8 @@ export default function App() {
   const { user, ready, api } = account;
   const [route, setRoute] = useState(currentPage);
   const [page, lessonId] = route.split('/');
+  const courseLevel = page === 'learn-a2' ? 'A2' : 'A1';
+  const isCourse = page === 'learn' || page === 'learn-a2';
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef(null);
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme ?? 'light');
@@ -151,13 +153,13 @@ export default function App() {
           signedIn={!!user} guestRemaining={guestLimit - guestAttempts}
           onSignIn={() => setDialogOpen(true)}
           review={review?.level === level && review.learner === learner ? review : null} onExitReview={() => setReview(null)} />
-        {page === 'learn' && (ready && user
-          ? <LearnA1 key={learner} lessonId={lessonId} learner={learner} />
-          : <section id="learn">
-            <div className="intro"><h1>Learn A1</h1></div>
+        {isCourse && (ready && user
+          ? <LearnCourse key={'course:' + learner + ':' + courseLevel} lessonId={lessonId} learner={learner} courseLevel={courseLevel} />
+          : <section id={page}>
+            <div className="intro"><h1>Learn {courseLevel}</h1></div>
             <div className="panel end-state">
               {ready ? <>
-                <p>Sign in to access the A1 course.</p>
+                <p>Sign in to access the {courseLevel} course.</p>
                 <div className="end-actions"><button type="button" className="primary" onClick={() => setDialogOpen(true)}>Sign in</button></div>
               </> : <p role="status">Checking your session…</p>}
             </div>
@@ -207,7 +209,7 @@ export default function App() {
       <footer><span>Lernigo</span><span>German vocabulary · {availableLevels.join(", ")}</span></footer>
       {dialogOpen && <AccountDialog account={account} onClose={() => setDialogOpen(false)} onRegistered={() => {
         setReview(null);
-        if (page !== 'game' && page !== 'home' && page !== 'learn' && page !== 'exam') location.hash = 'practice';
+        if (page !== 'game' && page !== 'home' && !isCourse && page !== 'exam') location.hash = 'practice';
       }} />}
     </>
   );
@@ -227,7 +229,7 @@ function StudyPages({ page, level, learner, cards, records, locked, track, sound
           <a className="outline" href="#practice">Go to practice</a>
         </div>
         {page === 'home' && (signedIn && ready
-          ? <HomeA1 learner={learner} />
+          ? <HomeCourse learner={learner} courseLevel="A1" />
           : <section className="a1-home" aria-labelledby="home-a1-title">
             <div className="panel a1-card">
               <h2 id="home-a1-title">Learn A1</h2>
@@ -241,6 +243,15 @@ function StudyPages({ page, level, learner, cards, records, locked, track, sound
           <div><h2>A1 Exam prep</h2><p>Practise for Goethe and telc.</p></div>
           <a className="outline" href="#exam">Open exam prep</a>
         </div>}
+        {page === 'home' && (signedIn && ready
+          ? <HomeCourse learner={learner} courseLevel="A2" />
+          : <section className="a1-home" aria-labelledby="home-a2-title">
+            <div className="panel a1-card">
+              <h2 id="home-a2-title">Learn A2</h2>
+              <p>Start with work and study, the past tense, and giving reasons with weil.</p>
+              <a className="outline" href="#learn-a2">Open A2 course</a>
+            </div>
+          </section>)}
         <Challenges cards={a1Cards} {...{ records, progress, sound }} disabled={saving || !ready}
           onSignIn={signedIn ? null : onSignIn} />
       </section>

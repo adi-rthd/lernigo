@@ -1,45 +1,66 @@
 import { useEffect, useRef, useState } from 'react';
 import PracticeBanner from './PracticeBanner.jsx';
-import units from '../data/a1-course.json';
+import a1Units from '../data/a1-course.json';
+import a2Units from '../data/a2-course.js';
 import reviewQuestions from '../data/a1-unit-review.js';
 import { courseTopics, extraLessons, grammarNotes, grammarReminders, writingPractice } from '../data/a1-grammar.js';
 import { speakGerman } from '../germanSpeech.js';
 import { readLocal, writeLocal } from '../useAccount.js';
 
-const course = units.flatMap((unit, index) => [
-  ...unit.lessons.flatMap(lesson => [lesson, ...(extraLessons[lesson.id] ?? [])]),
-  { id: 'review-' + (index + 1), title: 'Unit practice', practice: [...unit.review, ...reviewQuestions[index]], task: unit.task, previousQuestionCount: unit.review.length },
-].map(lesson => ({ ...lesson, unit, number: index + 1 })));
-
-const lessonsById = new Map(course.map(lesson => [lesson.id, lesson]));
-const courseDescription = 'Build German sentences, conjugate verbs, choose the right case, and practise writing everyday messages.';
-
-function progressKey(learner) {
-  return 'lernigo:learn-a1:' + learner;
+function buildCourse(units, route, description, additions = {}) {
+  const { extras = {}, reviews = [] } = additions;
+  const activities = units.flatMap((unit, index) => [
+    ...unit.lessons.flatMap(lesson => [lesson, ...(extras[lesson.id] ?? [])]),
+    {
+      id: 'review-' + (index + 1),
+      title: 'Unit practice',
+      practice: [...unit.review, ...(reviews[index] ?? [])],
+      task: unit.task,
+      previousQuestionCount: reviews[index] ? unit.review.length : undefined,
+    },
+  ].map(lesson => ({ ...lesson, unit, number: index + 1 })));
+  return { units, activities, route, description };
 }
 
-export function HomeA1({ learner }) {
+const courses = {
+  A1: buildCourse(a1Units, '#learn',
+    'Build German sentences, conjugate verbs, choose the right case, and practise writing everyday messages.',
+    { extras: extraLessons, reviews: reviewQuestions }),
+  A2: buildCourse(a2Units, '#learn-a2',
+    'Start with one unit on work and study, past events, and explaining your plans. More units will be added.'),
+};
+
+function progressKey(learner, courseLevel) {
+  return 'lernigo:learn-' + courseLevel.toLowerCase() + ':' + learner;
+}
+
+export function HomeCourse({ learner, courseLevel }) {
+  const course = courses[courseLevel];
+  const titleId = 'home-' + courseLevel.toLowerCase() + '-title';
   return (
-    <section className="a1-home" aria-labelledby="home-a1-title">
-      <CourseProgress results={readResults(progressKey(learner))}>
+    <section className="a1-home" aria-labelledby={titleId}>
+      <CourseProgress course={course} results={readResults(progressKey(learner, courseLevel))}>
         <header className="a1-overview-heading">
-          <h2 id="home-a1-title"><a href="#learn">Learn A1</a></h2>
-          <p>{courseDescription}</p>
+          <h2 id={titleId}><a href={course.route}>Learn {courseLevel}</a></h2>
+          <p>{course.description}</p>
         </header>
       </CourseProgress>
     </section>
   );
 }
 
-export default function LearnA1({ lessonId, learner }) {
-  const storageKey = progressKey(learner);
+export default function LearnCourse({ lessonId, learner, courseLevel }) {
+  const course = courses[courseLevel];
+  const { units, activities, route, description } = course;
+  const isA1 = courseLevel === 'A1';
+  const storageKey = progressKey(learner, courseLevel);
   const [results, setResults] = useState(() => readResults(storageKey));
   const [storageError, setStorageError] = useState(false);
   const [topicsOpen, setTopicsOpen] = useState(false);
   const heading = useRef(null);
-  const index = course.findIndex(lesson => lesson.id === lessonId);
-  const lesson = course[index];
-  const next = course[index + 1];
+  const index = activities.findIndex(lesson => lesson.id === lessonId);
+  const lesson = activities[index];
+  const next = activities[index + 1];
   const activeUnit = lesson?.number ?? null;
   const [unitMenu, setUnitMenu] = useState({ lessonId, expanded: activeUnit });
   const expandedUnit = unitMenu.lessonId === lessonId ? unitMenu.expanded : activeUnit;
@@ -71,15 +92,15 @@ export default function LearnA1({ lessonId, learner }) {
   }
 
   return (
-    <section id="learn" className="a1-course">
+    <section id={route.slice(1)} className="a1-course">
       <aside className="a1-sidebar panel">
         <h2 className="a1-sidebar-title">Course topics</h2>
         <button type="button" className="a1-topic-toggle outline" aria-expanded={topicsOpen}
           aria-controls="a1-topic-navigation" onClick={() => setTopicsOpen(open => !open)}>
           Course topics
         </button>
-        <nav id="a1-topic-navigation" aria-label="A1 course topics" data-open={topicsOpen}>
-          <a className="a1-overview-link" href="#learn" aria-current={lesson ? undefined : 'page'}
+        <nav id="a1-topic-navigation" aria-label={courseLevel + ' course topics'} data-open={topicsOpen}>
+          <a className="a1-overview-link" href={route} aria-current={lesson ? undefined : 'page'}
             onClick={() => selectTopic(undefined)}>Course overview</a>
           {units.map((unit, i) => {
             const number = i + 1;
@@ -95,8 +116,8 @@ export default function LearnA1({ lessonId, learner }) {
                 </button>
               </h3>
               <ul className="a1-lesson-list" id={listId} hidden={!expanded}>
-                {course.filter(item => item.unit === unit).map(item => <li key={item.id}>
-                  <a href={'#learn/' + item.id} aria-current={lesson?.id === item.id ? 'page' : undefined}
+                {activities.filter(item => item.unit === unit).map(item => <li key={item.id}>
+                  <a href={route + '/' + item.id} aria-current={lesson?.id === item.id ? 'page' : undefined}
                     onClick={() => selectTopic(item.id)}>
                     <span>{item.title}</span>
                     <BestScore score={resultScore(item, results[item.id])} />
@@ -110,8 +131,8 @@ export default function LearnA1({ lessonId, learner }) {
       <div className="a1-content">
         <div className="intro a1-intro">
           {lesson && <p className="kicker">Unit {lesson.number} · {lesson.unit.title}</p>}
-          <h1 tabIndex={-1} ref={heading}>{lesson?.title ?? 'Learn A1'}</h1>
-          {!lesson && <p>{courseDescription}</p>}
+          <h1 tabIndex={-1} ref={heading}>{lesson?.title ?? 'Learn ' + courseLevel}</h1>
+          {!lesson && <p>{description}</p>}
         </div>
         {lesson ? <>
           {grammarReminders[lesson.id] && <GrammarReminder key={lesson.id} reminder={grammarReminders[lesson.id]} />}
@@ -131,29 +152,32 @@ export default function LearnA1({ lessonId, learner }) {
           </div>}
           {writingPractice[lesson.id] && <WritingPractice key={lesson.id} exercise={writingPractice[lesson.id]} />}
           <PracticeBanner inline />
-          <Practice key={lesson.id} questions={lesson.practice} onFinish={finish} next={next} />
+          <Practice key={lesson.id} questions={lesson.practice} onFinish={finish} next={next} route={route} />
           {storageError && <p role="status">This browser couldn’t save your progress.</p>}
         </> : <>
-          <CourseProgress results={results} />
-          <a className="outline exam-course-link" href="#exam">A1 Exam prep</a>
-          <div className="panel a1-card">
+          <CourseProgress course={course} results={results} />
+          <div className="a1-actions exam-course-link">
+            {isA1 && <a className="outline" href="#exam">A1 Exam prep</a>}
+            <a className="outline" href={isA1 ? '#learn-a2' : '#learn'}>Learn {isA1 ? 'A2' : 'A1'}</a>
+          </div>
+          {isA1 && <div className="panel a1-card">
             <h2>Grammar and writing</h2>
             <div className="a1-course-topics">
               {courseTopics.map(topic => <div key={topic.title}>
                 <h3>{topic.title}</h3>
                 <ul>
                   {topic.lessons.map(id => <li key={id}>
-                    <a href={'#learn/' + id}>{lessonsById.get(id).title}</a>
+                    <a href={route + '/' + id}>{activities.find(item => item.id === id).title}</a>
                   </li>)}
                 </ul>
               </div>)}
             </div>
-          </div>
+          </div>}
           <div className="panel a1-card">
             <h2>Course units</h2>
             <dl className="a1-examples">
               {units.map((unit, i) => <div key={unit.title}>
-                <dt><a href={'#learn/' + unit.lessons[0].id}>Unit {i + 1} · {unit.title}</a></dt><dd>{unit.goal}</dd>
+                <dt><a href={route + '/' + unit.lessons[0].id}>Unit {i + 1} · {unit.title}</a></dt><dd>{unit.goal}</dd>
               </div>)}
             </dl>
           </div>
@@ -222,16 +246,16 @@ function WritingPractice({ exercise }) {
   );
 }
 
-function CourseProgress({ results, children }) {
-  const resume = course.find(item => !Object.hasOwn(results, item.id));
-  const completed = course.filter(item => Object.hasOwn(results, item.id)).length;
+function CourseProgress({ course: { activities, route }, results, children }) {
+  const resume = activities.find(item => !Object.hasOwn(results, item.id));
+  const completed = activities.filter(item => Object.hasOwn(results, item.id)).length;
 
   return (
     <div className="panel a1-overview">
       {children}
-      <strong>{completed} of {course.length} activities finished</strong>
-      <progress value={completed} max={course.length} aria-label="Course progress" />
-      <a className="primary" href={resume ? '#learn/' + resume.id : '#learn'}>
+      <strong>{completed} of {activities.length} activities finished</strong>
+      <progress value={completed} max={activities.length} aria-label="Course progress" />
+      <a className="primary" href={resume ? route + '/' + resume.id : route}>
         {resume ? (completed ? 'Continue learning' : 'Start Unit 1') : 'Review course'}
       </a>
       <p>Progress is saved in this browser.</p>
@@ -276,7 +300,7 @@ function readResults(storageKey) {
   return data && typeof data === 'object' && !Array.isArray(data) ? data : {};
 }
 
-function Practice({ questions, onFinish, next }) {
+function Practice({ questions, onFinish, next, route }) {
   const [answers, setAnswers] = useState([]);
   const [choice, setChoice] = useState(null);
   const checked = choice !== null;
@@ -312,8 +336,8 @@ function Practice({ questions, onFinish, next }) {
         requestAnimationFrame(() => practiceHeading.current?.focus());
       }}>Try again</button>
       {next
-        ? <a className="primary" href={'#learn/' + next.id}>Next activity</a>
-        : <a className="primary" href="#learn">Back to course</a>}
+        ? <a className="primary" href={route + '/' + next.id}>Next activity</a>
+        : <a className="primary" href={route}>Back to course</a>}
     </div>
   </div>;
 
