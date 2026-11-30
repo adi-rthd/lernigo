@@ -37,7 +37,7 @@ const navigation = [
 function currentPage() {
   const hash = location.hash.slice(1);
   if (hash.startsWith('learn/')) return 'learn-a1' + hash.slice('learn'.length);
-  if (/^learn-a[12](?:\/|$)/.test(hash) || hash === 'exam' || hiddenTabs.has(hash)) return hash;
+  if (/^learn-a[12](?:\/|$)/.test(hash) || hash === 'exam' || hash === 'practice/a2' || hiddenTabs.has(hash)) return hash;
   return navigation.some(([id]) => id === hash) ? hash : 'home';
 }
 
@@ -58,7 +58,8 @@ export default function App() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [review, setReview] = useState(null);
   const [saving, setSaving] = useState(false);
-  const level = availableLevel(user ? account.level : 'A1');
+  const a2Practice = route === 'practice/a2';
+  const level = a2Practice ? 'A2' : availableLevel(user ? account.level : 'A1');
   const locked = !user && guestAttempts >= guestLimit;
   const learner = user?.uid ?? 'guest';
   const records = user ? account.progress : guestProgress;
@@ -95,7 +96,8 @@ export default function App() {
   }
 
   async function track(card, result, inQuiz) {
-    if (user) return account.grade(card, result, inQuiz);
+    // The existing leaderboard rules cap the old A2 starter deck at 12 points.
+    if (user) return account.grade(card, result, inQuiz && card.level !== 'A2');
 
     const count = Math.max(guestAttempts, readGuestAttempts());
     if (count >= guestLimit) {
@@ -209,7 +211,7 @@ export default function App() {
       <footer><span>Lernigo</span><span>German vocabulary · {availableLevels.join(", ")}</span></footer>
       {dialogOpen && <AccountDialog account={account} onClose={() => setDialogOpen(false)} onRegistered={() => {
         setReview(null);
-        if (page !== 'game' && page !== 'home' && page !== 'learn' && !isCourse && page !== 'exam') location.hash = 'practice';
+        if (page !== 'game' && page !== 'home' && page !== 'practice' && page !== 'learn' && !isCourse && page !== 'exam') location.hash = 'practice';
       }} />}
     </>
   );
@@ -255,7 +257,16 @@ function StudyPages({ page, level, learner, cards, records, locked, track, sound
         <Challenges cards={a1Cards} {...{ records, progress, sound }} disabled={saving || !ready}
           onSignIn={signedIn ? null : onSignIn} />
       </section>
-      {locked ? <section id="practice" hidden={page !== 'practice'}>
+      {level === 'A2' && !signedIn ? <section id="practice" hidden={page !== 'practice'}>
+        <div className="intro"><p className="kicker">German vocabulary <span className="intro-level">A2</span></p><h1>Practice</h1></div>
+        <div className="panel end-state">
+          <h2>{ready ? 'Sign in to practise A2' : 'Checking your session…'}</h2>
+          <div className="end-actions">
+            {ready && <button type="button" className="primary" onClick={onSignIn}>Sign in</button>}
+            <a className="outline" href="#practice">Practise A1</a>
+          </div>
+        </div>
+      </section> : locked ? <section id="practice" hidden={page !== 'practice'}>
         <div className="intro"><p className="kicker">German vocabulary</p><h1>Practice</h1></div>
         <div className="panel end-state">
           <h2>You’ve finished your five guest cards</h2>

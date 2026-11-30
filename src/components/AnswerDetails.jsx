@@ -8,7 +8,7 @@ export default function AnswerDetails({ card, active, revealOnMobile = false }) 
   const details = useRef(null);
   const [error, setError] = useState('');
   const pronunciation = card.word === 'Produkt' ? 'pro-DUKT' : '';
-  const example = practiceExample(card);
+  const example = card.example ?? practiceExample(card);
 
   useEffect(() => () => {
     window.speechSynthesis?.cancel();
@@ -36,6 +36,8 @@ export default function AnswerDetails({ card, active, revealOnMobile = false }) 
       {pronunciation && <p className="field-hint">Pronunciation: {pronunciation}</p>}
       <dl>
         <div><dt>English meaning</dt><dd lang="en">{english(card)}</dd></div>
+        {card.plural && <div><dt>Plural</dt><dd lang="de">die {card.plural}</dd></div>}
+        {card.verbForms && <div><dt>Verb forms and usage</dt><dd>{card.verbForms}</dd></div>}
         {example && <div><dt>German example</dt><dd lang="de">{example}</dd></div>}
       </dl>
       {error && <p className="message" role="status">{error}</p>}

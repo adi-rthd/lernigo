@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import a2Units from '../data/a2-course.js';
 import { recordMistake } from '../challenges.js';
 import AnswerDetails from './AnswerDetails.jsx';
 import { choicesFor, english, german, shuffle } from '../study.js';
@@ -39,6 +40,9 @@ export default function Practice({ active, level, cards, records, quizCandidates
   [cards, review, type, chapter]);
   const deck = mixed?.matching === matching ? mixed.deck : matching;
   const signedIn = guestRemaining === null;
+  const isA2 = level === 'A2';
+  const chapters = isA2 ? [...new Set(cards.flatMap(card => card.chapters))].sort((a, b) => a - b)
+    : Array.from({ length: 12 }, (_, index) => index + 1);
   const unansweredOnly = signedIn && !review && scope === 'unanswered';
   const completedIds = new Set(cards.filter(card => records[card.id] || savedIds.has(card.id)).map(card => card.id));
   const available = unansweredOnly ? deck.filter(card => !completedIds.has(card.id)).length : deck.length;
@@ -74,9 +78,13 @@ export default function Practice({ active, level, cards, records, quizCandidates
         <p className="kicker">German vocabulary <span className="intro-level">{level}</span></p>
         <h1>Practice</h1>
         <p>{guestRemaining === null
-          ? level === 'A1' ? 'Nouns and verbs from chapters 1–12.' : level + ' starter deck · ' + cards.length + ' words.'
+          ? level === 'A1' ? 'Nouns and verbs from chapters 1–12.' : 'Nouns and verbs · ' + cards.length + ' words.'
           : 'Guest practice · ' + guestRemaining + (guestRemaining === 1 ? ' answer left' : ' answers left')}
         </p>
+        <div className="practice-levels" role="group" aria-label="Practice level">
+          <a className={isA2 ? 'outline' : 'primary'} href="#practice" aria-current={isA2 ? undefined : 'true'}>A1</a>
+          <a className={isA2 ? 'primary' : 'outline'} href="#practice/a2" aria-current={isA2 ? 'true' : undefined}>A2</a>
+        </div>
       </div>
       <div className="layout">
         <aside className="settings">
@@ -87,11 +95,13 @@ export default function Practice({ active, level, cards, records, quizCandidates
           <div className="settings-controls" id="study-options">
             <Options label="Practice mode" items={modes} value={mode} onChange={value => { if (mode !== value) changeFilter(setMode, value); }} disabled={saving} />
             <Options label="Word type" items={types} value={type} onChange={value => { if (type !== value) changeFilter(setType, value); }} disabled={saving || !!review} />
-            <label className="field" id="chapter-field" hidden={level !== 'A1' || guestRemaining !== null}>
-              Chapter
+            <label className="field" id="chapter-field" hidden={!signedIn}>
+              {isA2 ? 'Course unit' : 'Chapter'}
               <select value={chapter} onChange={event => changeFilter(setChapter, event.target.value)} disabled={saving || !!review}>
-                <option value="all">All chapters</option>
-                {Array.from({ length: 12 }, (_, index) => <option key={index + 1} value={index + 1}>Chapter {index + 1}</option>)}
+                <option value="all">{isA2 ? 'All units' : 'All chapters'}</option>
+                {chapters.map(number => <option key={number} value={number}>
+                  {isA2 ? `Unit ${number} · ${a2Units[number - 1].title}` : 'Chapter ' + number}
+                </option>)}
               </select>
             </label>
             <label className="field">

@@ -199,6 +199,9 @@ export default function LearnCourse({ lessonId, learner, courseLevel }) {
           {storageError && <p role="status">This browser couldn’t save your progress.</p>}
         </> : <>
           <CourseProgress course={course} results={results} />
+          {courseLevel === 'A2' && <div className="a1-actions a1-vocabulary-link">
+            <a className="outline" href="#practice/a2">Practise A2 vocabulary</a>
+          </div>}
           <div className="panel a1-card">
             <h2>Grammar and writing</h2>
             <div className="a1-course-topics">
