@@ -248,7 +248,7 @@ function StudyPages({ page, level, learner, cards, records, locked, track, sound
           : <section className="a1-home" aria-labelledby="home-a2-title">
             <div className="panel a1-card">
               <h2 id="home-a2-title">Learn A2</h2>
-              <p>Start with work and study, the past tense, and giving reasons with weil.</p>
+              <p>Explore 12 units on everyday German, including travel, housing, and work.</p>
               <a className="outline" href="#learn-a2">Open A2 course</a>
             </div>
           </section>)}

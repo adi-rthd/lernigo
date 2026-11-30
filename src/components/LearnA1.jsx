@@ -14,8 +14,15 @@ function buildCourse(units, route, description, additions = {}) {
     {
       id: 'review-' + (index + 1),
       title: 'Unit practice',
-      practice: [...unit.review, ...(reviews[index] ?? [])],
+      practice: [
+        ...unit.review,
+        ...(unit.includeLessonReview ? unit.lessons.flatMap(lesson => lesson.practice) : []),
+        ...(reviews[index] ?? []),
+      ],
       task: unit.task,
+      reviewMaterials: unit.includeLessonReview
+        ? unit.lessons.filter(lesson => lesson.audio || lesson.passage || lesson.useExamplesInReview)
+        : [],
       previousQuestionCount: reviews[index] ? unit.review.length : undefined,
     },
   ].map(lesson => ({ ...lesson, unit, number: index + 1 })));
@@ -27,7 +34,7 @@ const courses = {
     'Build German sentences, conjugate verbs, choose the right case, and practise writing everyday messages.',
     { extras: extraLessons, reviews: reviewQuestions }),
   A2: buildCourse(a2Units, '#learn-a2',
-    'Start with one unit on work and study, past events, and explaining your plans. More units will be added.'),
+    'Work through 12 units on everyday German, from study and work to travel, housing, and community life.'),
 };
 
 function progressKey(learner, courseLevel) {
@@ -81,6 +88,7 @@ export default function LearnCourse({ lessonId, learner, courseLevel }) {
   const index = activities.findIndex(lesson => lesson.id === lessonId);
   const lesson = activities[index];
   const next = activities[index + 1];
+  const writing = lesson && (lesson.writing ?? writingPractice[lesson.id]);
   const activeUnit = lesson?.number ?? null;
   const [unitMenu, setUnitMenu] = useState({ lessonId, expanded: activeUnit });
   const expandedUnit = unitMenu.lessonId === lessonId ? unitMenu.expanded : activeUnit;
@@ -156,7 +164,7 @@ export default function LearnCourse({ lessonId, learner, courseLevel }) {
           {!lesson && <p>{description}</p>}
         </div>
         {lesson ? <>
-          {grammarReminders[lesson.id] && <GrammarReminder key={lesson.id} reminder={grammarReminders[lesson.id]} />}
+          {grammarReminders[lesson.id] && <GrammarReminder key={'reminder:' + lesson.id} reminder={grammarReminders[lesson.id]} />}
           {lesson.rule && <div className="panel a1-card">
             <h2>The rule</h2>
             <p>{lesson.rule}</p>
@@ -166,12 +174,24 @@ export default function LearnCourse({ lessonId, learner, courseLevel }) {
                 <dt lang="de">{german}</dt><dd>{english}</dd>
               </div>)}
             </dl>}
+            {lesson.passage && <p className="a1-model-message" lang="de">{lesson.passage}</p>}
             {lesson.audio && <Listening key={lesson.id} text={lesson.audio} />}
           </div>}
           {lesson.task && <div className="panel a1-card">
             <h2>Try it yourself</h2><p>{lesson.task}</p>
           </div>}
-          {writingPractice[lesson.id] && <WritingPractice key={lesson.id} exercise={writingPractice[lesson.id]} />}
+          {lesson.reviewMaterials?.length > 0 && <details className="panel a1-card">
+            <summary>Review texts and audio</summary>
+            {lesson.reviewMaterials.map(material => (
+              <div key={material.id} className="a1-examples">
+                <h3>{material.title}</h3>
+                {material.audio && <Listening text={material.audio} />}
+                {material.passage && <p lang="de">{material.passage}</p>}
+                {material.useExamplesInReview && material.examples.map(([text]) => <p key={text} lang="de">{text}</p>)}
+              </div>
+            ))}
+          </details>}
+          {writing && <WritingPractice key={'writing:' + lesson.id} exercise={writing} />}
           <PracticeBanner inline />
           <Practice key={lesson.id} questions={lesson.practice} onFinish={finish} next={next} route={route} />
           {storageError && <p role="status">This browser couldn’t save your progress.</p>}
