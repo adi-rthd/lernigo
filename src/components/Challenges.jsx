@@ -88,26 +88,27 @@ export default function Challenges({ cards, records, progress, sound, disabled, 
 
   if (!session) return (
     <section className="challenge-hub" aria-label="Practice challenges">
+      <h2 className="challenge-heading">Vocabulary practice</h2>
       <div className="panel daily-challenge">
         <div>
-          <h2>Daily 5</h2>
+          <h3>Daily 5</h3>
           <p>{streak.current} day{streak.current === 1 ? '' : 's'} in a row · Best {streak.best}</p>
-          <p className="field-hint">{streak.skipUsed ? 'This week’s skip has been used.' : 'One missed day is covered each week.'}</p>
+          <details className="streak-help"><summary>Streak rules</summary><p className="field-hint">{streak.skipUsed ? 'This week’s skip has been used.' : 'One missed day is covered each week.'}</p></details>
         </div>
         <button ref={returnRef} className="primary" type="button" disabled={disabled} onClick={() => start('daily')}>
-          {onSignIn ? 'Sign in to play' : daily?.finished ? 'View today’s result' : daily ? 'Continue today’s challenge' : 'Start today’s challenge'}
+          {onSignIn ? 'Sign in to play' : daily?.finished ? 'View today’s result' : daily ? 'Continue today’s challenge' : 'Start five questions'}
         </button>
       </div>
       <div className="challenge-options">
         <div className="panel challenge-panel">
-          <h2>Mistake Rematch</h2>
+          <h3>Mistake rematch</h3>
           <p>{missed.length ? 'Get a word right on two later days to clear it.' : 'Missed words will show up here.'}</p>
           <button className="outline" type="button" disabled={disabled || !missed.length} onClick={() => start('rematch')}>
             {missed.length ? `Retry ${Math.min(missed.length, 10)} missed ${missed.length === 1 ? 'word' : 'words'}` : 'Retry missed words'}
           </button>
         </div>
         <div className="panel challenge-panel">
-          <h2>Chapter boss</h2>
+          <h3>Chapter boss</h3>
           <label className="field">Chapter
             <select value={chapter} onChange={event => setChapter(Number(event.target.value))}>
               {Array.from({ length: 12 }, (_, index) => <option key={index} value={index + 1}>Chapter {index + 1}</option>)}

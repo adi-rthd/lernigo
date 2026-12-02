@@ -64,19 +64,42 @@ export function CourseCatalogue() {
   );
 }
 
-export function HomeCourse({ learner, courseLevel }) {
-  const course = courses[courseLevel];
-  const titleId = 'home-' + courseLevel.toLowerCase() + '-title';
-  return (
-    <section className="a1-home" aria-labelledby={titleId}>
-      <CourseProgress course={course} results={readResults(progressKey(learner, courseLevel))}>
-        <header className="a1-overview-heading">
-          <h2 id={titleId}><a href={course.route}>Learn {courseLevel}</a></h2>
-          <p>{course.description}</p>
-        </header>
-      </CourseProgress>
-    </section>
-  );
+export function HomeCourse({ learner, courseLevel, signedIn, ready, onSignIn }) {
+  const [selected, setSelected] = useState(courseLevel === 'A2' ? 'A2' : 'A1');
+  const course = courses[selected];
+  const results = signedIn ? readResults(progressKey(learner, selected)) : {};
+  const next = course.activities.find(activity => !Object.hasOwn(results, activity.id));
+  const done = course.activities.filter(activity => Object.hasOwn(results, activity.id)).length;
+  const total = course.activities.length;
+
+  return <section className="journal" aria-label="German course notebook">
+    <div className="journal-toolbar">
+      <h2>Course notebook</h2>
+      <div className="journal-levels" role="group" aria-label="Course level">
+        {Object.keys(courses).map(level => <button key={level} type="button"
+          aria-pressed={selected === level} onClick={() => setSelected(level)}>{level}</button>)}
+      </div>
+    </div>
+    <div className="journal-page">
+      <div className="journal-cover" aria-hidden="true"><span>Deutsch</span><b>{selected}</b></div>
+      <div className="journal-lesson">
+        <p className="journal-unit">{next ? 'Unit ' + next.number + ' · ' + next.unit.title : 'Course complete'}</p>
+        <h3>{next?.title ?? 'Review your German'}</h3>
+        <div className="journal-progress">
+          <small>{done} of {total} activities</small>
+          <progress aria-label={selected + ' course progress'} value={done} max={total} />
+        </div>
+        {signedIn ? <a className="primary" href={next ? course.route + '/' + next.id : course.route}>
+          {next ? (done ? 'Continue learning' : 'Start Unit 1') : 'Review course'} <span aria-hidden="true">→</span>
+        </a> : <button className="primary" disabled={!ready} onClick={onSignIn}>Sign in to learn {selected}</button>}
+      </div>
+    </div>
+    <nav className="journal-links" aria-label="Study destinations">
+      <a href={course.route}>Browse {selected} lessons <span aria-hidden="true">↗</span></a>
+      <a href="#exam">A1 exam prep <span aria-hidden="true">↗</span></a>
+      <a href="#game">Multiplayer game <span aria-hidden="true">↗</span></a>
+    </nav>
+  </section>;
 }
 
 export default function LearnCourse({ lessonId, learner, courseLevel }) {

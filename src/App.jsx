@@ -223,37 +223,12 @@ function StudyPages({ page, level, learner, cards, records, locked, track, sound
   return (
     <>
       <section id="home" hidden={page !== 'home'}>
-        <div className="intro home-intro">
-          <div>
-            <p className="kicker">German vocabulary <span className="intro-level">{level}</span></p>
-            <h1>Home</h1>
-          </div>
+        <div className="intro home-intro journal-intro">
+          <h1>Study desk</h1>
           <a className="outline" href="#practice">Go to practice</a>
         </div>
-        {page === 'home' && (signedIn && ready
-          ? <HomeCourse learner={learner} courseLevel="A1" />
-          : <section className="a1-home" aria-labelledby="home-a1-title">
-            <div className="panel a1-card">
-              <h2 id="home-a1-title">Learn A1</h2>
-              <p>Learn everyday German with short explanations, examples, and practice.</p>
-              <div className="a1-actions">
-                <button className="primary" type="button" disabled={!ready} onClick={onSignIn}>Sign in to learn</button>
-              </div>
-            </div>
-          </section>)}
-        {page === 'home' && <div className="panel a1-card exam-home">
-          <div><h2>A1 Exam prep</h2><p>Practise for Goethe and telc.</p></div>
-          <a className="outline" href="#exam">Open exam prep</a>
-        </div>}
-        {page === 'home' && (signedIn && ready
-          ? <HomeCourse learner={learner} courseLevel="A2" />
-          : <section className="a1-home" aria-labelledby="home-a2-title">
-            <div className="panel a1-card">
-              <h2 id="home-a2-title">Learn A2</h2>
-              <p>Explore 12 units on everyday German, including travel, housing, and work.</p>
-              <a className="outline" href="#learn-a2">Open A2 course</a>
-            </div>
-          </section>)}
+        {page === 'home' && <HomeCourse key={learner + level} learner={learner} courseLevel={level}
+          signedIn={signedIn} ready={ready} onSignIn={onSignIn} />}
         <Challenges cards={a1Cards} {...{ records, progress, sound }} disabled={saving || !ready}
           onSignIn={signedIn ? null : onSignIn} />
       </section>
