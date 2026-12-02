@@ -1,26 +1,39 @@
 import { useState } from 'react';
 import { english, german } from '../study.js';
 
+import { cardsForLevel } from '../data/index.js';
+
 const collator = new Intl.Collator('de');
 
 function searchText(text) {
   return text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('ß', 'ss');
 }
 
-export default function Read({ cards }) {
+export default function Read() {
+  const [level, setLevel] = useState('A1');
+  const [kind, setKind] = useState('noun');
+  const cards = cardsForLevel(level);
   const [chapter, setChapter] = useState(1);
   const [search, setSearch] = useState('');
   const query = searchText(search.trim());
   const chapters = [...new Set(cards.flatMap(card => card.chapters))].sort((a, b) => a - b);
-  const words = cards.filter(card => query
-    ? [german(card), english(card)].some(text => searchText(text).includes(query))
-    : card.chapters.includes(chapter))
-    .sort((a, b) => collator.compare(a.word, b.word));
+  const chapterWords = cards.filter(card => card.chapters.includes(chapter));
+  const groups = [
+    { kind: 'noun', label: 'Nouns', words: chapterWords.filter(card => card.kind === 'noun') },
+    { kind: 'verb', label: 'Verbs', words: chapterWords.filter(card => card.kind === 'verb') },
+  ];
+  const selected = groups.find(group => group.kind === kind);
+  const alphabetical = (a, b) => collator.compare(a.word, b.word);
+  const terms = card => [card.word, german(card), ...card.en.split(' | ')].map(searchText);
+  const matches = query ? cards.filter(card => terms(card).some(term => term.includes(query))) : [];
+  const exact = matches.filter(card => terms(card).includes(query));
+  const results = (exact.length ? exact : matches).sort((a, b) =>
+    Number(a.kind === 'verb') - Number(b.kind === 'verb') || alphabetical(a, b));
 
   return (
     <section id="read">
       <div className="intro">
-        <p className="kicker">German vocabulary · A1</p>
+        <p className="kicker">German vocabulary · {level}</p>
         <h1>Word index</h1>
         <p>Look up a word in German or English, or browse a chapter.</p>
       </div>
@@ -31,19 +44,37 @@ export default function Read({ cards }) {
             onChange={event => setSearch(event.target.value)} />
         </label>
         <label className="field">
+          Level
+          <select value={level} onChange={event => {
+            const nextLevel = event.target.value;
+            setLevel(nextLevel);
+            setChapter(Math.min(...cardsForLevel(nextLevel).flatMap(card => card.chapters)));
+          }}>
+            <option value="A1">A1</option>
+            <option value="A2">A2</option>
+          </select>
+        </label>
+        <label className="field">
           Chapter
           <select value={chapter} disabled={!!query} onChange={event => setChapter(Number(event.target.value))}>
             {chapters.map(number => <option key={number} value={number}>Chapter {number}</option>)}
           </select>
         </label>
       </div>
-      <p className="message read-search-status" role="status">{query && (words.length
-        ? words.length + (words.length === 1 ? ' match' : ' matches') + ' across all chapters'
-        : 'No matching words across all chapters.')}</p>
-      {(!query || words.length > 0) && <div className="read-lists">
-        <WordList title="Nouns" words={words.filter(card => card.kind === 'noun')} searching={!!query} />
-        <WordList title="Verbs" words={words.filter(card => card.kind === 'verb')} searching={!!query} />
-      </div>}
+      {query ? <>
+        <p className="message read-search-status" role="status">
+          {results.length ? `${results.length} ${results.length === 1 ? 'match' : 'matches'} in ${level}` : `No matching words in ${level}.`}
+        </p>
+        {!!results.length && <WordList title="Search results" words={results} searching />}
+      </> : <>
+        <div className="end-actions read-type-switch" role="group" aria-label="Word type">
+          {groups.map(group => <button type="button" key={group.kind} aria-pressed={kind === group.kind}
+            className={kind === group.kind ? 'primary' : 'outline'} onClick={() => setKind(group.kind)}>
+            {group.label} ({group.words.length})
+          </button>)}
+        </div>
+        <WordList title={selected.label} words={selected.words.sort(alphabetical)} />
+      </>}
     </section>
   );
 }
@@ -56,7 +87,7 @@ function WordList({ title, words, searching }) {
         <dl>
           {words.map(card => (
             <div key={card.id}>
-              <dt lang="de">{german(card)}</dt>
+              <dt><span lang="de">{german(card)}</span>{searching && <small> ({card.kind})</small>}</dt>
               <dd>{english(card)}</dd>
             </div>
           ))}

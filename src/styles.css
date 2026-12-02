@@ -817,3 +817,6 @@ main:not([data-page="home"]) .intro h1 { line-height: 1.06; text-wrap: balance; 
   #practice .quiz-prompt { padding: .7rem; min-height: 0; }
   #practice #quiz-prompt { margin-block: .45rem; }
 }
+
+.read-type-switch { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: 0 1rem; }
+.read-list dt small { color: var(--muted); font-family: inherit; font-weight: normal; }

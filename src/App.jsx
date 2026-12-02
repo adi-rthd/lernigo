@@ -177,7 +177,7 @@ export default function App() {
               </> : <p role="status">Checking your session…</p>}
             </div>
           </section>)}
-        {page === 'read' && <Read cards={a1Cards} />}
+        {page === 'read' && <Read />}
         {page === 'progress' && <Progress level={level} cards={cards} records={records}
           source={user ? account.progressMessage : 'Guest progress on this browser'}
           onReview={startReview} saving={saving || locked} />}
