@@ -349,13 +349,16 @@ function Flashcard({ card, active, direction, flipped, flip, focus, record, savi
 }
 
 function Quiz({ card, active, germanAnswer, choices, answer, saving, ready, answerSaved, index, total, firstChoice, nextButton, quizPrompt, quizOptions, reviewing, onPrevious, pick, onNext }) {
+  const detailsDialog = useRef(null);
   const prompt = germanAnswer ? english(card) : german(card);
   return (
-    <div className={answer || onPrevious ? 'quiz-answered' : undefined}>
+    <div className="quiz-answered">
       <div ref={quizPrompt} className="panel quiz-prompt">
         <div className="card-top"><span className="kind">{card.kind === 'noun' ? 'Noun' : 'Verb'}</span>{germanAnswer ? 'English' : 'German'}</div>
         <p key={card.id + '-' + germanAnswer} id="quiz-prompt" className={prompt.length > 28 ? 'long' : undefined} lang={germanAnswer ? 'en' : 'de'}>{prompt}</p>
-        <p className="card-hint">{germanAnswer ? 'Choose the German translation.' : 'Choose the English meaning.'}</p>
+        <p className="card-hint" role="status">{answer
+          ? answer.correct ? 'Correct!' : <>Correct answer: <strong>{choices.find(choice => choice.correct).text}</strong></>
+          : germanAnswer ? 'Choose the German translation.' : 'Choose the English meaning.'}</p>
       </div>
       <div ref={quizOptions} className="quiz-options" role="group" aria-label="Answer choices">
         {choices.map((choice, option) => (
@@ -368,20 +371,17 @@ function Quiz({ card, active, germanAnswer, choices, answer, saving, ready, answ
           </button>
         ))}
       </div>
-      <div className="quiz-result" role="status">
-        {answer && <p data-result={answer.correct ? 'right' : 'wrong'}>
-          {answer.correct ? 'Correct!' : <>Correct answer: <strong lang={germanAnswer ? 'de' : 'en'}>
-            {choices.find(choice => choice.correct).text}
-          </strong></>}
-        </p>}
+      <dialog ref={detailsDialog} aria-label="Word details" className="quiz-details-dialog">
+        {answer && <AnswerDetails key={card.id} card={card} active={active} />}
+        <form method="dialog"><button className="outline" autoFocus>Close</button></form>
+      </dialog>
+      <div className="quiz-navigation practice-navigation" role="group" aria-label="Question navigation">
+        {onPrevious && <button className="outline quiz-previous" type="button" disabled={saving} onClick={onPrevious}>Previous</button>}
+        {answer && <button type="button" className="outline quiz-details-trigger" onClick={() => detailsDialog.current.showModal()}>Word details</button>}
+        <button ref={nextButton} type="button" className="primary quiz-next" disabled={saving || !answer} onClick={onNext}>
+          {!answer || reviewing ? 'Next' : answerSaved ? index + 1 === total ? 'See results' : 'Next' : saving ? 'Saving…' : 'Retry save'}
+        </button>
       </div>
-      {answer && <AnswerDetails key={card.id} card={card} active={active} />}
-      {(answer || onPrevious) && <div className="quiz-navigation" role="group" aria-label="Question navigation">
-        {onPrevious && <button className="outline quiz-previous" type="button" disabled={saving} onClick={onPrevious}>Previous question</button>}
-        {answer && <button ref={nextButton} type="button" className="primary quiz-next" disabled={saving} onClick={onNext}>
-          {reviewing ? 'Next question' : answerSaved ? index + 1 === total ? 'See results' : 'Next question' : saving ? 'Saving…' : 'Retry save'}
-        </button>}
-      </div>}
     </div>
   );
 }
