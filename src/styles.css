@@ -745,9 +745,8 @@ dialog::backdrop { background: var(--backdrop); }
 .journal-levels button { min-width: 44px; min-height: 40px; border: 0; border-radius: 6px; background: transparent; color: var(--ink); font-weight: 700; }
 .journal-levels button[aria-pressed=true] { background: var(--forest); color: var(--on-primary); }
 .journal-page { display: grid; grid-template-columns: minmax(70px, .65fr) minmax(0, 2fr); background: var(--paper); border: 1px solid var(--line); border-radius: 4px 16px 16px 4px; overflow: hidden; }
-.journal-cover { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; padding: clamp(12px,3vw,24px); background: var(--forest); color: var(--on-primary); }
+.journal-cover { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; padding: clamp(12px,3vw,24px); background: var(--forest); color: var(--on-primary); }
 .journal-cover::after { content: ''; position: absolute; z-index: -1; inset: 0; background: repeating-linear-gradient(135deg,transparent 0 14px,currentColor 14px 15px); opacity: .16; }
-.journal-cover span { font: italic 1.05rem Georgia,serif; }
 .journal-cover b { font: 500 clamp(2.1rem,7vw,5rem)/1 Georgia,serif; letter-spacing: -.08em; }
 .journal-lesson { padding: clamp(14px,3vw,28px); }
 .journal-unit { color: var(--muted); font-size: .84rem; }

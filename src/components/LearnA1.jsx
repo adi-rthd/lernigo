@@ -83,7 +83,7 @@ export function HomeCourse({ learner, courseLevel, signedIn, ready, onSignIn }) 
       </div>
     </div>
     <div className="journal-page">
-      <div className="journal-cover" aria-hidden="true"><span>Deutsch</span><b>{selected}</b></div>
+      <div className="journal-cover" aria-hidden="true"><b>{selected}</b></div>
       <div className="journal-lesson">
         <p className="journal-unit">{next ? 'Unit ' + next.number + ' · ' + next.unit.title : 'Course complete'}</p>
         <h3>{next?.title ?? 'Review your German'}</h3>
