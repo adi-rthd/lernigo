@@ -497,7 +497,7 @@ dialog::backdrop { background: var(--backdrop); }
 .daily-challenge, .challenge-panel { padding: 16px; }
 .daily-challenge { display: flex; gap: 12px 20px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--tint); }
 .challenge-hub p, .daily-challenge p { margin-top: 4px; color: var(--muted); }
-.challenge-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+.challenge-options { margin-top: 10px; }
 .challenge-options .challenge-panel { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .challenge-options .outline { margin-top: auto; }
 .challenge-options .field { width: 100%; margin: 0; }
@@ -508,7 +508,6 @@ dialog::backdrop { background: var(--backdrop); }
 .challenge-feedback { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .challenge-word-list { margin: 4px 0 0; padding-left: 1.25rem; }
 @media (max-width: 520px) {
-  .challenge-options { grid-template-columns: 1fr; }
 }
 
 .home-intro { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -820,3 +819,9 @@ main:not([data-page="home"]) .intro h1 { line-height: 1.06; text-wrap: balance; 
 
 .read-type-switch { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: 0 1rem; }
 .read-list dt small { color: var(--muted); font-family: inherit; font-weight: normal; }
+
+.site-footer { flex-wrap: wrap; align-items: start; gap: 1rem 2rem; padding-block: 1.25rem; }
+.footer-brand { color: var(--forest-deep); font-size: 1rem; font-weight: 750; }
+.site-footer p { margin-top: .35rem; max-width: 44ch; }
+.site-footer nav { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
+.site-footer nav a { min-height: 44px; display: inline-flex; align-items: center; text-decoration: underline; text-underline-offset: .2em; }

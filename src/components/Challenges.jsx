@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { bossQuestions, dailyQuestions, mistakeCards, recordMistake, rematchQuestions, streakInfo } from '../challenges.js';
+import { dailyQuestions, mistakeCards, recordMistake, rematchQuestions, streakInfo } from '../challenges.js';
 import { english, german } from '../study.js';
 
-const labels = { daily: 'Daily 5', rematch: 'Mistake Rematch', boss: 'Chapter boss' };
+const labels = { daily: 'Daily 5', rematch: 'Mistake Rematch' };
 const instructions = {
   article: 'Choose the article.',
   sentence: 'Choose the English meaning of the highlighted word.',
@@ -11,7 +11,6 @@ const instructions = {
 
 export default function Challenges({ cards, records, progress, sound, disabled, onSignIn }) {
   const { data, today, update, storageAvailable } = progress;
-  const [chapter, setChapter] = useState(1);
   const [session, setSession] = useState(null);
   const [feedback, setFeedback] = useState(null);
   const titleRef = useRef(null);
@@ -47,9 +46,9 @@ export default function Challenges({ cards, records, progress, sound, disabled, 
       });
       setSession({ mode, day: today });
     } else {
-      const questions = mode === 'boss' ? bossQuestions(cards, chapter) : rematchQuestions(cards, missed);
+      const questions = rematchQuestions(cards, missed);
       if (!questions.length) return;
-      setSession({ mode, chapter, questions, answers: [] });
+      setSession({ mode, questions, answers: [] });
     }
     setFeedback(null);
   }
@@ -73,11 +72,6 @@ export default function Challenges({ cards, records, progress, sound, disabled, 
       if (activeDaily) return { ...state, mistakes, daily: {
         ...state.daily, [session.day]: { ...attempt, answers, finished },
       } };
-      if (session.mode === 'boss' && finished) {
-        const right = answers.filter(result => result.correct).length;
-        const best = Math.max(right, state.bosses[session.chapter] ?? 0);
-        return { ...state, mistakes, bosses: { ...state.bosses, [session.chapter]: best } };
-      }
       return { ...state, mistakes };
     });
     if (!accepted) return;
@@ -107,25 +101,13 @@ export default function Challenges({ cards, records, progress, sound, disabled, 
             {missed.length ? `Retry ${Math.min(missed.length, 10)} missed ${missed.length === 1 ? 'word' : 'words'}` : 'Retry missed words'}
           </button>
         </div>
-        <div className="panel challenge-panel">
-          <h3>Chapter boss</h3>
-          <label className="field">Chapter
-            <select value={chapter} onChange={event => setChapter(Number(event.target.value))}>
-              {Array.from({ length: 12 }, (_, index) => <option key={index} value={index + 1}>Chapter {index + 1}</option>)}
-            </select>
-          </label>
-          <button className="outline" type="button" disabled={disabled} onClick={() => start('boss')}>Start boss round</button>
-          {data.bosses[chapter] !== undefined && <p className="field-hint">Best score: {data.bosses[chapter]} / 8</p>}
-        </div>
       </div>
     </section>
   );
 
-  const title = session.mode === 'boss' ? `Chapter ${session.chapter} boss` : labels[session.mode];
+  const title = labels[session.mode];
   const wrongIds = new Set(attempt?.answers.filter(result => !result.correct).map(result => result.id));
   const wrong = cards.filter(card => wrongIds.has(card.id));
-  const rightIds = new Set(attempt?.answers.filter(result => result.correct).map(result => result.id));
-  const right = cards.filter(card => rightIds.has(card.id));
 
   return (
     <section className="panel challenge-panel challenge-session" aria-label={title}>
@@ -150,7 +132,6 @@ export default function Challenges({ cards, records, progress, sound, disabled, 
         </> : <>
           <h3>{score} / {attempt.questions.length} correct</h3>
           {activeDaily && <p>Daily challenge complete. Come back tomorrow for five more.</p>}
-          {!!right.length && session.mode === 'boss' && <WordList title="Got right" cards={right} />}
           {!!wrong.length && <WordList title="Practise again" cards={wrong} />}
           {!!wrong.length && <button className="outline" type="button" onClick={() => {
             setSession({ mode: 'rematch', questions: rematchQuestions(cards, wrong), answers: [] });

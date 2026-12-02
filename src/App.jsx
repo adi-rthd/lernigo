@@ -208,7 +208,15 @@ export default function App() {
         </section>}
         {(page === 'home' || page === 'game' || (page === 'practice' && !locked)) && <PracticeBanner />}
       </main>
-      <footer><span>Lernigo</span><span>German vocabulary · {availableLevels.join(", ")}</span></footer>
+      <footer className="site-footer">
+        <div><a className="footer-brand" href="#home">Lernigo</a><p>Learn German with A1 and A2 lessons, vocabulary practice, and flashcard games.</p></div>
+        <nav aria-label="Footer navigation">
+          <a href="#learn">Courses</a>
+          <a href="#practice">Practice</a>
+          <a href="#read">Word index</a>
+          <a href="#game">Games</a>
+        </nav>
+      </footer>
       {dialogOpen && <AccountDialog account={account} onClose={() => setDialogOpen(false)} onRegistered={() => {
         setReview(null);
         if (page !== 'game' && page !== 'home' && page !== 'practice' && page !== 'learn' && !isCourse && page !== 'exam') location.hash = 'practice';
