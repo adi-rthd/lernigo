@@ -724,3 +724,14 @@ dialog::backdrop { background: var(--backdrop); }
 @media (max-width: 690px) {
   .practice-levels { justify-content: flex-start; }
 }
+
+.skill-picker { margin: 20px 0; }
+.skill-picker h2 { margin-bottom: 12px; }
+.skill-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.skill-tile { display: grid; justify-items: center; align-content: start; gap: 4px; padding: 16px 4px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); text-align: center; }
+.skill-tile:hover, .skill-tile:focus-visible { border-color: var(--forest); background: var(--tint); }
+.skill-ring { display: grid; place-items: center; width: 46px; height: 46px; margin-bottom: 4px; border-radius: 50%; background: conic-gradient(var(--progress-fill) var(--skill-progress), var(--progress-track) 0); }
+.skill-ring span { display: grid; place-items: center; width: 39px; height: 39px; border-radius: 50%; background: var(--forest); color: var(--on-primary); font: bold 1.15rem Georgia, serif; }
+.skill-tile small { color: var(--muted); }
+.skill-index summary { cursor: pointer; font-weight: 700; }
+@media (max-width: 360px) { .skill-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }

@@ -199,11 +199,9 @@ export default function LearnCourse({ lessonId, learner, courseLevel }) {
           {storageError && <p role="status">This browser couldn’t save your progress.</p>}
         </> : <>
           <CourseProgress course={course} results={results} />
-          {courseLevel === 'A2' && <div className="a1-actions a1-vocabulary-link">
-            <a className="outline" href="#practice/a2">Practise A2 vocabulary</a>
-          </div>}
-          <div className="panel a1-card">
-            <h2>Grammar and writing</h2>
+          <SkillPicker course={course} results={results} level={courseLevel} />
+          <details className="panel a1-card skill-index">
+            <summary>Browse lessons by topic</summary>
             <div className="a1-course-topics">
               {topics.map(topic => <div key={topic.title}>
                 <h3>{topic.title}</h3>
@@ -214,20 +212,53 @@ export default function LearnCourse({ lessonId, learner, courseLevel }) {
                 </ul>
               </div>)}
             </div>
-          </div>
-          <div className="panel a1-card">
-            <h2>Course units</h2>
+          </details>
+          <details className="panel a1-card skill-index">
+            <summary>Browse all units</summary>
             <dl className="a1-examples">
               {units.map((unit, i) => <div key={unit.title}>
                 <dt><a href={route + '/' + unit.lessons[0].id}>Unit {i + 1} · {unit.title}</a></dt><dd>{unit.goal}</dd>
               </div>)}
             </dl>
-          </div>
+          </details>
           <PracticeBanner inline />
         </>}
       </div>
     </section>
   );
+}
+
+function SkillPicker({ course, results, level }) {
+  const { topics, activities, route } = course;
+  const idsFor = predicate => activities.filter(predicate).map(item => item.id);
+  const grammar = topics.filter(topic => /^(Sentence|Verb|Cases|Comparisons)/.test(topic.title));
+  const skills = [
+    ['Grammar', 'Aa', [...new Set(grammar.flatMap(topic => topic.lessons))]],
+    ['Reading', '▤', idsFor(item => item.passage || ['review-reading', 'rental-ads-a1'].includes(item.id))],
+    ['Writing', '✎', topics.find(topic => topic.title === 'Writing').lessons],
+    ['Speaking', '◌', level === 'A1' ? ['introductions', 'review-speaking'] : ['work-and-study', 'a2-review-writing-speaking']],
+    ['Listening', '♫', idsFor(item => item.audio)],
+    ['Vocabulary', 'W', []],
+  ];
+
+  return <section className="skill-picker" aria-labelledby="skill-title">
+    <h2 id="skill-title">Practise by skill</h2>
+    <div className="skill-grid">
+      {skills.map(([label, icon, ids]) => {
+        const next = ids.find(id => !Object.hasOwn(results, id)) ?? ids[0];
+        const completed = ids.filter(id => Object.hasOwn(results, id)).length;
+        return <a className="skill-tile" key={label}
+          href={next ? route + '/' + next : level === 'A2' ? '#practice/a2' : '#practice'}>
+          <span className="skill-ring" aria-hidden="true"
+            style={{ '--skill-progress': (ids.length ? completed / ids.length * 360 : 0) + 'deg' }}>
+            <span>{icon}</span>
+          </span>
+          <strong>{label}</strong>
+          <small>{ids.length ? completed + ' of ' + ids.length : 'Open practice'}</small>
+        </a>;
+      })}
+    </div>
+  </section>;
 }
 
 function GrammarReminder({ reminder }) {
