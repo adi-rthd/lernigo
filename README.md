@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Run `npm run build` to create the production site in `dist/`. Run `npm run preview` to serve that build locally. React components are in `src/components/`, vocabulary is in `src/data/`, and the original cheat sheet is in `public/assets/`.
+Run `npm run build` to create the production site in `dist/`. Run `npm run preview` to serve that build locally. React components are in `src/components/`, vocabulary is in `src/data/`, and the original cheat sheet is in `locked-assets/`.
 
 The complete A1 deck comes from the supplied workbook. A1 is the only available study level. The A2–C1 starter decks remain in the source for future use. The A1 PDF is available under Cheat sheet. A1 keeps its original card IDs and storage paths.
 
@@ -29,7 +29,7 @@ Publish the updated Firestore rules before deploying the frontend. For a Firebas
 
 Anyone signed in with a Lernigo account can create or join a room. The creator is the host and can change the chapter, question type, 5–60 second timer, and 1–20 round count in the waiting room, start the game, and advance between rounds. A room takes ten guests plus its host and defaults to A1, all chapters, and ten rounds. The host can submit guesses and earn points alongside the guests. Firestore rules restrict settings and host controls to the creator and enforce the player limit, submission deadline, and one guess per player per question.
 
-The global Leaderboard and Cheat sheet are temporarily locked. Leaderboard rules preserve writes for existing account settings and practice scores. Cheat sheet source assets are kept in `locked-assets/` and excluded from the published site.
+The global Leaderboard is temporarily locked. Leaderboard rules preserve writes for existing account settings and practice scores. Cheat sheet source assets are kept in `locked-assets/` and excluded from the published site.
 
 ## Display ad frames
 

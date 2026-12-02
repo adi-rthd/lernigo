@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AccountDialog, ProfileSettings } from './components/Account.jsx';
 import Challenges from './components/Challenges.jsx';
+import CheatSheet from './components/CheatSheet.jsx';
 import ExamPrep from './components/ExamPrep.jsx';
 import Game from './components/Game.jsx';
 import LearnCourse, { CourseCatalogue, HomeCourse } from './components/LearnA1.jsx';
@@ -22,13 +23,14 @@ const guestDeck = [
   ...a1Cards.filter(card => card.kind === 'verb').slice(0, 2),
 ];
 
-const hiddenTabs = new Map([['leaderboard', 'Leaderboard'], ['cheat-sheet', 'Cheat sheet']]);
+const hiddenTabs = new Map([['leaderboard', 'Leaderboard']]);
 
 const navigation = [
   ['home', 'Home'],
   ['practice', 'Practice'],
   ['learn', 'Learn'],
   ['read', 'Read'],
+  ['cheat-sheet', 'Cheat sheet'],
   ['game', 'Game'],
   ['progress', 'Progress'],
   ['settings', 'Settings'],
@@ -178,6 +180,7 @@ export default function App() {
             </div>
           </section>)}
         {page === 'read' && <Read />}
+        {page === 'cheat-sheet' && <CheatSheet />}
         {page === 'progress' && <Progress level={level} cards={cards} records={records}
           source={user ? account.progressMessage : 'Guest progress on this browser'}
           onReview={startReview} saving={saving || locked} />}
@@ -214,6 +217,7 @@ export default function App() {
           <a href="#learn">Courses</a>
           <a href="#practice">Practice</a>
           <a href="#read">Word index</a>
+          <a href="#cheat-sheet">Cheat sheet</a>
           <a href="#game">Games</a>
         </nav>
       </footer>
