@@ -844,3 +844,16 @@ main:not([data-page="home"]) .intro h1 { line-height: 1.06; text-wrap: balance; 
 .rematch-words { width: 100%; }
 .rematch-words summary { cursor: pointer; padding-block: 8px; }
 .rematch-words li strong { color: var(--wrong); }
+
+.a1-sidebar { border-inline-end: 1px solid var(--line); }
+.lesson-back { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; color: var(--forest); font-size: .9rem; text-decoration: none; }
+.lesson-back:hover { text-decoration: underline; }
+.a1-intro h1:focus-visible { outline: 0; }
+
+@media (max-width: 720px) {
+  .a1-course { gap: 8px; }
+  .a1-sidebar { border-inline-end: 0; border-bottom: 1px solid var(--line); }
+  .a1-sidebar nav { padding: 0 0 8px; }
+  .a1-topic-toggle { align-items: center; padding: 0 4px; min-height: 44px; border: 0; background: transparent; color: var(--forest); font-weight: 700; }
+  main:not([data-page="home"]) .a1-intro { padding-top: 0; }
+}

@@ -148,11 +148,11 @@ export default function LearnCourse({ lessonId, learner, courseLevel }) {
 
   return (
     <section id={route.slice(1)} className="a1-course">
-      <aside className="a1-sidebar panel">
+      <aside className="a1-sidebar">
         <h2 className="a1-sidebar-title">Course topics</h2>
-        <button type="button" className="a1-topic-toggle outline" aria-expanded={topicsOpen}
+        <button type="button" className="a1-topic-toggle" aria-expanded={topicsOpen}
           aria-controls="a1-topic-navigation" onClick={() => setTopicsOpen(open => !open)}>
-          Course topics
+          Browse topics
         </button>
         <nav id="a1-topic-navigation" aria-label={courseLevel + ' course topics'} data-open={topicsOpen}>
           <a className="a1-overview-link" href={route} aria-current={lesson ? undefined : 'page'}
@@ -185,7 +185,9 @@ export default function LearnCourse({ lessonId, learner, courseLevel }) {
       </aside>
       <div className="a1-content">
         <div className="intro a1-intro">
-          <a className="course-back" href="#learn">← All courses</a>
+          <a className="course-back lesson-back" href={lesson ? route : '#learn'}>
+            <span aria-hidden="true">←</span> {lesson ? 'Back to ' + courseLevel + ' course' : 'All courses'}
+          </a>
           {lesson && <p className="kicker">Unit {lesson.number} · {lesson.unit.title}</p>}
           <h1 tabIndex={-1} ref={heading}>{lesson?.title ?? 'Learn ' + courseLevel}</h1>
           {!lesson && <p>{description}</p>}
