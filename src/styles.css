@@ -837,3 +837,10 @@ main:not([data-page="home"]) .intro h1 { line-height: 1.06; text-wrap: balance; 
 
 .grammar-table { margin-bottom: 1rem; }
 .grammar-table th, .grammar-table td { white-space: nowrap; }
+
+.rematch-panel { display: grid; justify-items: start; gap: 10px; margin-top: 10px; padding: 16px; }
+.rematch-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+.rematch-count { padding: 4px 9px; border: 1px solid var(--wrong-line); border-radius: 8px; color: var(--wrong); background: var(--wrong-bg); font-size: .9rem; }
+.rematch-words { width: 100%; }
+.rematch-words summary { cursor: pointer; padding-block: 8px; }
+.rematch-words li strong { color: var(--wrong); }

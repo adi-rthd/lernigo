@@ -93,14 +93,26 @@ export default function Challenges({ cards, records, progress, sound, disabled, 
           {onSignIn ? 'Sign in to play' : daily?.finished ? 'View today’s result' : daily ? 'Continue today’s challenge' : 'Start five questions'}
         </button>
       </div>
-      <div className="challenge-options">
-        <div className="panel challenge-panel">
+      <div className="panel challenge-panel rematch-panel">
+        <div className="rematch-heading">
           <h3>Mistake rematch</h3>
-          <p>{missed.length ? 'Get a word right on two later days to clear it.' : 'Missed words will show up here.'}</p>
-          <button className="outline" type="button" disabled={disabled || !missed.length} onClick={() => start('rematch')}>
-            {missed.length ? `Retry ${Math.min(missed.length, 10)} missed ${missed.length === 1 ? 'word' : 'words'}` : 'Retry missed words'}
-          </button>
+          {!onSignIn && missed.length > 0 && <strong className="rematch-count">
+            {missed.length} {missed.length === 1 ? 'word needs' : 'words need'} review
+          </strong>}
         </div>
+        <p>{onSignIn ? 'Sign in to review words you missed.' : missed.length
+          ? 'Get a word right on two later days to clear it.' : 'No words to review yet.'}</p>
+        {missed.length > 0 && <>
+          <button className="outline" type="button" disabled={disabled} onClick={() => start('rematch')}>
+            Retry {Math.min(missed.length, 10)} {missed.length === 1 ? 'word' : 'words'}
+          </button>
+          <details className="rematch-words">
+            <summary>See words to review</summary>
+            <ul className="challenge-word-list">{missed.map(card => (
+              <li key={card.id}><strong lang="de">{german(card)}</strong> · {english(card)}</li>
+            ))}</ul>
+          </details>
+        </>}
       </div>
     </section>
   );
