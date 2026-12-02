@@ -97,9 +97,9 @@ export function HomeCourse({ learner, courseLevel, signedIn, ready, onSignIn }) 
       </div>
     </div>
     <nav className="journal-links" aria-label="Study destinations">
-      <a href={course.route}>Browse {selected} lessons <span aria-hidden="true">↗</span></a>
-      <a href="#exam">A1 exam prep <span aria-hidden="true">↗</span></a>
-      <a href="#game">Multiplayer game <span aria-hidden="true">↗</span></a>
+      <a href={course.route}><span className="journal-link-icon" aria-hidden="true">▤</span><span>Browse {selected} lessons</span><span className="journal-link-arrow" aria-hidden="true">→</span></a>
+      <a href="#exam"><span className="journal-link-icon" aria-hidden="true">✓</span><span>A1 exam prep</span><span className="journal-link-arrow" aria-hidden="true">→</span></a>
+      <a href="#game"><span className="journal-link-icon" aria-hidden="true">♟</span><span>Multiplayer game</span><span className="journal-link-arrow" aria-hidden="true">→</span></a>
     </nav>
   </section>;
 }
