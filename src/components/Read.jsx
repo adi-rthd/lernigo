@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { speakGerman } from '../germanSpeech.js';
 import { english, german } from '../study.js';
 
 import { cardsForLevel } from '../data/index.js';
@@ -80,6 +81,7 @@ export default function Read() {
 }
 
 function WordList({ title, words, searching }) {
+  const [audioError, setAudioError] = useState('');
   return (
     <section className="panel read-list" aria-label={title}>
       <h2>{title} <span>({words.length})</span></h2>
@@ -88,11 +90,18 @@ function WordList({ title, words, searching }) {
           {words.map(card => (
             <div key={card.id}>
               <dt><span lang="de">{german(card)}</span>{searching && <small> ({card.kind})</small>}</dt>
-              <dd>{english(card)}</dd>
+              <dd>
+                {english(card)}
+                {searching && <div>
+                  <button type="button" className="outline small" aria-label={`Listen to ${german(card)}`}
+                    onClick={() => speakGerman(german(card), setAudioError)}>Listen</button>
+                </div>}
+              </dd>
             </div>
           ))}
         </dl>
       ) : <p className="empty-text">No {title.toLowerCase()} {searching ? 'match this search.' : 'in this chapter.'}</p>}
+      {searching && audioError && <p className="message" role="status">{audioError}</p>}
     </section>
   );
 }
