@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { grammarTables } from '../data/grammar-tables.js';
 
 const reference = {
   A1: [
@@ -34,6 +35,21 @@ export default function CheatSheet() {
             className={level === option ? 'primary' : 'outline'} onClick={() => setLevel(option)}>{option}</button>
         ))}
       </div>
+      {grammarTables[level].map(([title, headers, rows]) => (
+        <article key={title} className="panel read-list grammar-table">
+          <h2>{title}</h2>
+          <div className="table-scroll" tabIndex={0} role="region" aria-label={title}>
+            <table aria-label={title}>
+              <thead><tr>{headers.map(header => <th key={header} scope="col">{header}</th>)}</tr></thead>
+              <tbody>{rows.map(([label, ...values]) => (
+                <tr key={label}><th scope="row">{label}</th>{values.map((value, index) => (
+                  <td key={headers[index + 1]}>{value}</td>
+                ))}</tr>
+              ))}</tbody>
+            </table>
+          </div>
+        </article>
+      ))}
       <div className="read-lists">
         {reference[level].map(([title, rule, example]) => (
           <article key={title} className="panel read-list">
@@ -43,7 +59,6 @@ export default function CheatSheet() {
           </article>
         ))}
       </div>
-      <p className="field-hint">Topics adapted from the German grammar cheat sheet by @Vibewithgunaksh.</p>
     </section>
   );
 }
