@@ -30,8 +30,8 @@ export default function ExamPrep() {
         </label>
         <p>{exam.format}</p>
         <a className="exam-source" href={exam.source} target="_blank" rel="noopener noreferrer">Official {exam.name} format</a>
-        <div className="exam-mock">
-          <h2>Official mock exam</h2>
+        <details className="exam-mock">
+          <summary>Official mock exam and materials</summary>
           <ul>
             <li><a className="exam-source" href={exam.mock} target="_blank" rel="noopener noreferrer">{exam.mockLabel}</a></li>
             {exam.materials && <li><a className="exam-source" href={exam.materials} target="_blank" rel="noopener noreferrer">{exam.materialsLabel}</a></li>}
@@ -40,7 +40,7 @@ export default function ExamPrep() {
             <p id="exam-mock-listening">Model exam listening audio · 17:08</p>
             <audio controls preload="none" src={exam.listeningAudio} aria-labelledby="exam-mock-listening" />
           </div>}
-        </div>
+        </details>
         <label className="field">Practice skill
           <select value={skill} onChange={event => setSkill(event.target.value)}>
             {Object.entries(skills).map(([id, label]) => <option key={id} value={id}>{label}</option>)}

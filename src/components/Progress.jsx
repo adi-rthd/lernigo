@@ -19,6 +19,7 @@ export default function Progress({ level, cards, records, source, onReview, savi
   return (
     <section id="progress">
       <div className="intro"><p className="kicker">German vocabulary</p><h1>Progress</h1><p>Your {level} answers and words to review.</p></div>
+      <div className="deck-coverage"><label htmlFor="deck-coverage">Deck coverage <strong>{studied.length} / {cards.length}</strong></label><progress id="deck-coverage" value={studied.length} max={cards.length || 1} /></div>
       <div className="stats">
         {[
           ['Words studied', studied.length, ''],

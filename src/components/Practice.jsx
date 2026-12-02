@@ -76,7 +76,7 @@ export default function Practice({ active, level, cards, records, quizCandidates
     <section id="practice" hidden={!active}>
       <div className="intro">
         <p className="kicker">German vocabulary <span className="intro-level">{level}</span></p>
-        <h1>Practice</h1>
+        <h1>Vocabulary practice</h1>
         <p>{guestRemaining === null
           ? level === 'A1' ? 'Nouns and verbs from chapters 1–12.' : 'Nouns and verbs · ' + cards.length + ' words.'
           : 'Guest practice · ' + guestRemaining + (guestRemaining === 1 ? ' answer left' : ' answers left')}

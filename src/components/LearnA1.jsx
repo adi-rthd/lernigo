@@ -54,7 +54,9 @@ export function CourseCatalogue() {
       <div className="course-catalogue">
         {Object.entries(courses).map(([level, course]) => (
           <article className="panel a1-card course-catalogue-card" key={level}>
-            <h2>Learn {level}</h2>
+            <span className="course-level-mark">{level}</span>
+            <h2>{level === 'A1' ? 'German foundations' : 'Everyday German'}</h2>
+            <small>{course.units.length} units · {course.activities.length} activities</small>
             <p>{course.description}</p>
             <a className="primary" href={course.route}>Open {level} course</a>
           </article>

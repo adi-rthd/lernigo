@@ -17,8 +17,8 @@ export default function Game({ active, user, online, name, game, cards, sound, o
     <section id="game" hidden={!active}>
       <div className="intro">
         <p className="kicker">A1 vocabulary · Multiplayer</p>
-        <h1>Flashcard game</h1>
-        <p>Join a room and guess the German article or English meaning before time runs out.</p>
+        <h1>Game room</h1>
+        <p>Race the clock with other players. Each correct answer earns a point. Speed breaks ties.</p>
       </div>
       {!online ? <div className="panel game-panel"><p>Connecting to Lernigo…</p></div>
         : !user ? <div className="panel game-panel"><h2>Sign in to play</h2>

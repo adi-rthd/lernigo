@@ -21,8 +21,8 @@ export default function Read({ cards }) {
     <section id="read">
       <div className="intro">
         <p className="kicker">German vocabulary · A1</p>
-        <h1>Read</h1>
-        <p>Browse German nouns and verbs with their English meanings.</p>
+        <h1>Word index</h1>
+        <p>Look up a word in German or English, or browse a chapter.</p>
       </div>
       <div className="read-controls">
         <label className="field">

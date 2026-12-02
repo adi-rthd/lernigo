@@ -149,7 +149,7 @@ export default function App() {
           </nav>
         </div>
       </header>
-      <main>
+      <main data-page={page}>
         <StudyPages key={learner + ':' + level} {...{ page, level, learner, cards, records, locked, track, sound, ready, saving, setSaving }}
           signedIn={!!user} guestRemaining={guestLimit - guestAttempts}
           onSignIn={() => setDialogOpen(true)}
