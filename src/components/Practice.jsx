@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import a2Units from '../data/a2-course.js';
+import a2ChapterThemes from '../data/a2-vocabulary-chapters.json';
 import { recordMistake } from '../challenges.js';
 import AnswerDetails from './AnswerDetails.jsx';
 import { choicesFor, english, german, shuffle } from '../study.js';
@@ -96,11 +96,11 @@ export default function Practice({ active, level, cards, records, quizCandidates
             <Options label="Practice mode" items={modes} value={mode} onChange={value => { if (mode !== value) changeFilter(setMode, value); }} disabled={saving} />
             <Options label="Word type" items={types} value={type} onChange={value => { if (type !== value) changeFilter(setType, value); }} disabled={saving || !!review} />
             <label className="field" id="chapter-field" hidden={!signedIn}>
-              {isA2 ? 'Course unit' : 'Chapter'}
+              Chapter
               <select value={chapter} onChange={event => changeFilter(setChapter, event.target.value)} disabled={saving || !!review}>
-                <option value="all">{isA2 ? 'All units' : 'All chapters'}</option>
+                <option value="all">All chapters</option>
                 {chapters.map(number => <option key={number} value={number}>
-                  {isA2 ? `Unit ${number} · ${a2Units[number - 1].title}` : 'Chapter ' + number}
+                  {`Chapter ${number}${isA2 && a2ChapterThemes[number] ? ' · ' + a2ChapterThemes[number] : ''}`}
                 </option>)}
               </select>
             </label>
