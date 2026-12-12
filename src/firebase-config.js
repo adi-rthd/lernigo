@@ -1,5 +1,5 @@
 export default {
-  apiKey: "AIzaSyA31uCl95r8RkUu79WlsRQOG0MQZM6EwGY",
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
   authDomain: "lernigo-1.firebaseapp.com",
   projectId: "lernigo-1",
   storageBucket: "lernigo-1.firebasestorage.app",

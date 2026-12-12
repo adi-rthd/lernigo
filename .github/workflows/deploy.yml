@@ -55,6 +55,7 @@ jobs:
           DEPLOY_HOST: ${{ vars.LERNIGO_DEPLOY_HOST || '144.91.107.54' }}
           DEPLOY_USER: ${{ vars.LERNIGO_DEPLOY_USER }}
           DEPLOY_PORT: ${{ vars.LERNIGO_DEPLOY_PORT }}
+          VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
           DEPLOY_KEY: ${{ secrets.LERNIGO_DEPLOY_SSH_KEY }}
           KNOWN_HOSTS: ${{ secrets.LERNIGO_DEPLOY_KNOWN_HOSTS }}
         run: |
@@ -62,13 +63,18 @@ jobs:
           : "${DEPLOY_KEY:?Set LERNIGO_DEPLOY_SSH_KEY}"
           : "${KNOWN_HOSTS:?Set LERNIGO_DEPLOY_KNOWN_HOSTS}"
 
+          if [[ ! "$VITE_FIREBASE_API_KEY" =~ ^AIza[A-Za-z0-9_-]{35}$ ]]; then
+            echo "Set the VITE_FIREBASE_API_KEY repository secret." >&2
+            exit 1
+          fi
+
           umask 077
           ssh_dir=$(mktemp -d)
           trap 'rm -rf -- "$ssh_dir"' EXIT
           printf '%s\n' "$DEPLOY_KEY" > "$ssh_dir/key"
           printf '%s\n' "$KNOWN_HOSTS" > "$ssh_dir/known_hosts"
 
-          ssh -nT -o BatchMode=yes -o ConnectTimeout=15 -o IdentitiesOnly=yes \
+          printf '%s\n' "$VITE_FIREBASE_API_KEY" | ssh -T -o BatchMode=yes -o ConnectTimeout=15 -o IdentitiesOnly=yes \
             -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$ssh_dir/known_hosts" \
             -i "$ssh_dir/key" -p "${DEPLOY_PORT:-22}" -l "$DEPLOY_USER" -- "$DEPLOY_HOST" \
             "deploy-lernigo $GITHUB_SHA"
