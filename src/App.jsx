@@ -1,3 +1,5 @@
+import Leaderboard from './components/Leaderboard.jsx';
+import { Community, Discussion } from './components/Community.jsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AccountDialog, ProfileSettings } from './components/Account.jsx';
 import CheatSheet from './components/CheatSheet.jsx';
@@ -22,8 +24,6 @@ const guestDeck = [
   ...a1Cards.filter(card => card.kind === 'verb').slice(0, 2),
 ];
 
-const hiddenTabs = new Map([['leaderboard', 'Leaderboard']]);
-
 const navigation = [
   ['home', 'Home'],
   ['practice', 'Practice'],
@@ -32,13 +32,15 @@ const navigation = [
   ['cheat-sheet', 'Cheat sheet'],
   ['game', 'Game'],
   ['progress', 'Progress'],
+  ['discussion', 'Discuss'],
+  ['leaderboard', 'Ranks'],
   ['settings', 'Settings'],
 ];
 
 function currentPage() {
   const hash = location.hash.slice(1);
   if (hash.startsWith('learn/')) return 'learn-a1' + hash.slice('learn'.length);
-  if (/^learn-a[12](?:\/|$)/.test(hash) || hash === 'exam' || hash === 'practice/a2' || hiddenTabs.has(hash)) return hash;
+  if (/^learn-a[12](?:\/|$)/.test(hash) || hash === 'read/words' || hash === 'exam' || hash === 'practice/a2') return hash;
   return navigation.some(([id]) => id === hash) ? hash : 'home';
 }
 
@@ -57,6 +59,7 @@ export default function App() {
   const [guestAttempts, setGuestAttempts] = useState(readGuestAttempts);
   const [guestProgress, setGuestProgress] = useState(readGuestProgress);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [topic, setTopic] = useState('');
   const [review, setReview] = useState(null);
   const [saving, setSaving] = useState(false);
   const a2Practice = route === 'practice/a2';
@@ -68,7 +71,9 @@ export default function App() {
 
   useEffect(() => {
     function navigate() {
-      setRoute(currentPage());
+      const destination = currentPage();
+      if (destination !== 'discussion') setTopic('');
+      setRoute(destination);
       setMenuOpen(false);
       window.scrollTo(0, 0);
     }
@@ -97,8 +102,7 @@ export default function App() {
   }
 
   async function track(card, result, inQuiz) {
-    // The existing leaderboard rules cap the old A2 starter deck at 12 points.
-    if (user) return account.grade(card, result, inQuiz && card.level !== 'A2');
+    if (user) return account.grade(card, result, inQuiz);
 
     const count = Math.max(guestAttempts, readGuestAttempts());
     if (count >= guestLimit) {
@@ -123,15 +127,15 @@ export default function App() {
     if (settings.level !== level) setReview(null);
   }
 
-  function startReview(words) {
+  function startReview(words, reviewLevel = level, title = 'Reviewing missed cards') {
     setReview(previous => ({
-      id: (previous?.id ?? 0) + 1, level, learner, ids: new Set(words.map(card => card.id)),
+      id: (previous?.id ?? 0) + 1, level: reviewLevel, title, learner, ids: new Set(words.map(card => card.id)),
     }));
-    location.hash = 'practice';
+    location.hash = reviewLevel === 'A2' ? 'practice/a2' : 'practice';
   }
 
   return (
-    <>
+    <Community.Provider value={{ user, api, signIn: () => setDialogOpen(true), setTopic }}>
       <header className="site-header" onKeyDown={event => {
         if (event.key === 'Escape' && menuOpen) {
           setMenuOpen(false);
@@ -151,7 +155,7 @@ export default function App() {
         </div>
       </header>
       <main data-page={page}>
-        <StudyPages key={learner + ':' + level} {...{ page, level, learner, cards, records, locked, track, sound, ready, saving, setSaving }}
+        <StudyPages onReview={startReview} key={learner + ':' + level} {...{ page, level, learner, cards, records, locked, track, sound, ready, saving, setSaving }}
           signedIn={!!user} guestRemaining={guestLimit - guestAttempts}
           onSignIn={() => setDialogOpen(true)}
           review={review?.level === level && review.learner === learner ? review : null} onExitReview={() => setReview(null)} />
@@ -178,18 +182,16 @@ export default function App() {
               </> : <p role="status">Checking your session…</p>}
             </div>
           </section>)}
-        {page === 'read' && <Read />}
+        {page === 'read' && <Read key={learner} learner={learner} indexOnly={route === 'read/words'} />}
         {page === 'cheat-sheet' && <CheatSheet />}
         {page === 'progress' && <Progress level={level} cards={cards} records={records}
           source={user ? account.progressMessage : 'Guest progress on this browser'}
           onReview={startReview} saving={saving || locked} />}
         <Game active={page === 'game'} user={user} online={ready} name={account.profile?.username} game={api?.game}
           cards={a1Cards} sound={sound} onSignIn={() => setDialogOpen(true)} />
-        {hiddenTabs.has(page) && <section id={page}>
-          <div className="intro"><h1>{hiddenTabs.get(page)}</h1></div>
-          <div className="panel game-panel"><h2>Temporarily locked</h2>
-            <a className="outline" href="#practice">Back to practice</a></div>
-        </section>}
+        {page === 'discussion' && <Discussion key={learner} topic={topic} />}
+        {page === 'leaderboard' && <Leaderboard key={learner} initialLevel={level}
+          {...{ user, api, ready, records }} onSignIn={() => setDialogOpen(true)} />}
         {page === 'settings' && <section id="settings">
           <div className="intro"><p className="kicker">Lernigo</p><h1>Settings</h1></div>
           <div className="panel preferences device-preferences">
@@ -215,26 +217,28 @@ export default function App() {
         <nav aria-label="Footer navigation">
           <a href="#learn">Courses</a>
           <a href="#practice">Practice</a>
-          <a href="#read">Word index</a>
+          <a href="#read/words">Word index</a>
           <a href="#cheat-sheet">Cheat sheet</a>
           <a href="#game">Games</a>
+          <a href="#discussion">Discuss</a>
+          <a href="#leaderboard">Leaderboard</a>
         </nav>
       </footer>
       {dialogOpen && <AccountDialog account={account} onClose={() => setDialogOpen(false)} onRegistered={() => {
         setReview(null);
-        if (page !== 'game' && page !== 'home' && page !== 'practice' && page !== 'learn' && !isCourse && page !== 'exam') location.hash = 'practice';
+        if (page === 'settings' || page === 'progress' || page === 'cheat-sheet') location.hash = 'practice';
       }} />}
-    </>
+    </Community.Provider>
   );
 }
 
 function StudyPages({ page, level, learner, cards, records, locked, track, sound, ready, saving, setSaving,
-  signedIn, guestRemaining, onSignIn, review, onExitReview }) {
+  signedIn, guestRemaining, onSignIn, onReview, review, onExitReview }) {
   const progress = useChallenges(learner);
   return (
     <>
       <section id="home" hidden={page !== 'home'}>
-        {page === 'home' && <HomeCourse {...{ learner, signedIn, ready, onSignIn, records, progress, sound, saving }} />}
+        {page === 'home' && <HomeCourse {...{ learner, onReview, signedIn, ready, onSignIn, records, progress, sound, saving }} />}
       </section>
       {level === 'A2' && !signedIn ? <section id="practice" hidden={page !== 'practice'}>
         <div className="intro"><p className="kicker">German vocabulary <span className="intro-level">A2</span></p><h1>Practice</h1></div>

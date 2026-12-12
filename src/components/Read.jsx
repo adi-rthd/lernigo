@@ -1,4 +1,7 @@
-import { useState } from 'react';
+import Reader from './Reader.jsx';
+import { WordExamples } from './Community.jsx';
+import { practiceExample } from '../data/practice-examples.js';
+import { useEffect, useState } from 'react';
 import { speakGerman } from '../germanSpeech.js';
 import { english, german } from '../study.js';
 
@@ -10,8 +13,9 @@ function searchText(text) {
   return text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('ß', 'ss');
 }
 
-export default function Read() {
+export default function Read({ learner, indexOnly }) {
   const [level, setLevel] = useState('A1');
+  useEffect(() => () => window.speechSynthesis?.cancel(), [level, indexOnly]);
   const [kind, setKind] = useState('noun');
   const cards = cardsForLevel(level);
   const [chapter, setChapter] = useState(1);
@@ -33,27 +37,23 @@ export default function Read() {
 
   return (
     <section id="read">
-      <div className="intro">
-        <p className="kicker">German vocabulary · {level}</p>
-        <h1>Word index</h1>
-        <p>Look up a word in German or English, or browse a chapter.</p>
+      <div className="intro home-intro">
+        <h1>{indexOnly ? 'Word index' : 'Short reads'}</h1>
+        <div className="journal-levels" role="group" aria-label="Reading level">
+          {['A1', 'A2'].map(item => <button key={item} aria-pressed={level === item}
+            onClick={() => { setLevel(item); setChapter(1); }}>{item}</button>)}
+        </div>
       </div>
+      <nav className="reading-tabs" aria-label="Reading mode">
+        <a href="#read" aria-current={!indexOnly ? 'page' : undefined}>Stories</a>
+        <a href="#read/words" aria-current={indexOnly ? 'page' : undefined}>Word index</a>
+      </nav>
+      {!indexOnly ? <Reader key={level} level={level} learner={learner} /> : <>
       <div className="read-controls">
         <label className="field">
           Search vocabulary
           <input type="search" value={search} placeholder="German word or English meaning"
             onChange={event => setSearch(event.target.value)} />
-        </label>
-        <label className="field">
-          Level
-          <select value={level} onChange={event => {
-            const nextLevel = event.target.value;
-            setLevel(nextLevel);
-            setChapter(Math.min(...cardsForLevel(nextLevel).flatMap(card => card.chapters)));
-          }}>
-            <option value="A1">A1</option>
-            <option value="A2">A2</option>
-          </select>
         </label>
         <label className="field">
           Chapter
@@ -76,6 +76,7 @@ export default function Read() {
         </div>
         <WordList title={selected.label} words={selected.words.sort(alphabetical)} />
       </>}
+      </>}
     </section>
   );
 }
@@ -95,6 +96,8 @@ function WordList({ title, words, searching }) {
                 {searching && <div>
                   <button type="button" className="outline small" aria-label={`Listen to ${german(card)}`}
                     onClick={() => speakGerman(german(card), setAudioError)}>Listen</button>
+                  <p lang="de">{card.example || practiceExample(card)}</p>
+                  <WordExamples card={card} />
                 </div>}
               </dd>
             </div>

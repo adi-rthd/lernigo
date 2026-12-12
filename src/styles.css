@@ -892,3 +892,79 @@ main:not([data-page="home"]) .intro h1 { line-height: 1.06; text-wrap: balance; 
   .a1-topic-toggle { align-items: center; padding: 0 4px; min-height: 44px; border: 0; background: transparent; color: var(--forest); font-weight: 700; }
   main:not([data-page="home"]) .a1-intro { padding-top: 0; }
 }
+
+/* Reading room */
+#read { max-width: 950px; margin-inline: auto; }
+main[data-page="read"] .intro { margin-bottom: 0; border: 0; }
+.reading-tabs { display: flex; gap: 24px; margin-bottom: 20px; border-bottom: 1px solid var(--line); }
+.reading-tabs a { padding: 10px 0; font-weight: 650; color: var(--muted); border-bottom: 3px solid transparent; }
+.reading-tabs [aria-current] { color: var(--forest); border-color: currentColor; }
+.reader { display: grid; grid-template-columns: minmax(185px, 1fr) minmax(0, 3fr); gap: 24px; align-items: start; }
+.reader nav { display: grid; gap: 6px; }
+.reader nav button {
+  text-align: left; border: none; border-radius: 10px; background: transparent; color: var(--ink);
+  padding: 16px; font: 1.2rem/1.25 Georgia, serif; overflow-wrap: anywhere;
+}
+.reader nav button:hover { background: var(--tint); }
+.reader nav [aria-pressed=true] { background: var(--forest); color: var(--on-primary); }
+.reader nav small { display: block; margin-bottom: 6px; font: 650 .7rem system-ui; text-transform: uppercase; letter-spacing: .08em; }
+.reader-page { padding: clamp(16px, 4vw, 40px); border-radius: var(--radius); background: var(--paper); }
+.reader-page header { position: relative; isolation: isolate; padding: 20px; margin-bottom: 20px; background: #214d43; color: #fffdf2; border-radius: 12px; overflow: hidden; }
+.reader-page header .berlin { width: 37%; }
+.reader-page header .session-line { color: inherit; }
+.reader-page header h2 { font: clamp(1.8rem, 4vw, 2.8rem)/1.05 Georgia, serif; letter-spacing: -.04em; margin: 18px 0 6px; }
+.reader-page header:has(.berlin) h2 { max-width: 68%; }
+.reader-page header p { font-style: italic; }
+:root[data-theme='monochrome'] .reader-page header { background: black; filter: grayscale(1); }
+.reader-page > small, .reader-page details p { color: var(--muted); }
+.reader-page details { margin: 14px 0; }
+.reader-page summary { display: flex; gap: 12px; justify-content: space-between; cursor: pointer; font: 1.22rem/1.55 Georgia, serif; }
+.reader-page summary::-webkit-details-marker { display: none; }
+.reader-page summary::after { content: '+'; color: var(--forest); }
+.reader-page details[open] summary::after { content: '−'; }
+.reader-page details p { padding: 10px 14px; margin-top: 6px; background: var(--tint); border-radius: 6px; line-height: 1.5; }
+.reader-check { border-top: 1px solid var(--line); margin-top: 22px; }
+.reader-check .end-actions, .recent-practice .end-actions { justify-content: flex-start; margin: 10px 0; }
+.reader-check .session-line { margin-top: 18px; }
+.reader-check p, .recent-practice p { line-height: 1.55; }
+.read-search-status + .read-list dl > div { grid-template-columns: 1fr 2fr; }
+.read-list dd button.small { margin-block: 8px; }
+.lesson-extra, .word-examples { margin-top: 14px; border-top: 1px solid var(--line); }
+.lesson-extra > summary, .word-examples > summary { padding: 12px 0; cursor: pointer; color: var(--forest); font-weight: 700; }
+.recent-practice { margin-top: 16px; padding: 14px 18px 6px; background: var(--tint); border-radius: 12px; }
+.recent-practice .end-actions { align-items: center; gap: 16px; }
+
+/* Learner contributions and rankings */
+.discussion, #leaderboard { max-width: 740px; margin-inline: auto; }
+.community-feed { color: var(--ink); text-align: left; font: 1rem/1.5 system-ui, sans-serif; }
+.composer { padding: 14px; background: var(--tint); border-radius: 12px; margin-bottom: 12px; }
+.composer label { display: block; font-weight: 650; }
+.composer textarea {
+  display: block; width: 100%; margin: 10px 0; border: 1px solid var(--line); border-radius: 8px;
+  font: 400 1rem/1.5 system-ui, sans-serif; color: var(--ink); background: var(--paper); padding: 12px; resize: vertical;
+}
+.composer textarea:focus { outline: 2px solid var(--focus); }
+.community-feed .session-line, .reader .session-line, #leaderboard .session-line, .game-lobby .session-line { flex-wrap: wrap; }
+.learner-post { padding: 14px 0; border-top: 1px solid var(--line); }
+.learner-post > p { white-space: pre-wrap; overflow-wrap: anywhere; margin: 6px 0; }
+.learner-post .community-feed { margin-top: 12px; border-left: 2px solid var(--line); padding-left: 12px; }
+#leaderboard p { color: var(--muted); line-height: 1.5; margin-block: 10px; }
+#leaderboard .history-filters { margin: 0 0 16px; }
+.league-summary { display: flex; align-items: center; gap: 18px; }
+.league-summary strong { font: 2.3rem Georgia, serif; color: var(--forest); }
+#leaderboard td { overflow-wrap: anywhere; }
+#leaderboard .my-rank td { background: var(--tint); font-weight: 750; }
+@media (min-width: 1061px) {
+  .site-header nav { gap: 14px; }
+}
+@media (max-width: 690px) {
+  .reader, .read-search-status + .read-list dl > div { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .reader nav { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; }
+  .reader nav button { padding: 9px 7px; font-size: 1rem; hyphens: auto; }
+  .reader nav small { font-size: .62rem; letter-spacing: .03em; }
+  .reader-page { padding: 12px; }
+  .reader-page header { padding: 12px; }
+  .reader-page summary { font-size: 1.13rem; }
+  .league-summary { display: block; }
+  .league-summary strong { display: block; margin-bottom: 10px; }
+}

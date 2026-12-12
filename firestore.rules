@@ -74,7 +74,7 @@ service cloud.firestore {
           let marker = /databases/$(database)/documents/wortdeckUsers/$(uid)/quizSolved/$(cardId);
           return isLernigoLevel(level) && score.keys().hasOnly(['points', 'cardId'])
             && score.points is int && score.points == previous + 1
-            && score.points <= (level == 'A1' ? 793 : 12)
+            && score.points <= (level == 'A1' ? 793 : (level == 'A2' ? 739 : 12))
             && cardId is string && cardId.matches('^[0-9a-f]{16}$')
             && !exists(marker) && getAfter(marker).data.level == level;
         }
@@ -161,7 +161,7 @@ service cloud.firestore {
           && next.players.diff(previous.players).affectedKeys().hasOnly([uid])
           && ((previous.phase == 'lobby' && !(uid in previous.players) && uid in next.players && next.players.size() <= 10
               && name is string && name.size() >= 1 && name.size() <= 24)
-            || (uid in previous.players && !(uid in next.players)));
+            || (previous.phase == 'lobby' && uid in previous.players && !(uid in next.players)));
       }
 
       function removeGuest(previous, next) {
@@ -189,7 +189,7 @@ service cloud.firestore {
       }
 
       function endGame(previous, next) {
-        return host(previous) && previous.phase in ['playing', 'results']
+        return host(previous) && previous.phase in ['lobby', 'playing', 'results']
           && next.diff(previous).affectedKeys().hasOnly(['phase'])
           && next.phase == 'finished';
       }
@@ -244,7 +244,41 @@ service cloud.firestore {
       }
     }
 
+    function canBrowse() {
+      return request.auth != null && request.query.limit <= 25;
+    }
+
+    function validPost(maxLength) {
+      let post = request.resource.data;
+      return post.keys().hasOnly(['author', 'body', 'createdAt'])
+        && ownsLernigoRecord(post.author) && post.createdAt == request.time
+        && post.body is string && post.body.size() >= 3 && post.body.size() <= maxLength
+        && post.body.matches('(?s).*[^[:space:]].*');
+    }
+
+    match /lernigoExamples/{word}/sentences/{id} {
+      allow list: if canBrowse();
+      allow create: if word.matches('^[0-9a-f]{16}$') && validPost(240);
+      allow delete: if ownsLernigoRecord(resource.data.author);
+    }
+
+    match /lernigoQuestions/{id} {
+      allow list: if canBrowse();
+      allow create: if validPost(500);
+      allow delete: if ownsLernigoRecord(resource.data.author);
+
+      match /replies/{reply} {
+        function threadExists() {
+          return exists(/databases/$(database)/documents/lernigoQuestions/$(id));
+        }
+        allow list: if canBrowse() && threadExists();
+        allow create: if threadExists() && validPost(500);
+        allow delete: if ownsLernigoRecord(resource.data.author);
+      }
+    }
+
     match /lernigoLeaderboards/{level}/entries/{uid} {
+      allow list: if canBrowse() && level in ['A1', 'A2'];
       function matchesScoreAndProfile() {
         let profile = getAfter(/databases/$(database)/documents/wortdeckUsers/$(uid)).data;
         let score = getAfter(/databases/$(database)/documents/wortdeckUsers/$(uid)/scores/$(level)).data;
