@@ -1,3 +1,4 @@
+import Berlin from './Berlin.jsx';
 import { useEffect, useRef, useState } from 'react';
 import Challenges from './Challenges.jsx';
 import { cardsForLevel } from '../data/index.js';
@@ -73,7 +74,7 @@ export function HomeCourse({ learner, signedIn, ready, onSignIn, records, progre
   const [selected, setSelected] = useState(() => readLocal(preference, 'A1') === 'A2' ? 'A2' : 'A1');
   const cards = cardsForLevel(selected);
   const studied = cards.filter(card => records[card.id]).length;
-  const practice = selected === 'A2' ? '#practice/a2' : '#practice';
+  const vocabulary = { studied, total: cards.length };
   const course = courses[selected];
   const results = signedIn ? readResults(progressKey(learner, selected)) : {};
   const next = course.activities.find(activity => !Object.hasOwn(results, activity.id));
@@ -82,7 +83,7 @@ export function HomeCourse({ learner, signedIn, ready, onSignIn, records, progre
 
   return <section className="journal" aria-label="German course notebook">
     <div className="intro home-intro journal-intro">
-      <h1>Study desk</h1>
+      <h1>Today’s plan</h1>
       <div className="journal-levels" role="group" aria-label="Study level">
         {Object.keys(courses).map(level => <button key={level} type="button"
           aria-pressed={selected === level} onClick={() => {
@@ -91,15 +92,11 @@ export function HomeCourse({ learner, signedIn, ready, onSignIn, records, progre
           }}>{level}</button>)}
       </div>
     </div>
-    <div className="desk-overview">
-      <h2>Today’s plan</h2>
-      <a href={practice}>Vocabulary practice →</a>
-    </div>
     <div className="journal-page">
-      <div className="journal-cover" aria-hidden="true"><b>{selected}</b></div>
+      <Berlin />
       <div className="journal-lesson">
         <p className="journal-unit">{next ? 'Unit ' + next.number + ' · ' + next.unit.title : 'Course complete'}</p>
-        <h3>{next?.title ?? 'Review your German'}</h3>
+        <h2>{next?.title ?? 'Review your German'}</h2>
         <div className="journal-progress">
           <small>{done} of {total} activities</small>
           <progress aria-label={selected + ' course progress'} value={done} max={total} />
@@ -109,12 +106,11 @@ export function HomeCourse({ learner, signedIn, ready, onSignIn, records, progre
         </a> : <button className="primary" disabled={!ready} onClick={onSignIn}>Sign in to learn {selected}</button>}
       </div>
     </div>
+    <SkillPicker course={course} results={results} level={selected} vocabulary={vocabulary} />
+    <h2 className="desk-title">Daily practice</h2>
     <Challenges key={selected} level={selected} {...{ cards, records, progress, sound }}
       disabled={saving || !ready} onSignIn={signedIn ? null : onSignIn} />
-    <div className="desk-overview">
-      <h2>Explore</h2>
-      {signedIn && <a href={practice}>{studied} / {cards.length} words studied →</a>}
-    </div>
+    <h2 className="desk-title">Explore</h2>
     <nav className="journal-links" aria-label="Study destinations">
       <a href={course.route}><span className="journal-link-icon" aria-hidden="true">▤</span><span>Browse {selected} lessons</span><span className="journal-link-arrow" aria-hidden="true">→</span></a>
       <a href="#exam"><span className="journal-link-icon" aria-hidden="true">✓</span><span>A1 exam prep</span><span className="journal-link-arrow" aria-hidden="true">→</span></a>
@@ -274,33 +270,39 @@ export default function LearnCourse({ lessonId, learner, courseLevel }) {
   );
 }
 
-function SkillPicker({ course, results, level }) {
+function SkillPicker({ course, results, level, vocabulary }) {
   const { topics, activities, route } = course;
   const idsFor = predicate => activities.filter(predicate).map(item => item.id);
   const grammar = topics.filter(topic => /^(Sentence|Verb|Cases|Comparisons)/.test(topic.title));
   const skills = [
-    ['Grammar', 'Aa', [...new Set(grammar.flatMap(topic => topic.lessons))]],
-    ['Reading', '▤', idsFor(item => item.passage || ['review-reading', 'rental-ads-a1'].includes(item.id))],
-    ['Writing', '✎', topics.find(topic => topic.title === 'Writing').lessons],
-    ['Speaking', '◌', level === 'A1' ? ['introductions', 'review-speaking'] : ['work-and-study', 'a2-review-writing-speaking']],
-    ['Listening', '♫', idsFor(item => item.audio)],
-    ['Vocabulary', 'W', []],
+    ['Grammar', 'M3 19 9 4l6 15M5 14h8m8-2v7m0-4a3 3 0 1 0 0 2', [...new Set(grammar.flatMap(topic => topic.lessons))]],
+    ['Reading', 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14', idsFor(item => item.passage || ['review-reading', 'rental-ads-a1'].includes(item.id))],
+    ['Writing', 'M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4M12 21h9', topics.find(topic => topic.title === 'Writing').lessons],
+    ['Speaking', 'M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5 10v1a7 7 0 0 0 14 0v-1M12 18v4m-4 0h8', level === 'A1' ? ['introductions', 'review-speaking'] : ['work-and-study', 'a2-review-writing-speaking']],
+    ['Listening', 'M3 16v-4a9 9 0 0 1 18 0v4M3 13h4v7H5a2 2 0 0 1-2-2zm18 0h-4v7h2a2 2 0 0 0 2-2z', idsFor(item => item.audio)],
+    ['Vocabulary', 'M3 3h14v4M3 3v14h4M7 7h14v14H7zM11 12h6m-6 4h4', []],
   ];
 
   return <section className="skill-picker" aria-labelledby="skill-title">
-    <h2 id="skill-title">Practise by skill</h2>
+    <div className="skill-heading">
+      <h2 id="skill-title">Practise by skill</h2>
+      {vocabulary && <a href={level === 'A2' ? '#practice/a2' : '#practice'}>Vocabulary practice →</a>}
+    </div>
     <div className="skill-grid">
       {skills.map(([label, icon, ids]) => {
         const next = ids.find(id => !Object.hasOwn(results, id)) ?? ids[0];
-        const completed = ids.filter(id => Object.hasOwn(results, id)).length;
+        const deck = label === 'Vocabulary' ? vocabulary : null;
+        const total = deck?.total ?? ids.length;
+        const completed = deck?.studied ?? ids.filter(id => Object.hasOwn(results, id)).length;
         return <a className="skill-tile" key={label}
           href={next ? route + '/' + next : level === 'A2' ? '#practice/a2' : '#practice'}>
           <span className="skill-ring" aria-hidden="true"
-            style={{ '--skill-progress': (ids.length ? completed / ids.length * 360 : 0) + 'deg' }}>
-            <span>{icon}</span>
+            style={{ '--skill-progress': (total ? completed / total * 360 : 0) + 'deg' }}>
+            <span><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor"
+              strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={icon} /></svg></span>
           </span>
           <strong>{label}</strong>
-          <small>{ids.length ? completed + ' of ' + ids.length : 'Open practice'}</small>
+          <small>{total ? completed + ' of ' + total : 'Open practice'}</small>
         </a>;
       })}
     </div>

@@ -724,37 +724,52 @@ dialog::backdrop { background: var(--backdrop); }
   .practice-levels { justify-content: flex-start; }
 }
 
-.skill-picker { margin: 20px 0; }
-.skill-picker h2 { margin-bottom: 12px; }
+.skill-picker { margin: 24px 0; }
+.skill-heading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.skill-heading a { color: var(--forest-deep); font-size: .85rem; font-weight: 650; padding-block: 8px; }
+.skill-heading a:hover { text-decoration: underline; }
 .skill-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.skill-tile { display: grid; justify-items: center; align-content: start; gap: 4px; padding: 16px 4px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); text-align: center; }
-.skill-tile:hover, .skill-tile:focus-visible { border-color: var(--forest); background: var(--tint); }
-.skill-ring { display: grid; place-items: center; width: 46px; height: 46px; margin-bottom: 4px; border-radius: 50%; background: conic-gradient(var(--progress-fill) var(--skill-progress), var(--progress-track) 0); }
-.skill-ring span { display: grid; place-items: center; width: 39px; height: 39px; border-radius: 50%; background: var(--forest); color: var(--on-primary); font: bold 1.15rem Georgia, serif; }
+.skill-tile { display: grid; justify-items: center; align-content: start; gap: 4px; padding: 10px 2px; border-radius: var(--radius); text-align: center; }
+.skill-tile:hover, .skill-tile:focus-visible { background: var(--tint); }
+.skill-ring { display: grid; place-items: center; width: 64px; height: 64px; margin-bottom: 4px; border-radius: 50%; background: conic-gradient(var(--progress-fill) var(--skill-progress), var(--progress-track) 0); }
+.skill-ring span { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; border: 3px solid var(--ivory); background: var(--forest); color: var(--on-primary); }
 .skill-tile small { color: var(--muted); }
 .skill-index summary { cursor: pointer; font-weight: 700; }
-@media (max-width: 360px) { .skill-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
-
-/* A notebook spread for choosing a course and resuming its next lesson. */
-.journal-intro { border-bottom: 2px solid var(--ink); margin-bottom: 16px; padding-bottom: 12px; }
-.journal-intro h1 { margin: 0; }
-.desk-overview, .journal-levels { display: flex; align-items: center; }
-.desk-overview { justify-content: space-between; gap: 6px 10px; flex-wrap: wrap; margin-bottom: 10px; }
-.desk-overview a { color: var(--forest-deep); font-size: .9rem; font-weight: 650; padding-block: 8px; }
-.desk-overview a:hover { text-decoration: underline; }
-.desk-overview h2 { font: 500 1.45rem Georgia, serif; }
-.journal-levels { gap: 2px; padding: 2px; background: var(--segments); border-radius: 8px; }
-.journal-levels button { min-width: 44px; min-height: 40px; border: 0; border-radius: 6px; background: transparent; color: var(--ink); font-weight: 700; }
+.journal .skill-grid { border-block: 1px solid var(--line); padding-block: 6px; }
+.journal :is(.skill-heading h2, .desk-title) { font: 500 1.55rem Georgia, serif; letter-spacing: -.035em; }
+.journal-intro { padding: 26px 0 18px; }
+.journal-intro h1 { font-size: clamp(2rem, 5vw, 3rem); }
+.journal-levels { display: flex; gap: 2px; padding: 3px; background: var(--segments); border-radius: 10px; }
+.journal-levels button { min-width: 44px; min-height: 40px; border: 0; border-radius: 8px; background: transparent; color: var(--ink); font-weight: 700; }
 .journal-levels button[aria-pressed=true] { background: var(--forest); color: var(--on-primary); }
-.journal-page { display: grid; grid-template-columns: minmax(70px, .65fr) minmax(0, 2fr); background: var(--paper); border: 1px solid var(--line); border-radius: 4px 16px 16px 4px; overflow: hidden; }
-.journal-cover { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; padding: clamp(12px,3vw,24px); background: var(--forest); color: var(--on-primary); }
-.journal-cover::after { content: ''; position: absolute; z-index: -1; inset: 0; background: repeating-linear-gradient(135deg,transparent 0 14px,currentColor 14px 15px); opacity: .16; }
-.journal-cover b { font: 500 clamp(2.1rem,7vw,5rem)/1 Georgia,serif; letter-spacing: -.08em; }
-.journal-lesson { padding: clamp(14px,3vw,28px); }
-.journal-unit { color: var(--muted); font-size: .84rem; }
-.journal-lesson h3 { font: 500 clamp(1.5rem,4vw,2.25rem)/1.1 Georgia,serif; margin: 6px 0 16px; }
-.journal-progress { display: grid; gap: 5px; color: var(--muted); margin-bottom: 14px; }
-.journal-progress progress { width: 100%; }
+.journal-page { position: relative; isolation: isolate; background: #214d43; color: #fffdf2; border-radius: 18px; overflow: hidden; }
+.berlin { position: absolute; right: 0; bottom: 0; width: 50%; max-height: 100%; z-index: -1; mask-image: linear-gradient(to right, transparent, black 28%); }
+.journal-lesson { padding: clamp(18px,4vw,32px); width: 62%; }
+.journal-unit { color: #d2e4d3; font-size: .85rem; font-weight: 600; }
+.journal-lesson h2 { font: 500 clamp(1.6rem,4vw,2.45rem)/1.08 Georgia,serif; letter-spacing: -.035em; margin: 8px 0 18px; text-wrap: balance; }
+.journal-progress { display: grid; gap: 3px; margin-bottom: 18px; width: 85%; --progress-track: #53766c; --progress-fill: #f4c985; }
+.journal-progress progress { margin-bottom: 0; }
+.journal-lesson .primary { background: #fffbeb; color: #173b31; border: 0; }
+.journal-lesson .primary:hover { background: #f4d593; }
+.journal-lesson .primary:focus-visible { outline-color: white; }
+:root[data-theme='monochrome'] .journal-page { background: black; border: 1px solid var(--line); filter: grayscale(1); }
+@media (min-width: 660px) {
+  .journal .skill-grid { grid-template-columns: repeat(6, minmax(0,1fr)); }
+}
+@media (max-width: 560px) {
+  .journal-lesson { width: 100%; }
+  .journal-lesson h2, .journal-unit { max-width: 65%; }
+  .journal-progress { width: 52%; }
+  .berlin { width: 53%; }
+  .journal .skill-heading h2 { font-size: 1.22rem; }
+  .skill-heading a { font-size: .78rem; }
+  .skill-tile strong { font-size: .88rem; }
+  .skill-tile small { font-size: .76rem; }
+  .skill-grid { gap: 2px; }
+  .skill-picker { margin: 16px 0; }
+  .skill-heading { margin-bottom: 5px; }
+  .journal-intro { padding: 14px 0; }
+}
 .journal-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--line); }
 .journal-links a { display: flex; align-items: center; gap: 9px; min-height: 52px; padding: 8px 10px; background: var(--paper); color: var(--forest-deep); font-size: .9rem; font-weight: 650; }
 .journal-links a:first-child { border-radius: 11px 0 0 11px; }
@@ -780,9 +795,7 @@ dialog::backdrop { background: var(--backdrop); }
 .sentence-bank button:disabled { opacity: .45; }
 .sentence-dialog button { min-height: 44px; }
 @media (max-width: 480px) {
-  .journal-intro h1 { font-size: 2rem; }
-  .desk-overview h2 { font-size: 1.25rem; }
-  .desk-overview a { font-size: .83rem; }
+  .journal-lesson .primary { font-size: .84rem; padding-inline: 10px; max-width: 58%; }
   .daily-challenge { padding: 12px; gap: 8px; }
   .daily-challenge button { font-size: .88rem; padding-inline: 10px; }
   .challenge-hub p { font-size: .85rem; }
@@ -796,9 +809,6 @@ dialog::backdrop { background: var(--backdrop); }
 .challenge-hub h3 { margin: 0; }
 .challenge-hub .challenge-options .panel { border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; padding-inline: 0; }
 .streak-help summary { cursor: pointer; color: var(--muted); font-size: .85rem; padding: 5px 0; }
-@media(max-width: 420px) {
-  .journal-page { grid-template-columns: 70px minmax(0, 1fr); }
-}
 
 /* Interior pages use the notebook's ruled headings and chapter typography. */
 main:not([data-page="home"]) .intro {
