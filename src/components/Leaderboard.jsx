@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { cardsForLevel } from '../data/index.js';
 
+const showLearnerRankings = false;
 const pageSize = 25;
 const names = [
   'Mila', 'Leo', 'Anika', 'Jonas', 'Nora', 'Felix', 'Sana', 'Mika', 'Lara', 'Emil',
@@ -73,7 +74,7 @@ function Ranks({ entries, uid, page = 0 }) {
 
 export default function Leaderboard({ initialLevel, user, api, ready, records, onSignIn }) {
   const [level, setLevel] = useState(initialLevel);
-  const [simulate, setSimulate] = useState(false);
+  const [simulate, setSimulate] = useState(!showLearnerRankings);
   const [results, setResults] = useState(null);
   const uid = user?.uid;
   useEffect(() => {
@@ -97,10 +98,10 @@ export default function Leaderboard({ initialLevel, user, api, ready, records, o
       </div>
     </div>
     <div className="panel results">
-      <div className="history-filters">
+      {showLearnerRankings && <div className="history-filters">
         <button aria-pressed={!simulate} onClick={() => setSimulate(false)}>Learners</button>
         <button aria-pressed={simulate} onClick={() => setSimulate(true)}>Practice league</button>
-      </div>
+      </div>}
       {simulate ? <PracticeLeague key={level} {...{ level, records }} /> : <>
         <div className="results-bar">
           <h2>{level} · Top 25 learners</h2>
