@@ -109,7 +109,7 @@ export default function Challenges({ level, cards, records, progress, sound, dis
           {onSignIn ? 'Sign in to play' : daily?.finished ? 'View today’s result' : daily ? 'Resume Daily 5' : 'Start Daily 5'}
         </button>
       </div>
-      {!onSignIn && <SentenceBuilder level={level} />}
+      <SentenceBuilder level={level} onSignIn={onSignIn} disabled={disabled} />
       {missed.length > 0 && <div className="panel challenge-panel rematch-panel">
         <div className="rematch-heading">
           <h3>Mistake rematch</h3>

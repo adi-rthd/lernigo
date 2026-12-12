@@ -61,7 +61,7 @@ function Round({ exercise, onNext, last }) {
   </>;
 }
 
-export default function SentenceBuilder({ level }) {
+export default function SentenceBuilder({ level, onSignIn, disabled }) {
   const dialog = useRef(null);
   const heading = useRef(null);
   const [open, setOpen] = useState(false);
@@ -80,7 +80,10 @@ export default function SentenceBuilder({ level }) {
   return <>
     <div className="panel daily-challenge sentence-start">
       <div><h3>Sentence builder</h3><p>{tasks.length} word order exercises · {level}</p></div>
-      <button type="button" className="outline" onClick={() => { setOpen(true); dialog.current.showModal(); }}>Build sentences</button>
+      <button type="button" className="outline" disabled={disabled} onClick={onSignIn ?? (() => {
+        setOpen(true);
+        dialog.current.showModal();
+      })}>{onSignIn ? 'Sign in to start' : 'Build sentences'}</button>
     </div>
     <dialog className="sentence-dialog" ref={dialog} aria-label="Sentence builder" onClose={() => { setOpen(false); setIndex(0); }}>
       <div className="session-line">
