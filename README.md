@@ -17,6 +17,15 @@ The complete A1 deck comes from the supplied workbook. A1 is the only available 
 
 ## Firebase setup
 
+Add `VITE_FIREBASE_API_KEY` under GitHub Actions repository secrets. The VPS deploy command receives the web key as one line on standard input. In the server-side deployment script, after validating the requested commit and before commands that read stdin, read the key and pass it to the Vite build. Disable shell tracing while handling it.
+
+```bash
+IFS= read -r VITE_FIREBASE_API_KEY || exit 1
+export VITE_FIREBASE_API_KEY
+```
+
+If the build runs in a separate process environment such as a container, explicitly forward that variable to the build stage. A missing or malformed key stops the production build.
+
 The app uses the `lernigo-1` public web SDK configuration in `src/firebase-config.js`. In Firebase Authentication → Sign-in method, enable Email/Password and Google. Select a project support email when enabling Google. Add the published hostname (such as `lernigo.onlylabs.in`) to Authentication → Settings → Authorized domains. Add `localhost` there if you need to test Google sign-in locally.
 
 Enable Cloud Firestore in production mode. In the Firebase console, merge the functions and match blocks from `firestore.rules` inside the existing `match /databases/{database}/documents` block. Preserve rules for other applications and review any broad matching grants that could also reach the Lernigo collections. Publish the result. For a project dedicated to Lernigo, publish the file as-is using `firebase deploy --only firestore:rules --project lernigo-1`.
