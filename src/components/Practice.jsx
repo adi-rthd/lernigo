@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import a2ChapterThemes from '../data/a2-vocabulary-chapters.json';
-import { recordMistake } from '../challenges.js';
+import { recordReview } from '../challenges.js';
 import AnswerDetails from './AnswerDetails.jsx';
 import { choicesFor, english, german, shuffle } from '../study.js';
 
@@ -51,10 +51,9 @@ export default function Practice({ active, level, cards, records, quizCandidates
     const message = await track(card, result, quiz);
     if (signedIn) {
       setSavedIds(previous => previous.has(card.id) ? previous : new Set(previous).add(card.id));
-      progress.update(state => ({
-        ...state,
-        mistakes: recordMistake(state.mistakes, card.id, result === 'right', progress.today, records[card.id]?.last === 'wrong'),
-      }));
+      progress.update(state => recordReview(
+        state, card.id, result === 'right', progress.today, records[card.id]?.last === 'wrong',
+      ));
     }
     return message;
   }
@@ -132,9 +131,9 @@ export default function Practice({ active, level, cards, records, quizCandidates
             <div className="deck-progress">
               <div className="session-line">
                 <strong>{level} progress</strong>
-                <span>{completedIds.size} / {cards.length} completed</span>
+                <span>{completedIds.size} / {cards.length} studied</span>
               </div>
-              <progress value={completedIds.size} max={cards.length || 1} aria-label={level + ' vocabulary completed'} />
+              <progress value={completedIds.size} max={cards.length || 1} aria-label={level + ' vocabulary studied'} />
             </div>
           )}
           {review && (
@@ -246,7 +245,8 @@ function Session({ active, deck, completedIds, unansweredOnly, candidates, mode,
       const options = quizOptions.current;
       const viewport = window.visualViewport;
       const top = viewport?.offsetTop ?? 0;
-      const bottom = top + (viewport?.height ?? window.innerHeight);
+      const bottom = Math.min(top + (viewport?.height ?? window.innerHeight),
+        nextButton.current?.parentElement?.getBoundingClientRect().top ?? Infinity);
       if (prompt && options) {
         const promptTop = prompt.getBoundingClientRect().top;
         if (promptTop < top || (options.getBoundingClientRect().bottom > bottom && promptTop > top + 12)) {

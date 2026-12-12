@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import Challenges from './Challenges.jsx';
+import { cardsForLevel } from '../data/index.js';
 import PracticeBanner from './PracticeBanner.jsx';
 import a1Units from '../data/a1-course.json';
 import { essentialLessons } from '../data/a1-essentials.js';
@@ -66,8 +68,12 @@ export function CourseCatalogue() {
   );
 }
 
-export function HomeCourse({ learner, courseLevel, signedIn, ready, onSignIn }) {
-  const [selected, setSelected] = useState(courseLevel === 'A2' ? 'A2' : 'A1');
+export function HomeCourse({ learner, signedIn, ready, onSignIn, records, progress, sound, saving }) {
+  const preference = 'lernigo:desk:' + learner;
+  const [selected, setSelected] = useState(() => readLocal(preference, 'A1') === 'A2' ? 'A2' : 'A1');
+  const cards = cardsForLevel(selected);
+  const studied = cards.filter(card => records[card.id]).length;
+  const practice = selected === 'A2' ? '#practice/a2' : '#practice';
   const course = courses[selected];
   const results = signedIn ? readResults(progressKey(learner, selected)) : {};
   const next = course.activities.find(activity => !Object.hasOwn(results, activity.id));
@@ -75,12 +81,19 @@ export function HomeCourse({ learner, courseLevel, signedIn, ready, onSignIn }) 
   const total = course.activities.length;
 
   return <section className="journal" aria-label="German course notebook">
-    <div className="journal-toolbar">
-      <h2>Course notebook</h2>
-      <div className="journal-levels" role="group" aria-label="Course level">
+    <div className="intro home-intro journal-intro">
+      <h1>Study desk</h1>
+      <div className="journal-levels" role="group" aria-label="Study level">
         {Object.keys(courses).map(level => <button key={level} type="button"
-          aria-pressed={selected === level} onClick={() => setSelected(level)}>{level}</button>)}
+          aria-pressed={selected === level} onClick={() => {
+            setSelected(level);
+            writeLocal(preference, level);
+          }}>{level}</button>)}
       </div>
+    </div>
+    <div className="desk-overview">
+      <h2>Today’s plan</h2>
+      <a href={practice}>Vocabulary practice →</a>
     </div>
     <div className="journal-page">
       <div className="journal-cover" aria-hidden="true"><b>{selected}</b></div>
@@ -95,6 +108,12 @@ export function HomeCourse({ learner, courseLevel, signedIn, ready, onSignIn }) 
           {next ? (done ? 'Continue learning' : 'Start Unit 1') : 'Review course'} <span aria-hidden="true">→</span>
         </a> : <button className="primary" disabled={!ready} onClick={onSignIn}>Sign in to learn {selected}</button>}
       </div>
+    </div>
+    <Challenges key={selected} level={selected} {...{ cards, records, progress, sound }}
+      disabled={saving || !ready} onSignIn={signedIn ? null : onSignIn} />
+    <div className="desk-overview">
+      <h2>Explore</h2>
+      {signedIn && <a href={practice}>{studied} / {cards.length} words studied →</a>}
     </div>
     <nav className="journal-links" aria-label="Study destinations">
       <a href={course.route}><span className="journal-link-icon" aria-hidden="true">▤</span><span>Browse {selected} lessons</span><span className="journal-link-arrow" aria-hidden="true">→</span></a>

@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AccountDialog, ProfileSettings } from './components/Account.jsx';
-import Challenges from './components/Challenges.jsx';
 import CheatSheet from './components/CheatSheet.jsx';
 import ExamPrep from './components/ExamPrep.jsx';
 import Game from './components/Game.jsx';
@@ -235,14 +234,7 @@ function StudyPages({ page, level, learner, cards, records, locked, track, sound
   return (
     <>
       <section id="home" hidden={page !== 'home'}>
-        <div className="intro home-intro journal-intro">
-          <h1>Study desk</h1>
-          <a className="outline" href="#practice">Go to practice</a>
-        </div>
-        {page === 'home' && <HomeCourse key={learner + level} learner={learner} courseLevel={level}
-          signedIn={signedIn} ready={ready} onSignIn={onSignIn} />}
-        <Challenges cards={a1Cards} {...{ records, progress, sound }} disabled={saving || !ready}
-          onSignIn={signedIn ? null : onSignIn} />
+        {page === 'home' && <HomeCourse {...{ learner, signedIn, ready, onSignIn, records, progress, sound, saving }} />}
       </section>
       {level === 'A2' && !signedIn ? <section id="practice" hidden={page !== 'practice'}>
         <div className="intro"><p className="kicker">German vocabulary <span className="intro-level">A2</span></p><h1>Practice</h1></div>
