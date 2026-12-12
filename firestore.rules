@@ -2,19 +2,15 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     match /wortdeckUsers/{uid} {
-      function validIdentity(profile) {
-        let fields = ['firstName', 'lastName', 'username'];
-        return !profile.keys().hasAny(fields)
-          || (profile.keys().hasAll(fields)
-            && profile.firstName is string && profile.firstName.size() >= 1 && profile.firstName.size() <= 60
-            && profile.lastName is string && profile.lastName.size() >= 1 && profile.lastName.size() <= 60
-            && profile.username is string && profile.username.matches('^[a-z0-9_]{3,24}$'));
-      }
-
       allow read: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['level', 'listed', 'alias', 'firstName', 'lastName', 'username'])
-        && validIdentity(request.resource.data)
+        && (!request.resource.data.keys().hasAny(['firstName', 'lastName', 'username'])
+          || (request.resource.data.firstName is string
+            && request.resource.data.firstName.size() >= 1 && request.resource.data.firstName.size() <= 60
+            && request.resource.data.lastName is string
+            && request.resource.data.lastName.size() >= 1 && request.resource.data.lastName.size() <= 60
+            && request.resource.data.username is string && request.resource.data.username.matches('^[a-z0-9_]{3,24}$')))
         && request.resource.data.level in ['A1', 'A2', 'B1', 'B2', 'C1']
         && request.resource.data.listed is bool
         && request.resource.data.alias is string
@@ -24,130 +20,105 @@ service cloud.firestore {
     }
 
     match /wortdeckUsers/{uid}/cards/{cardId} {
-      function advancesFrom(right, wrong) {
-        let card = request.resource.data;
-        return cardId.matches('^[0-9a-f]{16}$')
-          && card.keys().hasOnly(['right', 'wrong', 'last', 'updatedAt'])
-          && card.right is int && card.right >= 0
-          && card.wrong is int && card.wrong >= 0
-          && card.updatedAt == request.time
-          && ((card.last == 'right' && card.right == right + 1 && card.wrong == wrong)
-            || (card.last == 'wrong' && card.right == right && card.wrong == wrong + 1));
-      }
       allow read: if request.auth != null && request.auth.uid == uid;
-      allow create: if request.auth != null && request.auth.uid == uid && advancesFrom(0, 0);
-      allow update: if request.auth != null && request.auth.uid == uid && advancesFrom(resource.data.right, resource.data.wrong);
+      // A grade increments exactly one counter, including the first answer.
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && cardId.matches('^[0-9a-f]{16}$')
+        && request.resource.data.keys().hasOnly(['right', 'wrong', 'last', 'updatedAt'])
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.last in ['right', 'wrong']
+        && request.resource.data.right is int && request.resource.data.right >= 0
+        && request.resource.data.wrong is int && request.resource.data.wrong >= 0
+        && request.resource.data.right == (resource == null ? 0 : resource.data.right)
+          + (request.resource.data.last == 'right' ? 1 : 0)
+        && request.resource.data.wrong == (resource == null ? 0 : resource.data.wrong)
+          + (request.resource.data.last == 'wrong' ? 1 : 0);
     }
 
     match /wortdeckUsers/{uid}/quizSolved/{cardId} {
-      function markedAnswer() {
-        let card = getAfter(/databases/$(database)/documents/wortdeckUsers/$(uid)/cards/$(cardId)).data;
-        let level = request.resource.data.level;
-        return card.last == 'right' && card.updatedAt == request.time
-          && getAfter(/databases/$(database)/documents/wortdeckUsers/$(uid)/scores/$(level)).data.cardId == cardId;
-      }
       allow read: if request.auth != null && request.auth.uid == uid;
       allow create: if request.auth != null && request.auth.uid == uid
         && cardId.matches('^[0-9a-f]{16}$')
         && request.resource.data.keys().hasOnly(['level'])
         && request.resource.data.level in ['A1', 'A2', 'B1', 'B2', 'C1']
-        && markedAnswer();
+        && getAfter(/databases/$(database)/documents/wortdeckUsers/$(uid)/cards/$(cardId)).data.last == 'right'
+        && getAfter(/databases/$(database)/documents/wortdeckUsers/$(uid)/cards/$(cardId)).data.updatedAt == request.time
+        && getAfter(/databases/$(database)/documents/wortdeckUsers/$(uid)/scores/$(request.resource.data.level)).data.cardId == cardId;
     }
 
     match /wortdeckUsers/{uid}/scores/{level} {
-      function newPoint(previous) {
-        let score = request.resource.data;
-        let cardId = score.cardId;
-        let marker = /databases/$(database)/documents/wortdeckUsers/$(uid)/quizSolved/$(cardId);
-        return level in ['A1', 'A2', 'B1', 'B2', 'C1'] && score.keys().hasOnly(['points', 'cardId'])
-          && score.points is int && score.points == previous + 1
-          && score.points <= (level == 'A1' ? 793 : (level == 'A2' ? 739 : 12))
-          && cardId is string && cardId.matches('^[0-9a-f]{16}$')
-          && !exists(marker) && getAfter(marker).data.level == level;
-      }
       allow read: if request.auth != null && request.auth.uid == uid;
-      allow create: if request.auth != null && request.auth.uid == uid && newPoint(0);
-      allow update: if request.auth != null && request.auth.uid == uid && newPoint(resource.data.points);
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && level in ['A1', 'A2', 'B1', 'B2', 'C1']
+        && request.resource.data.keys().hasOnly(['points', 'cardId'])
+        && request.resource.data.points is int
+        && request.resource.data.points == (resource == null ? 1 : resource.data.points + 1)
+        && request.resource.data.points <= (level == 'A1' ? 793 : (level == 'A2' ? 739 : 12))
+        && request.resource.data.cardId is string && request.resource.data.cardId.matches('^[0-9a-f]{16}$')
+        && !exists(/databases/$(database)/documents/wortdeckUsers/$(uid)/quizSolved/$(request.resource.data.cardId))
+        && getAfter(/databases/$(database)/documents/wortdeckUsers/$(uid)/quizSolved/$(request.resource.data.cardId)).data.level == level;
     }
 
     match /lernigoHostedRooms/{uid} {
-      function validLink() {
-        let link = request.resource.data;
-        let room = /databases/$(database)/documents/lernigoGameRooms/$(link.code);
-        return link.keys().hasOnly(['code'])
-          && link.code is string && link.code.matches('^[2-9A-HJ-NP-Z]{6}$')
-          && getAfter(room).data.host == uid;
-      }
-
       allow get: if request.auth != null && request.auth.uid == uid;
-      allow create: if request.auth != null && request.auth.uid == uid && validLink();
-      allow update: if request.auth != null && request.auth.uid == uid && validLink()
-        && request.resource.data.code != resource.data.code
-        && !exists(/databases/$(database)/documents/lernigoGameRooms/$(request.resource.data.code))
-        && (!exists(/databases/$(database)/documents/lernigoGameRooms/$(resource.data.code))
-          || get(/databases/$(database)/documents/lernigoGameRooms/$(resource.data.code)).data.phase == 'finished');
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['code'])
+        && request.resource.data.code is string && request.resource.data.code.matches('^[2-9A-HJ-NP-Z]{6}$')
+        && getAfter(/databases/$(database)/documents/lernigoGameRooms/$(request.resource.data.code)).data.host == uid
+        && (resource == null || (request.resource.data.code != resource.data.code
+          && !exists(/databases/$(database)/documents/lernigoGameRooms/$(request.resource.data.code))
+          && (!exists(/databases/$(database)/documents/lernigoGameRooms/$(resource.data.code))
+            || get(/databases/$(database)/documents/lernigoGameRooms/$(resource.data.code)).data.phase == 'finished')));
     }
 
     match /lernigoGameRooms/{code} {
-      function validSettings(room) {
-        return room.type in ['mixed', 'articles', 'nouns', 'verbs']
-          && room.seconds is int && room.seconds >= 5 && room.seconds <= 60
-          && room.get('level', 'A1') == 'A1'
-          && room.get('chapter', 0) is int && room.get('chapter', 0) >= 0 && room.get('chapter', 0) <= 12
-          && room.get('totalRounds', 10) is int
-          && room.get('totalRounds', 10) >= 1 && room.get('totalRounds', 10) <= 20;
-      }
-
       allow get: if request.auth != null && (resource == null || resource.data.phase == 'lobby'
         || resource.data.host == request.auth.uid || request.auth.uid in resource.data.players);
       allow list: if request.auth != null && request.auth.uid == resource.data.host;
-      allow create: if request.auth != null && request.auth.uid == request.resource.data.host
-        && request.resource.data.keys().hasOnly(['code', 'host', 'type', 'seconds', 'level', 'chapter', 'totalRounds',
-          'players', 'phase', 'round', 'createdAt', 'startedAt'])
-        && code.matches('^[2-9A-HJ-NP-Z]{6}$') && request.resource.data.code == code
-        && validSettings(request.resource.data)
-        && request.resource.data.players == {}
-        && request.resource.data.phase == 'lobby' && request.resource.data.round == 0
-        && request.resource.data.createdAt == request.time && request.resource.data.startedAt == null
-        && getAfter(/databases/$(database)/documents/lernigoHostedRooms/$(request.auth.uid)).data.code == code;
+      // The host can choose settings on creation or change only these fields in the lobby.
+      allow create, update: if request.auth != null && request.auth.uid == request.resource.data.host
+        && request.resource.data.type in ['mixed', 'articles', 'nouns', 'verbs']
+        && request.resource.data.seconds is int && request.resource.data.seconds >= 5 && request.resource.data.seconds <= 60
+        && request.resource.data.get('level', 'A1') == 'A1'
+        && request.resource.data.get('chapter', 0) is int
+        && request.resource.data.get('chapter', 0) >= 0 && request.resource.data.get('chapter', 0) <= 12
+        && request.resource.data.get('totalRounds', 10) is int
+        && request.resource.data.get('totalRounds', 10) >= 1 && request.resource.data.get('totalRounds', 10) <= 20
+        && (resource == null
+          ? (request.resource.data.keys().hasOnly(['code', 'host', 'type', 'seconds', 'level', 'chapter', 'totalRounds',
+              'players', 'phase', 'round', 'createdAt', 'startedAt'])
+            && code.matches('^[2-9A-HJ-NP-Z]{6}$') && request.resource.data.code == code
+            && request.resource.data.players == {}
+            && request.resource.data.phase == 'lobby' && request.resource.data.round == 0
+            && request.resource.data.createdAt == request.time && request.resource.data.startedAt == null
+            && getAfter(/databases/$(database)/documents/lernigoHostedRooms/$(request.auth.uid)).data.code == code)
+          : (resource.data.phase == 'lobby'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['type', 'seconds', 'level', 'chapter', 'totalRounds'])));
 
-      allow update: if request.auth != null && request.auth.uid == resource.data.host && resource.data.phase == 'lobby'
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['type', 'seconds', 'level', 'chapter', 'totalRounds'])
-        && validSettings(request.resource.data);
-    }
-
-    // Seat changes are limited to the lobby. A guest can add or remove only their own seat.
-    match /lernigoGameRooms/{code} {
-      function changeSeats(previous, next) {
-        let uid = request.auth.uid;
-        let changes = next.players.diff(previous.players);
-        let name = next.players.get(uid, '');
-        return uid == previous.host
-          ? changes.affectedKeys().size() == 1 && changes.removedKeys().size() == 1
-          : changes.affectedKeys().hasOnly([uid])
-            && ((uid in changes.addedKeys() && next.players.size() <= 10
-                && name is string && name.size() >= 1 && name.size() <= 24)
-              || uid in changes.removedKeys());
-      }
-
+      // Hosts can remove one guest. Guests can join or leave only as themselves.
       allow update: if request.auth != null && resource.data.phase == 'lobby'
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['players'])
-        && request.resource.data.players is map && changeSeats(resource.data, request.resource.data);
-    }
+        && request.resource.data.players is map
+        && (request.auth.uid == resource.data.host
+          ? (request.resource.data.players.diff(resource.data.players).affectedKeys().size() == 1
+            && request.resource.data.players.diff(resource.data.players).removedKeys().size() == 1)
+          : (request.resource.data.players.diff(resource.data.players).affectedKeys().hasOnly([request.auth.uid])
+            && (request.auth.uid in request.resource.data.players.diff(resource.data.players).removedKeys()
+              || (request.auth.uid in request.resource.data.players.diff(resource.data.players).addedKeys()
+                && request.resource.data.players.size() <= 10
+                && request.resource.data.players[request.auth.uid] is string
+                && request.resource.data.players[request.auth.uid].size() >= 1
+                && request.resource.data.players[request.auth.uid].size() <= 24))));
 
-    // Starting a round requires an atomic write of its matching round document.
-    match /lernigoGameRooms/{code} {
-      function startRound(previous, next) {
-        let id = string(previous.get('gameNumber', 0) * 20 + next.round);
-        let roundPath = /databases/$(database)/documents/lernigoGameRooms/$(code)/rounds/$(id);
-        return (previous.phase == 'results' || (previous.phase == 'lobby' && previous.players.size() > 0))
-          && next.diff(previous).affectedKeys().hasOnly(['phase', 'round', 'startedAt'])
-          && next.phase == 'playing' && next.round == previous.round + 1 && next.round <= previous.get('totalRounds', 10)
-          && next.startedAt == request.time && !exists(roundPath)
-          && getAfter(roundPath).data.startedAt == request.time;
-      }
-
-      allow update: if request.auth != null && request.auth.uid == resource.data.host && startRound(resource.data, request.resource.data);
+      // The new round must be created in the same transaction.
+      allow update: if request.auth != null && request.auth.uid == resource.data.host
+        && (resource.data.phase == 'results' || (resource.data.phase == 'lobby' && resource.data.players.size() > 0))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['phase', 'round', 'startedAt'])
+        && request.resource.data.phase == 'playing' && request.resource.data.round == resource.data.round + 1
+        && request.resource.data.round <= resource.data.get('totalRounds', 10)
+        && request.resource.data.startedAt == request.time
+        && !exists(/databases/$(database)/documents/lernigoGameRooms/$(code)/rounds/$(string(resource.data.get('gameNumber', 0) * 20 + request.resource.data.round)))
+        && getAfter(/databases/$(database)/documents/lernigoGameRooms/$(code)/rounds/$(string(resource.data.get('gameNumber', 0) * 20 + request.resource.data.round))).data.startedAt == request.time;
 
       allow update: if request.auth != null && request.auth.uid == resource.data.host
         && resource.data.phase in ['lobby', 'playing', 'results']
@@ -162,51 +133,45 @@ service cloud.firestore {
     }
 
     match /lernigoGameRooms/{code}/rounds/{roundId} {
-      function validRound() {
-        let path = /databases/$(database)/documents/lernigoGameRooms/$(code);
-        let next = getAfter(path).data;
-        let round = request.resource.data;
-        return get(path).data.host == request.auth.uid
-          && roundId.matches('^[1-9][0-9]*$')
-          && round.keys().hasOnly(['cardId', 'startedAt'])
-          && round.cardId is string && round.cardId.matches('^[0-9a-f]{16}$')
-          && round.startedAt == request.time
-          && next.phase == 'playing' && next.round + next.get('gameNumber', 0) * 20 == int(roundId)
-          && next.startedAt == request.time;
-      }
-
       allow read: if request.auth != null
         && (get(/databases/$(database)/documents/lernigoGameRooms/$(code)).data.host == request.auth.uid
           || request.auth.uid in get(/databases/$(database)/documents/lernigoGameRooms/$(code)).data.players);
-      allow create: if request.auth != null && validRound();
+      allow create: if request.auth != null && get(/databases/$(database)/documents/lernigoGameRooms/$(code)).data.host == request.auth.uid
+        && roundId.matches('^[1-9][0-9]*$')
+        && request.resource.data.keys().hasOnly(['cardId', 'startedAt'])
+        && request.resource.data.cardId is string && request.resource.data.cardId.matches('^[0-9a-f]{16}$')
+        && request.resource.data.startedAt == request.time
+        && getAfter(/databases/$(database)/documents/lernigoGameRooms/$(code)).data.phase == 'playing'
+        && getAfter(/databases/$(database)/documents/lernigoGameRooms/$(code)).data.round
+          + getAfter(/databases/$(database)/documents/lernigoGameRooms/$(code)).data.get('gameNumber', 0) * 20 == int(roundId)
+        && getAfter(/databases/$(database)/documents/lernigoGameRooms/$(code)).data.startedAt == request.time;
     }
 
     match /lernigoGameRooms/{code}/rounds/{roundId}/guesses/{uid} {
-      function canRead(ownGuess) {
-        let room = get(/databases/$(database)/documents/lernigoGameRooms/$(code)).data;
-        let round = int(roundId) - room.get('gameNumber', 0) * 20;
-        return (room.host == request.auth.uid || request.auth.uid in room.players)
-          && (ownGuess || (round > 0 && (round < room.round
-            || (round == room.round && room.phase in ['results', 'finished']))));
-      }
+      // Before reveal, members can only fetch their own guess.
+      allow get: if request.auth != null && request.auth.uid == uid
+        && (get(/databases/$(database)/documents/lernigoGameRooms/$(code)).data.host == request.auth.uid
+          || request.auth.uid in get(/databases/$(database)/documents/lernigoGameRooms/$(code)).data.players);
+      allow read: if request.auth != null
+        && (get(/databases/$(database)/documents/lernigoGameRooms/$(code)).data.host == request.auth.uid
+          || request.auth.uid in get(/databases/$(database)/documents/lernigoGameRooms/$(code)).data.players)
+        && int(roundId) > get(/databases/$(database)/documents/lernigoGameRooms/$(code)).data.get('gameNumber', 0) * 20
+        && int(roundId) <= get(/databases/$(database)/documents/lernigoGameRooms/$(code)).data.get('gameNumber', 0) * 20
+          + get(/databases/$(database)/documents/lernigoGameRooms/$(code)).data.round
+          - (get(/databases/$(database)/documents/lernigoGameRooms/$(code)).data.phase in ['results', 'finished'] ? 0 : 1);
 
-      allow get: if request.auth != null && canRead(uid == request.auth.uid);
-      allow list: if request.auth != null && canRead(false);
-    }
-
-    match /lernigoGameRooms/{code}/rounds/{roundId}/guesses/{uid} {
-      function validGuess() {
-        let room = get(/databases/$(database)/documents/lernigoGameRooms/$(code)).data;
-        let guess = request.resource.data;
-        return (room.host == uid || uid in room.players)
-          && room.phase == 'playing' && roundId == string(room.get('gameNumber', 0) * 20 + room.round)
-          && request.time < room.startedAt + duration.value(room.seconds, 's')
-          && guess.keys().hasOnly(['answer', 'submittedAt'])
-          && guess.answer is string && guess.answer.size() >= 1 && guess.answer.size() <= 120
-          && guess.submittedAt == request.time;
-      }
-
-      allow create: if request.auth != null && request.auth.uid == uid && validGuess();
+      allow create: if request.auth != null && request.auth.uid == uid
+        && (get(/databases/$(database)/documents/lernigoGameRooms/$(code)).data.host == request.auth.uid
+          || request.auth.uid in get(/databases/$(database)/documents/lernigoGameRooms/$(code)).data.players)
+        && get(/databases/$(database)/documents/lernigoGameRooms/$(code)).data.phase == 'playing'
+        && roundId == string(get(/databases/$(database)/documents/lernigoGameRooms/$(code)).data.get('gameNumber', 0) * 20
+          + get(/databases/$(database)/documents/lernigoGameRooms/$(code)).data.round)
+        && request.time < get(/databases/$(database)/documents/lernigoGameRooms/$(code)).data.startedAt
+          + duration.value(get(/databases/$(database)/documents/lernigoGameRooms/$(code)).data.seconds, 's')
+        && request.resource.data.keys().hasOnly(['answer', 'submittedAt'])
+        && request.resource.data.answer is string
+        && request.resource.data.answer.size() >= 1 && request.resource.data.answer.size() <= 120
+        && request.resource.data.submittedAt == request.time;
     }
 
     match /lernigoExamples/{word}/sentences/{id} {
@@ -242,14 +207,11 @@ service cloud.firestore {
 
     match /lernigoLeaderboards/{level}/entries/{uid} {
       allow list: if request.auth != null && request.query.limit <= 25 && level in ['A1', 'A2'];
-      function matchesScoreAndProfile() {
-        let profile = getAfter(/databases/$(database)/documents/wortdeckUsers/$(uid)).data;
-        let score = getAfter(/databases/$(database)/documents/wortdeckUsers/$(uid)/scores/$(level)).data;
-        let entry = request.resource.data;
-        return profile.listed == true && entry.keys().hasOnly(['alias', 'points'])
-          && entry.alias == profile.alias && entry.points == score.points;
-      }
-      allow create, update: if request.auth != null && request.auth.uid == uid && level in ['A1', 'A2', 'B1', 'B2', 'C1'] && matchesScoreAndProfile();
+      allow create, update: if request.auth != null && request.auth.uid == uid && level in ['A1', 'A2', 'B1', 'B2', 'C1']
+        && request.resource.data.keys().hasOnly(['alias', 'points'])
+        && getAfter(/databases/$(database)/documents/wortdeckUsers/$(uid)).data.listed == true
+        && getAfter(/databases/$(database)/documents/wortdeckUsers/$(uid)).data.alias == request.resource.data.alias
+        && getAfter(/databases/$(database)/documents/wortdeckUsers/$(uid)/scores/$(level)).data.points == request.resource.data.points;
       allow delete: if request.auth != null && request.auth.uid == uid && level in ['A1', 'A2', 'B1', 'B2', 'C1'];
     }
   }
