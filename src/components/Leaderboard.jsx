@@ -2,14 +2,34 @@ import { useEffect, useState } from 'react';
 import { cardsForLevel } from '../data/index.js';
 
 const pageSize = 25;
-const rivals = 2500;
+const names = [
+  'Mila', 'Leo', 'Anika', 'Jonas', 'Nora', 'Felix', 'Sana', 'Mika', 'Lara', 'Emil',
+  'Yuki', 'Luca', 'Zara', 'Sam', 'Nina', 'Kai', 'Maya', 'Max', 'Elif', 'Ilya',
+  'Alina', 'Theo', 'Sara', 'Noah', 'Asha', 'Liam', 'Mira', 'Ravi', 'Clara', 'Finn',
+  'Lena', 'Omar', 'Ella', 'Ben', 'Mei', 'Jan', 'Ines', 'Arun', 'Rosa', 'Timo',
+  'Emma', 'Eli', 'Amira', 'Alex', 'Sofia', 'Anton', 'Lea', 'Hugo', 'Mia', 'Luis',
+];
+const words = [
+  'Fuchs', 'Reise', 'Mond', 'Wolke', 'Zug', 'Wort', 'Blume', 'Berg', 'Licht', 'Buch',
+  'Sonne', 'Baum', 'Adler', 'Wald', 'Meer', 'Wind', 'Stern', 'Klee', 'Hase', 'Fisch',
+  'Katze', 'Herz', 'Wiese', 'Kaffee', 'Regen', 'Biene', 'Fluss', 'Himmel', 'Maus', 'Schnee',
+  'Nacht', 'Lied', 'Tinte', 'Rose', 'Feder', 'Traum', 'Garten', 'Apfel', 'Welle', 'Blitz',
+  'Eule', 'Segel', 'Vogel', 'Wolf', 'Insel', 'Sommer', 'Stein', 'Tiger', 'Perle', 'Keks',
+];
+const rivals = names.length * words.length;
+
+// Permute the name pairs independently of score so each rival keeps a unique handle.
+function rivalName(index) {
+  const pair = (index * 137 + 17) % rivals;
+  return names[pair % names.length] + words[Math.floor(pair / names.length)];
+}
 
 function PracticeLeague({ level, records }) {
   const cards = cardsForLevel(level);
   const score = cards.filter(card => records[card.id]?.right > 0).length;
   const entries = Array.from({ length: rivals }, (_, index) => ({
-    uid: 'bot-' + index,
-    alias: 'Bot ' + String(index + 1).padStart(4, '0'),
+    uid: 'rival-' + index,
+    alias: rivalName(index),
     points: Math.floor(cards.length * ((index * 937 % rivals) / rivals) ** 2),
   }));
   entries.unshift({ uid: 'me', alias: 'You', points: score });
@@ -21,8 +41,8 @@ function PracticeLeague({ level, records }) {
   return <>
     <div className="league-summary">
       <strong>#{place.toLocaleString('en-US')}</strong>
-      <div><h2>Practice league · 2,500 simulated rivals</h2>
-        <p>{score} words answered correctly in vocabulary practice. Bot scores are simulated and stay separate from learner rankings.</p>
+      <div><h2>{score} {score === 1 ? 'word' : 'words'} correct</h2>
+        <p>Your rank among {rivals.toLocaleString('en-US')} simulated rivals.</p>
       </div>
     </div>
     <div className="session-line">
@@ -79,7 +99,7 @@ export default function Leaderboard({ initialLevel, user, api, ready, records, o
     <div className="panel results">
       <div className="history-filters">
         <button aria-pressed={!simulate} onClick={() => setSimulate(false)}>Learners</button>
-        <button aria-pressed={simulate} onClick={() => setSimulate(true)}>Practice league · Bots</button>
+        <button aria-pressed={simulate} onClick={() => setSimulate(true)}>Practice league</button>
       </div>
       {simulate ? <PracticeLeague key={level} {...{ level, records }} /> : <>
         <div className="results-bar">
