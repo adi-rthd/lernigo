@@ -51,6 +51,27 @@ export function recordMistake(mistakes, cardId, correct, day, previouslyMissed) 
   return { ...mistakes, [cardId]: { since: entry?.since ?? null, days: [...days, day] } };
 }
 
+const reviewIntervals = [1, 3, 7, 14, 30];
+
+export function recordReview(state, id, correct, today, previouslyMissed) {
+  const previous = state.reviews?.[id];
+  const mistakes = recordMistake(state.mistakes, id, correct, today, previouslyMissed);
+  // Early repeats cannot advance the interval or cancel a same-day mistake.
+  if (correct && previous?.due > today) return { ...state, mistakes };
+  const step = correct ? Math.min((previous?.step ?? -1) + 1, reviewIntervals.length - 1) : -1;
+  const due = today + (reviewIntervals[step] ?? 1);
+  return { ...state, mistakes, reviews: { ...state.reviews, [id]: { step, due } } };
+}
+
+export function dueCards(cards, state, today) {
+  return cards.filter(card => state.reviews?.[card.id]?.due <= today)
+    .sort((a, b) => state.reviews[a.id].due - state.reviews[b.id].due);
+}
+
+export function reviewQuestions(cards, due) {
+  return due.slice(0, 10).map(card => question(card, cards));
+}
+
 function question(card, cards, format = 'meaning', example) {
   if (format === 'article') return {
     id: card.id, format, prompt: card.word,

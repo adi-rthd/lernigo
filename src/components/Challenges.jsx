@@ -1,28 +1,33 @@
+import SentenceBuilder from './SentenceBuilder.jsx';
 import { useEffect, useRef, useState } from 'react';
-import { dailyQuestions, mistakeCards, recordMistake, rematchQuestions, streakInfo } from '../challenges.js';
+import { dailyQuestions, dueCards, mistakeCards, recordReview, rematchQuestions, reviewQuestions, streakInfo } from '../challenges.js';
 import { english, german } from '../study.js';
 
-const labels = { daily: 'Daily 5', rematch: 'Mistake Rematch' };
+const labels = { review: 'Scheduled review', daily: 'Daily 5', rematch: 'Mistake Rematch' };
 const instructions = {
   article: 'Choose the article.',
   sentence: 'Choose the English meaning of the highlighted word.',
   meaning: 'Choose the English meaning.',
 };
 
-export default function Challenges({ cards, records, progress, sound, disabled, onSignIn }) {
+export default function Challenges({ level, cards, records, progress, sound, disabled, onSignIn }) {
   const { data, today, update, storageAvailable } = progress;
   const [session, setSession] = useState(null);
   const [feedback, setFeedback] = useState(null);
   const titleRef = useRef(null);
   const nextRef = useRef(null);
   const returnRef = useRef(null);
+  const hubRef = useRef(null);
   const returning = useRef(false);
   const missed = onSignIn ? [] : mistakeCards(cards, records, data.mistakes);
-  const daily = data.daily[today];
-  const streak = streakInfo(data.daily, today);
+  const due = onSignIn ? [] : dueCards(cards, data, today);
+  const dailyKey = level === 'A2' ? 'dailyA2' : 'daily';
+  const history = data[dailyKey] ?? {};
+  const daily = history[today];
+  const streak = streakInfo(history, today);
   const activeDaily = session?.mode === 'daily';
   const expired = activeDaily && session.day !== today;
-  const attempt = activeDaily ? data.daily[session.day] : session;
+  const attempt = activeDaily ? history[session.day] : session;
   const score = attempt?.answers.filter(answer => answer.correct).length ?? 0;
   const current = feedback?.question ?? attempt?.questions[attempt.answers.length];
 
@@ -30,8 +35,9 @@ export default function Challenges({ cards, records, progress, sound, disabled, 
     if (feedback) nextRef.current?.focus();
     else if (session) titleRef.current?.focus();
     else if (returning.current) {
+      const trigger = hubRef.current?.querySelector('[data-mode="' + returning.current + '"]');
       returning.current = false;
-      returnRef.current?.focus();
+      (trigger ?? returnRef.current)?.focus();
     }
   }, [session?.mode, feedback]);
 
@@ -41,12 +47,12 @@ export default function Challenges({ cards, records, progress, sound, disabled, 
       return;
     }
     if (mode === 'daily') {
-      update(state => state.daily[today] ? state : {
-        ...state, daily: { ...state.daily, [today]: { questions: dailyQuestions(cards, missed), answers: [] } },
+      update(state => state[dailyKey]?.[today] ? state : {
+        ...state, [dailyKey]: { ...state[dailyKey], [today]: { questions: dailyQuestions(cards, missed), answers: [] } },
       });
       setSession({ mode, day: today });
     } else {
-      const questions = rematchQuestions(cards, missed);
+      const questions = mode === 'review' ? reviewQuestions(cards, due) : rematchQuestions(cards, missed);
       if (!questions.length) return;
       setSession({ mode, questions, answers: [] });
     }
@@ -54,7 +60,7 @@ export default function Challenges({ cards, records, progress, sound, disabled, 
   }
 
   function back() {
-    returning.current = true;
+    returning.current = session.mode;
     setSession(null);
     setFeedback(null);
   }
@@ -66,13 +72,13 @@ export default function Challenges({ cards, records, progress, sound, disabled, 
     const finished = answers.length === attempt.questions.length;
     let accepted = false;
     update(state => {
-      if (activeDaily && state.daily[session.day]?.answers.length !== attempt.answers.length) return state;
+      if (activeDaily && state[dailyKey]?.[session.day]?.answers.length !== attempt.answers.length) return state;
       accepted = true;
-      const mistakes = recordMistake(state.mistakes, entry.id, entry.correct, today, records[entry.id]?.last === 'wrong');
-      if (activeDaily) return { ...state, mistakes, daily: {
-        ...state.daily, [session.day]: { ...attempt, answers, finished },
+      const updated = recordReview(state, entry.id, entry.correct, today, records[entry.id]?.last === 'wrong');
+      if (!activeDaily) return updated;
+      return { ...updated, [dailyKey]: {
+        ...state[dailyKey], [session.day]: { ...attempt, answers, finished },
       } };
-      return { ...state, mistakes };
     });
     if (!accepted) return;
     if (!activeDaily) setSession({ ...session, answers, finished });
@@ -81,39 +87,47 @@ export default function Challenges({ cards, records, progress, sound, disabled, 
   }
 
   if (!session) return (
-    <section className="challenge-hub" aria-label="Practice challenges">
-      <h2 className="challenge-heading">Vocabulary practice</h2>
+    <section ref={hubRef} className="challenge-hub" aria-label="Practice challenges">
+      {due.length > 0 && <div className="panel daily-challenge scheduled-review">
+        <div>
+          <h3>{due.length} {due.length === 1 ? 'word' : 'words'} due for review</h3>
+          <p>Up to 10 words per round.</p>
+        </div>
+        <button className="primary" type="button" disabled={disabled} data-mode="review" onClick={() => start('review')}>
+          Review {Math.min(10, due.length)}
+        </button>
+      </div>}
       <div className="panel daily-challenge">
         <div>
-          <h3>Daily 5</h3>
+          <h3>Daily 5 · {level}</h3>
+          {daily && <p>{daily.finished ? daily.answers.filter(answer => answer.correct).length + ' / 5 correct'
+            : daily.answers.length + ' / 5 answered'}</p>}
           <p>{streak.current} day{streak.current === 1 ? '' : 's'} in a row · Best {streak.best}</p>
           <details className="streak-help"><summary>Streak rules</summary><p className="field-hint">{streak.skipUsed ? 'This week’s skip has been used.' : 'One missed day is covered each week.'}</p></details>
         </div>
         <button ref={returnRef} className="primary" type="button" disabled={disabled} onClick={() => start('daily')}>
-          {onSignIn ? 'Sign in to play' : daily?.finished ? 'View today’s result' : daily ? 'Continue today’s challenge' : 'Start five questions'}
+          {onSignIn ? 'Sign in to play' : daily?.finished ? 'View today’s result' : daily ? 'Resume Daily 5' : 'Start Daily 5'}
         </button>
       </div>
-      <div className="panel challenge-panel rematch-panel">
+      {!onSignIn && <SentenceBuilder level={level} />}
+      {missed.length > 0 && <div className="panel challenge-panel rematch-panel">
         <div className="rematch-heading">
           <h3>Mistake rematch</h3>
-          {!onSignIn && missed.length > 0 && <strong className="rematch-count">
+          <strong className="rematch-count">
             {missed.length} {missed.length === 1 ? 'word needs' : 'words need'} review
-          </strong>}
+          </strong>
         </div>
-        <p>{onSignIn ? 'Sign in to review words you missed.' : missed.length
-          ? 'Get a word right on two later days to clear it.' : 'No words to review yet.'}</p>
-        {missed.length > 0 && <>
-          <button className="outline" type="button" disabled={disabled} onClick={() => start('rematch')}>
-            Retry {Math.min(missed.length, 10)} {missed.length === 1 ? 'word' : 'words'}
-          </button>
-          <details className="rematch-words">
-            <summary>See words to review</summary>
-            <ul className="challenge-word-list">{missed.map(card => (
-              <li key={card.id}><strong lang="de">{german(card)}</strong> · {english(card)}</li>
-            ))}</ul>
-          </details>
-        </>}
-      </div>
+        <p>Get a word right on two later days to clear it.</p>
+        <button className="outline" type="button" disabled={disabled} data-mode="rematch" onClick={() => start('rematch')}>
+          Retry {Math.min(missed.length, 10)} {missed.length === 1 ? 'word' : 'words'}
+        </button>
+        <details className="rematch-words">
+          <summary>See words to review</summary>
+          <ul className="challenge-word-list">{missed.map(card => (
+            <li key={card.id}><strong lang="de">{german(card)}</strong> · {english(card)}</li>
+          ))}</ul>
+        </details>
+      </div>}
     </section>
   );
 
@@ -143,6 +157,7 @@ export default function Challenges({ cards, records, progress, sound, disabled, 
           </div>}
         </> : <>
           <h3>{score} / {attempt.questions.length} correct</h3>
+          {session.mode === 'review' && <p>{due.length ? due.length + ' still due.' : 'All caught up for today.'}</p>}
           {activeDaily && <p>Daily challenge complete. Come back tomorrow for five more.</p>}
           {!!wrong.length && <WordList title="Practise again" cards={wrong} />}
           {!!wrong.length && <button className="outline" type="button" onClick={() => {

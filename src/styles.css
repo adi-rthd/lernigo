@@ -738,9 +738,11 @@ dialog::backdrop { background: var(--backdrop); }
 /* A notebook spread for choosing a course and resuming its next lesson. */
 .journal-intro { border-bottom: 2px solid var(--ink); margin-bottom: 16px; padding-bottom: 12px; }
 .journal-intro h1 { margin: 0; }
-.journal-toolbar, .journal-levels, .journal-links { display: flex; align-items: center; }
-.journal-toolbar { justify-content: space-between; gap: 12px; margin-bottom: 10px; }
-.journal-toolbar h2, .challenge-heading { font: 500 1.45rem Georgia, serif; }
+.desk-overview, .journal-levels { display: flex; align-items: center; }
+.desk-overview { justify-content: space-between; gap: 6px 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.desk-overview a { color: var(--forest-deep); font-size: .9rem; font-weight: 650; padding-block: 8px; }
+.desk-overview a:hover { text-decoration: underline; }
+.desk-overview h2 { font: 500 1.45rem Georgia, serif; }
 .journal-levels { gap: 2px; padding: 2px; background: var(--segments); border-radius: 8px; }
 .journal-levels button { min-width: 44px; min-height: 40px; border: 0; border-radius: 6px; background: transparent; color: var(--ink); font-weight: 700; }
 .journal-levels button[aria-pressed=true] { background: var(--forest); color: var(--on-primary); }
@@ -766,7 +768,31 @@ dialog::backdrop { background: var(--backdrop); }
   .journal-links a:first-child { border-radius: 11px 11px 0 0; }
   .journal-links a:last-child { border-radius: 0 0 11px 11px; }
 }
-.challenge-heading { margin: 24px 0 12px; }
+.journal .challenge-hub, .journal .challenge-session { margin-block: 12px 24px; }
+.challenge-hub { display: grid; gap: 10px; }
+.sentence-start { background: var(--paper); }
+.scheduled-review { border-inline-start: 4px solid var(--forest); }
+.sentence-dialog { width: min(32rem, calc(100% - 2rem)); max-height: 85dvh; overflow: auto; }
+.sentence-dialog[open] { display: grid; gap: 14px; }
+.sentence-dialog .primary { justify-self: end; }
+.sentence-line, .sentence-bank { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.sentence-line { padding: 12px; background: var(--tint); border-radius: 10px; min-height: 74px; }
+.sentence-bank button:disabled { opacity: .45; }
+.sentence-dialog button { min-height: 44px; }
+@media (max-width: 480px) {
+  .journal-intro h1 { font-size: 2rem; }
+  .desk-overview h2 { font-size: 1.25rem; }
+  .desk-overview a { font-size: .83rem; }
+  .daily-challenge { padding: 12px; gap: 8px; }
+  .daily-challenge button { font-size: .88rem; padding-inline: 10px; }
+  .challenge-hub p { font-size: .85rem; }
+  #practice .layout { gap: 8px; }
+  #practice .deck-progress { margin-bottom: 6px; }
+  #practice .quiz-options { margin-top: 8px; gap: 6px; }
+  #practice .quiz-options button { gap: 6px; padding: 7px; }
+  #practice .practice-navigation { gap: 5px; padding-inline: 8px; }
+  #practice .practice-navigation button { padding-inline: 8px; font-size: .87rem; }
+}
 .challenge-hub h3 { margin: 0; }
 .challenge-hub .challenge-options .panel { border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; padding-inline: 0; }
 .streak-help summary { cursor: pointer; color: var(--muted); font-size: .85rem; padding: 5px 0; }
@@ -837,7 +863,7 @@ main:not([data-page="home"]) .intro h1 { line-height: 1.06; text-wrap: balance; 
 .grammar-table { margin-bottom: 1rem; }
 .grammar-table th, .grammar-table td { white-space: nowrap; }
 
-.rematch-panel { display: grid; justify-items: start; gap: 10px; margin-top: 10px; padding: 16px; }
+.rematch-panel { display: grid; justify-items: start; gap: 10px; padding: 16px; }
 .rematch-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
 .rematch-count { padding: 4px 9px; border: 1px solid var(--wrong-line); border-radius: 8px; color: var(--wrong); background: var(--wrong-bg); font-size: .9rem; }
 .rematch-words { width: 100%; }
