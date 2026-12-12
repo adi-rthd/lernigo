@@ -9,51 +9,67 @@ export function gameFirebase(db, store) {
   const roundRef = (code, round) => store.doc(roomRef(code), 'rounds', String(round));
   const guessRef = (code, round, uid) => store.doc(roundRef(code, round), 'guesses', uid);
 
-  return {
-    async create(uid, { type, seconds, chapter, totalRounds }) {
-      const hosted = hostedRoomRef(uid);
-      const existing = (await store.getDocFromServer(hosted)).data();
-      const ownedRooms = existing ? null
-        : await store.getDocsFromServer(store.query(rooms(), store.where('host', '==', uid)));
-      const latest = ownedRooms?.docs.sort((a, b) =>
-        b.data().createdAt.toMillis() - a.data().createdAt.toMillis() || a.id.localeCompare(b.id))[0];
-      const code = newRoomCode();
-      return store.runTransaction(db, async transaction => {
-        const saved = (await transaction.get(hosted)).data();
-        const currentCode = saved?.code ?? latest?.id;
-        if (currentCode) {
-          const current = (await transaction.get(roomRef(currentCode))).data();
-          if (current && current.phase !== 'finished') {
-            if (!saved) transaction.set(hosted, { code: currentCode });
-            return currentCode;
-          }
+  async function openOrCreate(uid, { type, seconds, chapter, totalRounds }) {
+    const hosted = hostedRoomRef(uid);
+    const existing = (await store.getDocFromServer(hosted)).data();
+    const ownedRooms = existing ? null
+      : await store.getDocsFromServer(store.query(rooms(), store.where('host', '==', uid)));
+    const latest = ownedRooms?.docs.sort((a, b) =>
+      b.data().createdAt.toMillis() - a.data().createdAt.toMillis() || a.id.localeCompare(b.id))[0];
+    const code = newRoomCode();
+    return store.runTransaction(db, async transaction => {
+      const saved = (await transaction.get(hosted)).data();
+      const currentCode = saved?.code ?? latest?.id;
+      if (currentCode) {
+        const current = (await transaction.get(roomRef(currentCode))).data();
+        if (current && current.phase !== 'finished') {
+          if (!saved) transaction.set(hosted, { code: currentCode });
+          return currentCode;
         }
+      }
 
-        transaction.set(roomRef(code), {
-          code, host: uid, type, seconds,
-          ...(chapter === 0 ? {} : { chapter }),
-          ...(totalRounds === gameRounds ? {} : { totalRounds }),
-          players: {}, phase: 'lobby', round: 0,
-          createdAt: store.serverTimestamp(), startedAt: null,
-        });
-        transaction.set(hosted, { code });
-        return code;
-      }).catch(async error => {
-        if (error.code !== 'permission-denied') throw error;
-        // Another tab can replace the finished room before this write reaches the rules.
-        const saved = (await store.getDocFromServer(hosted)).data();
-        if (saved && saved.code !== existing?.code) {
-          const current = (await store.getDocFromServer(roomRef(saved.code))).data();
-          if (current && current.phase !== 'finished') return saved.code;
-        }
-        throw error;
+      if ((await transaction.get(roomRef(code))).exists()) {
+        throw Object.assign(new GameError('Room code in use. Please try again.'), { code: 'collision' });
+      }
+      transaction.set(roomRef(code), {
+        code, host: uid, type, seconds,
+        ...(chapter === 0 ? {} : { chapter }),
+        ...(totalRounds === gameRounds ? {} : { totalRounds }),
+        players: {}, phase: 'lobby', round: 0,
+        createdAt: store.serverTimestamp(), startedAt: null,
       });
+      transaction.set(hosted, { code });
+      return code;
+    }).catch(async error => {
+      if (error.code !== 'permission-denied') throw error;
+      // Another tab can replace the finished room before this write reaches the rules.
+      const saved = (await store.getDocFromServer(hosted)).data();
+      if (saved && saved.code !== existing?.code) {
+        const current = (await store.getDocFromServer(roomRef(saved.code))).data();
+        if (current && current.phase !== 'finished') return saved.code;
+      }
+      throw error;
+    });
+  }
+
+  return {
+    async create(uid, settings) {
+      for (let attempt = 1; ; attempt++) {
+        try {
+          return await openOrCreate(uid, settings);
+        } catch (error) {
+          // A collision with a private active room can also deny the transaction.
+          if (attempt >= 3 || !['permission-denied', 'collision'].includes(error.code)) throw error;
+        }
+      }
     },
     join: (code, uid, name) => store.runTransaction(db, async transaction => {
       const ref = roomRef(code);
       const room = (await transaction.get(ref)).data();
       if (!room) throw new GameError('Room code not found.');
+      if (room.phase === 'finished') throw new GameError('This game has finished. Ask the host for a new code.');
       if (room.host === uid || Object.hasOwn(room.players, uid)) return;
+      if (!name) throw new GameError('Enter your display name to join this lobby.');
       if (room.phase !== 'lobby') throw new GameError('This game has already started.');
       if (Object.keys(room.players).length >= gameSeats) throw new GameError('This room already has 10 players.');
       transaction.update(ref, { players: { ...room.players, [uid]: name } });
@@ -61,19 +77,19 @@ export function gameFirebase(db, store) {
     removePlayer: (code, uid) => store.runTransaction(db, async transaction => {
       const ref = roomRef(code);
       const room = (await transaction.get(ref)).data();
-      if (!room || room.host === uid || !Object.hasOwn(room.players, uid)) return;
+      if (!room || room.phase !== 'lobby' || room.host === uid || !Object.hasOwn(room.players, uid)) return;
       const players = { ...room.players };
       delete players[uid];
       transaction.update(ref, { players });
     }),
-    watchRoom: (code, onRoom, onError) => store.onSnapshot(roomRef(code), snapshot => {
+    watchRoom: (code, onRoom, onError) => store.onSnapshot(roomRef(code), { includeMetadataChanges: true }, snapshot => {
       if (!snapshot.metadata.hasPendingWrites && (snapshot.exists() || !snapshot.metadata.fromCache)) onRoom(snapshot.data());
     }, onError),
     watchRounds: (code, match, onRounds, onError) => {
       const offset = roundOffset(match);
       const ids = Array.from({ length: maxGameRounds }, (_, index) => String(offset + index + 1));
       const query = store.query(store.collection(roomRef(code), 'rounds'), store.where(store.documentId(), 'in', ids));
-      return store.onSnapshot(query, snapshot => {
+      return store.onSnapshot(query, { includeMetadataChanges: true }, snapshot => {
         if (!snapshot.metadata.hasPendingWrites) {
           onRounds(Object.fromEntries(snapshot.docs.map(round => [Number(round.id) - offset, round.data()])));
         }
@@ -108,10 +124,10 @@ export function gameFirebase(db, store) {
     end: (code, match) => store.runTransaction(db, async transaction => {
       const ref = roomRef(code);
       const room = (await transaction.get(ref)).data();
-      if (!room || (room.gameNumber ?? 0) !== match || room.phase === 'lobby') {
+      if (!room || (room.gameNumber ?? 0) !== match) {
         throw new GameError('The room has changed. Try again.');
       }
-      if (room.phase === 'playing' || room.phase === 'results') {
+      if (room.phase !== 'finished') {
         transaction.update(ref, { phase: 'finished' });
       }
     }),

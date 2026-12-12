@@ -29,6 +29,18 @@ export async function connectFirebase() {
 
   return {
     game: gameFirebase(db, store),
+    watchPosts(path, onPosts, onError) {
+      const feed = store.query(store.collection(db, path), store.orderBy('createdAt', 'desc'), store.limit(25));
+      return store.onSnapshot(feed, snapshot => {
+        onPosts(snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id })));
+      }, onError);
+    },
+    publish(path, body) {
+      return store.addDoc(store.collection(db, path), {
+        author: accounts.currentUser.uid, body, createdAt: store.serverTimestamp(),
+      });
+    },
+    removePost: (path, id) => store.deleteDoc(store.doc(db, path, id)),
     observeUser: (onUser, onError) => auth.onAuthStateChanged(accounts, onUser, onError),
     signIn: (email, password) => auth.signInWithEmailAndPassword(accounts, email, password),
     signInWithGoogle: () => auth.signInWithPopup(accounts, new auth.GoogleAuthProvider()),

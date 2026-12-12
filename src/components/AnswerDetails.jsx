@@ -1,3 +1,4 @@
+import { WordExamples } from './Community.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { practiceExample } from '../data/practice-examples.js';
 import { english, german } from '../study.js';
@@ -40,6 +41,7 @@ export default function AnswerDetails({ card, active, revealOnMobile = false }) 
         {card.verbForms && <div><dt>Verb forms and usage</dt><dd>{card.verbForms}</dd></div>}
         {example && <div><dt>German example</dt><dd lang="de">{example}</dd></div>}
       </dl>
+      {active && <WordExamples card={card} />}
       {error && <p className="message" role="status">{error}</p>}
     </section>
   );

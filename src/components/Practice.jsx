@@ -138,7 +138,7 @@ export default function Practice({ active, level, cards, records, quizCandidates
           )}
           {review && (
             <div className="review-banner">
-              <strong>Reviewing missed cards</strong>
+              <strong>{review.title}</strong>
               <button className="text-button" type="button" onClick={() => { reset(); onExitReview(); }} disabled={saving}>
                 Return to practice
               </button>
@@ -261,7 +261,7 @@ function Session({ active, deck, completedIds, unansweredOnly, candidates, mode,
     function onKey(event) {
       if (document.querySelector('dialog[open]') || event.repeat || event.ctrlKey || event.metaKey || event.altKey ||
         event.target.closest?.('input, select, textarea, [contenteditable]')) return;
-      if (event.code === 'Space' && !event.target.closest?.('button, a')) {
+      if (event.code === 'Space' && !event.target.closest?.('button, a, summary')) {
         event.preventDefault();
         flip();
       }

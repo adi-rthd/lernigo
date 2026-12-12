@@ -1,3 +1,6 @@
+import { AskLink } from './Community.jsx';
+import { studyDay } from '../challenges.js';
+import { german } from '../study.js';
 import Berlin from './Berlin.jsx';
 import { useEffect, useRef, useState } from 'react';
 import Challenges from './Challenges.jsx';
@@ -69,7 +72,27 @@ export function CourseCatalogue() {
   );
 }
 
-export function HomeCourse({ learner, signedIn, ready, onSignIn, records, progress, sound, saving }) {
+function RecentPractice({ cards, records, today, level, onReview, route, saving }) {
+  const previous = cards.filter(card => {
+    const at = records[card.id]?.at;
+    return at && studyDay(new Date(at)) < today;
+  });
+  if (!previous.length) return null;
+  const latest = new Date(Math.max(...previous.map(card => records[card.id].at)));
+  const day = studyDay(latest);
+  const words = previous.filter(card => studyDay(new Date(records[card.id].at)) === day);
+  const when = day === today - 1 ? 'Yesterday' : 'On ' + latest.toLocaleDateString();
+  return <aside className="recent-practice">
+    <p>{when} you practised <strong lang="de">{german(words[0])}</strong>
+      {words.length > 1 && ' and ' + (words.length - 1) + ' more'}.</p>
+    <div className="end-actions">
+      <button className="outline" disabled={saving} onClick={() => onReview(words, level, when + ' · ' + level)}>Review again</button>
+      <a className="text-button" href={route}>Pick a new topic →</a>
+    </div>
+  </aside>;
+}
+
+export function HomeCourse({ learner, onReview, signedIn, ready, onSignIn, records, progress, sound, saving }) {
   const preference = 'lernigo:desk:' + learner;
   const [selected, setSelected] = useState(() => readLocal(preference, 'A1') === 'A2' ? 'A2' : 'A1');
   const cards = cardsForLevel(selected);
@@ -106,6 +129,7 @@ export function HomeCourse({ learner, signedIn, ready, onSignIn, records, progre
         </a> : <button className="primary" disabled={!ready} onClick={onSignIn}>Sign in to learn {selected}</button>}
       </div>
     </div>
+    {signedIn && <RecentPractice {...{ cards, records, onReview, saving }} level={selected} today={progress.today} route={course.route} />}
     <SkillPicker course={course} results={results} level={selected} vocabulary={vocabulary} />
     <h2 className="desk-title">Daily practice</h2>
     <Challenges key={selected} level={selected} {...{ cards, records, progress, sound }}
@@ -208,19 +232,26 @@ export default function LearnCourse({ lessonId, learner, courseLevel }) {
           {!lesson && <p>{description}</p>}
         </div>
         {lesson ? <>
-          {grammarReminders[lesson.id] && <GrammarReminder key={'reminder:' + lesson.id} reminder={grammarReminders[lesson.id]} />}
-          {lesson.rule && <div className="panel a1-card">
+          {lesson.rule && <div key={lesson.id} className="panel a1-card">
             <h2>The rule</h2>
             <p>{lesson.rule}</p>
-            {grammarNotes[lesson.id] && <GrammarTable notes={grammarNotes[lesson.id]} />}
-            {lesson.examples.length > 0 && <dl className="a1-examples">
-              {lesson.examples.map(([german, english]) => <div key={german}>
-                <dt lang="de">{german}</dt><dd>{english}</dd>
-              </div>)}
-            </dl>}
+            {lesson.examples.length > 0 && <Examples items={lesson.examples.slice(0, 1)} />}
+            {lesson.examples.length > 1 && <details className="lesson-extra">
+              <summary>More examples ({lesson.examples.length - 1})</summary>
+              <Examples items={lesson.examples.slice(1)} />
+            </details>}
+            {grammarNotes[lesson.id] && <details className="lesson-extra">
+              <summary>Grammar table</summary>
+              <GrammarTable notes={grammarNotes[lesson.id]} />
+            </details>}
             {lesson.passage && <p className="a1-model-message" lang="de">{lesson.passage}</p>}
             {lesson.audio && <Listening key={lesson.id} text={lesson.audio} label={lesson.audioLabel} />}
           </div>}
+          {grammarReminders[lesson.id] && <details key={lesson.id + '-memory'} className="lesson-extra">
+            <summary>What to memorise</summary>
+            <GrammarReminder reminder={grammarReminders[lesson.id]} />
+          </details>}
+          <AskLink topic={courseLevel + ' · ' + lesson.title}>Ask about this lesson →</AskLink>
           {lesson.task && <div className="panel a1-card">
             <h2>Try it yourself</h2><p>{lesson.task}</p>
           </div>}
@@ -241,7 +272,8 @@ export default function LearnCourse({ lessonId, learner, courseLevel }) {
           {storageError && <p role="status">This browser couldn’t save your progress.</p>}
         </> : <>
           <CourseProgress course={course} results={results} />
-          <SkillPicker course={course} results={results} level={courseLevel} />
+          {signedIn && <RecentPractice {...{ cards, records, onReview, saving }} level={selected} today={progress.today} route={course.route} />}
+    <SkillPicker course={course} results={results} level={courseLevel} />
           <details className="panel a1-card skill-index">
             <summary>Browse lessons by topic</summary>
             <div className="a1-course-topics">
@@ -307,6 +339,12 @@ function SkillPicker({ course, results, level, vocabulary }) {
       })}
     </div>
   </section>;
+}
+
+function Examples({ items }) {
+  return <dl className="a1-examples">
+    {items.map(([de, en]) => <div key={de}><dt lang="de">{de}</dt><dd>{en}</dd></div>)}
+  </dl>;
 }
 
 function GrammarReminder({ reminder }) {
