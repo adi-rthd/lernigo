@@ -28,6 +28,12 @@ export function WordExamples({ card }) {
   </details>;
 }
 
+export function ChapterExamples({ chapter }) {
+  // Stable chapter namespace within the existing 16-hex example keys.
+  const key = 'c0de' + chapter.toString(16).padStart(12, '0');
+  return <Feed path={'lernigoExamples/' + key + '/sentences'} kind="sentence" />;
+}
+
 function Feed({ path, kind, word, topic }) {
   const { user, api, signIn } = useContext(Community);
   const [posts, setPosts] = useState(null);
@@ -66,7 +72,7 @@ function Feed({ path, kind, word, topic }) {
 
   return <div className="community-feed">
     <form onSubmit={submit} className="composer">
-      <label>{sentence ? 'Use ' + word + ' in a sentence' : question ? 'Your question' : 'Your reply'}
+      <label>{sentence ? (word ? 'Use ' + word + ' in a sentence' : 'Share your own German example') : question ? 'Your question' : 'Your reply'}
         <textarea value={body} disabled={pending} onChange={event => setBody(event.target.value)}
           placeholder={question ? 'Why is it “mit dem Zug” and not “mit den Zug”?' : undefined}
           maxLength={sentence ? 240 : 500} rows={2} required />
