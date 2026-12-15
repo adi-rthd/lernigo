@@ -47,7 +47,8 @@ export default function GrammarBook({ section, learner, ready }) {
   const [progress, setProgress] = useState(() => readLocal(key, {}) || {});
   const [failed, setFailed] = useState(false);
   const chapter = all.find(item => String(item.id) === section);
-  const level = levels.find(name => books[name].chapters.includes(chapter) || name === section)
+  const [requestedLevel, view] = (section ?? '').split('-');
+  const level = levels.find(name => books[name].chapters.includes(chapter) || name === requestedLevel)
     ?? levels.find(name => name === progress.level) ?? 'A1';
   const book = books[level];
   const entry = progress[chapter?.id] ?? {};
@@ -62,94 +63,119 @@ export default function GrammarBook({ section, learner, ready }) {
 
   if (!ready) return <p role="status">Checking your session…</p>;
   if (chapter && !user) return <section className="book">
-    <a className="course-back" href={link(level)}>← {level} roadmap</a>
+    <a className="course-back" href={link(level)}>← {level} lessons</a>
     <h1>{chapter.title}</h1>
     <button className="primary" onClick={signIn}>Sign in to learn {level}</button>
   </section>;
 
   return <section className="book">
     {failed && <p role="alert">Your browser couldn’t save this change. Copy any notes before leaving.</p>}
-    {section === 'reference' ? <Reference level={level} />
+    {section === 'reference' || view === 'reference' ? <Reference level={level} />
       : chapter ? <Lesson {...{ chapter, entry, level, save }} />
-      : <Roadmap {...{ level, book, progress }} />}
+      : <Roadmap {...{ level, book, progress, view }} />}
   </section>;
 }
 
-function Roadmap({ level, book, progress }) {
+function Roadmap({ level, book, progress, view }) {
   const [query, setQuery] = useState('');
-  const [saved, setSaved] = useState(false);
-  const { chapters, groups, title } = book;
+  const { chapters, groups } = book;
   const done = item => progress[item.id]?.best != null;
   const completed = chapters.filter(done).length;
   const recent = chapters.find(item => item.id === progress[level]);
   const resume = recent && !done(recent) ? recent :
     chapters.find(item => item.id > (recent?.id ?? 0) && !done(item)) ?? chapters.find(item => !done(item)) ?? chapters[0];
-  const visible = chapters.filter(item => (!saved || progress[item.id]?.saved || progress[item.id]?.note?.trim())
-    && (item.id + ' ' + item.title).toLowerCase().includes(query.trim().toLowerCase()));
+  const currentUnit = groups.findLastIndex(([start]) => start <= resume.id);
+  const unit = groups.findIndex(([start]) => view === 'unit' + start);
+  const selected = unit < 0 ? currentUnit : unit;
+  const saved = view === 'saved';
+  const tools = view === 'tools';
+  const search = view === 'search';
+  const unitLink = index => link(level + '-unit' + groups[index][0]);
+  const matches = chapters.filter(item => {
+    if (saved) return progress[item.id]?.saved || progress[item.id]?.note?.trim();
+    if (search) return (item.id + ' ' + item.title).toLowerCase().includes(query.trim().toLowerCase());
+    return item.id >= groups[selected][0] && item.id < (groups[selected + 1]?.[0] ?? Infinity);
+  });
 
-  return <>
+  return <div className="course-desk">
     <div className="book-row">
       <h1>Learn German</h1>
       <nav className="book-levels" aria-label="Grammar level">
-        {levels.map(name => <a key={name} href={link(name)} aria-current={name === level ? 'page' : undefined}>{name}</a>)}
+        {levels.map(name => <a key={name} href={link(saved || tools ? name + '-' + view : name)}
+          aria-current={name === level ? 'page' : undefined}>{name}</a>)}
       </nav>
     </div>
-    <div className="journal-page">
+    {!tools && !saved && !search && <div className="journal-page">
       <Berlin />
       <div className="journal-lesson">
-        <p className="journal-unit">{level} · {title} · Chapter {resume.id}</p>
-        <h2>{resume.title}</h2>
-        <div className="journal-progress">
-          <small>{completed} of {chapters.length} chapters complete</small>
-          <progress aria-label={level + ' grammar'} value={completed} max={chapters.length} />
-        </div>
-        <a className="primary" href={link(resume.id)}>{completed === chapters.length ? 'Review' : recent ? 'Continue' : 'Start learning'} →</a>
+        <p className="journal-unit">Chapter {resume.id} · {completed}/{chapters.length} complete</p>
+        <h2>{resume.title.split(' — ').at(-1)}</h2>
+        <a className="primary" href={link(resume.id)}>{completed === chapters.length ? 'Review' : recent ? 'Continue' : 'Start lesson'} →</a>
       </div>
-    </div>
-    <div className="book-grid">
-      <div>
-        <h2>Grammar roadmap</h2>
-        <div className="book-row">
-          <input type="search" aria-label="Find a chapter" placeholder="Find a chapter" value={query} onChange={e => setQuery(e.target.value)} />
-          <button className="outline" aria-pressed={saved} onClick={() => setSaved(!saved)}>Saved</button>
-        </div>
-        {!visible.length && <p role="status">{query ? 'No matching chapters.' : 'Save a chapter or write a note to find it here.'}</p>}
-        {groups.map(([start, label], i) => {
-          const end = groups[i + 1]?.[0] ?? Infinity;
-          const items = visible.filter(item => item.id >= start && item.id < end);
-          if (!items.length) return null;
-          return <details className="book-group" key={start} open={!!query || saved || (resume.id >= start && resume.id < end)}>
-            <summary>{label} <small>{items.filter(done).length}/{items.length}</small></summary>
-            {items.map(item => <a className="book-item" key={item.id} href={link(item.id)}>
-              <small>{String(item.id).padStart(2, '0')}</small>
-              <span>{item.title}</span>
-              <small>{done(item) ? progress[item.id].best + '/15' : progress[item.id]?.answers?.length ? 'Resume' : '→'}</small>
-            </a>)}
-          </details>;
+    </div>}
+    <nav className="course-sections" aria-label="Course sections">
+      <a href={link(level)} aria-current={!saved && !tools && !search ? 'page' : undefined}>Lessons</a>
+      <a href={link(level + '-saved')} aria-current={saved ? 'page' : undefined}>Saved</a>
+      <a href={link(level + '-tools')} aria-current={tools ? 'page' : undefined}>Tools</a>
+      <a href={link(level + '-search')} aria-current={search ? 'page' : undefined} aria-label="Find a chapter">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <circle cx="10" cy="10" r="7" /><path d="m15 15 6 6" />
+        </svg>
+      </a>
+    </nav>
+    {tools ? <StudyTools level={level} /> : <>
+      {search ? <input autoFocus type="search" aria-label="Search chapters" placeholder={'Search all ' + level + ' chapters'}
+        value={query} onChange={event => setQuery(event.target.value)} />
+        : saved ? <h2>Saved lessons &amp; notes</h2>
+        : <div className="unit-heading">
+          <div><small>Unit {selected + 1} of {groups.length}</small><h2>{groups[selected][1]}</h2></div>
+          <label className="outline">All units <span aria-hidden="true">⌄</span>
+            <select aria-label="All units" value={selected} onChange={event => { location.hash = unitLink(Number(event.target.value)); }}>
+              {groups.map(([start, name], index) => <option key={start} value={index}>{index + 1}. {name}</option>)}
+            </select>
+          </label>
+        </div>}
+      {!matches.length && <p role="status">{saved ? 'Save a chapter or write a note in its notebook to find it here.' : 'No matching chapters.'}</p>}
+      <div className="chapter-list">
+        {matches.map(item => {
+          const record = progress[item.id];
+          const [term, meaning] = item.title.split(' — ');
+          const active = resume === item && !done(item);
+          return <a className="chapter-link" key={item.id} href={link(item.id)} aria-current={active ? 'step' : undefined}>
+            <span className="chapter-number">{done(item) ? '✓' : item.id}</span>
+            <span>{meaning || term}{meaning && <small lang="de">{term}</small>}
+              {saved && record.note?.trim() && <small className="chapter-note">{record.note}</small>}
+            </span>
+            <small>{done(item) ? record.best + '/15' : record?.answers?.length ? 'Resume' : '→'}</small>
+          </a>;
         })}
       </div>
-      <aside>
-        <h2>Study tools</h2>
-        <nav className="book-tools" aria-label="Study tools">
-          {level !== 'B1' && <a href={'#learn-' + level.toLowerCase()}>{level} practical lessons →</a>}
-          <a href={link('reference')}>Grammar tables &amp; templates →</a>
-          <details><summary>200 German verbs</summary><VerbList /></details>
-          <details><summary>{level} revision test</summary>
-            <p>Translate into German, then compare with a sample answer.</p>
-            {revision[levels.indexOf(level)].map(([prompt, answer]) => <details key={prompt}>
-              <summary>{prompt}</summary><p lang="de">{answer}</p>
-            </details>)}
-          </details>
-        </nav>
-        <p className="field-hint">Scores and private notes are saved in this browser.</p>
-      </aside>
-    </div>
-  </>;
+      {!search && !saved && <nav className="unit-links" aria-label="Browse units">
+        {selected > 0 && <a href={unitLink(selected - 1)}>← Previous unit</a>}
+        {selected + 1 < groups.length && <a rel="next" href={unitLink(selected + 1)}>Next unit →</a>}
+      </nav>}
+      {saved && <p className="field-hint">Private notes and scores are saved in this browser.</p>}
+    </>}
+  </div>;
+}
+
+function StudyTools({ level }) {
+  return <nav className="book-tools" aria-label="Study tools">
+    {level !== 'B1' && <a href={'#learn-' + level.toLowerCase()}>{level} practical lessons →</a>}
+    <a href={link(level + '-reference')}>Grammar tables &amp; templates →</a>
+    <details><summary>200 German verbs</summary><VerbList /></details>
+    <details><summary>{level} revision test</summary>
+      <p>Translate into German, then compare with a sample answer.</p>
+      {revision[levels.indexOf(level)].map(([prompt, answer]) => <details key={prompt}>
+        <summary>{prompt}</summary><p lang="de">{answer}</p>
+      </details>)}
+    </details>
+  </nav>;
 }
 
 function Reference({ level }) {
   return <>
-    <a className="course-back" href={link(level)}>← Grammar roadmap</a>
+    <a className="course-back" href={link(level + '-tools')}>← Study tools</a>
     <h1>Grammar tables &amp; templates</h1>
     {reference.map(({ title, content }) => <details key={title} className="book-group book-reference">
       <summary>{title}</summary>
@@ -192,7 +218,7 @@ function Lesson({ chapter, level, entry, save }) {
 
   return <article className="book-lesson">
     <div className="book-row">
-      <a className="course-back" href={link(level)}>← {level} roadmap</a>
+      <a className="course-back" href={link(level)}>← {level} lessons</a>
       <button className="outline" aria-pressed={!!entry.saved} onClick={() => save({ saved: !entry.saved })}>
         {entry.saved ? 'Saved ✓' : 'Save chapter'}
       </button>
