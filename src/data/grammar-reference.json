@@ -1,0 +1,588 @@
+[
+  {
+    "title": "Articles & cases",
+    "content": [
+      "The columns are masculine, feminine, neuter and plural. Select case first, then gender and number.",
+      "Definite articles",
+      [
+        [
+          "Case",
+          "M",
+          "F",
+          "N",
+          "Plural"
+        ],
+        [
+          "Nominative",
+          "der",
+          "die",
+          "das",
+          "die"
+        ],
+        [
+          "Accusative",
+          "den",
+          "die",
+          "das",
+          "die"
+        ],
+        [
+          "Dative",
+          "dem",
+          "der",
+          "dem",
+          "den"
+        ],
+        [
+          "Genitive",
+          "des",
+          "der",
+          "des",
+          "der"
+        ]
+      ],
+      "Indefinite articles (ein) / negative articles (kein)",
+      [
+        [
+          "Case",
+          "M",
+          "F",
+          "N",
+          "Plural (kein)"
+        ],
+        [
+          "Nom",
+          "ein / kein",
+          "eine / keine",
+          "ein / kein",
+          "keine"
+        ],
+        [
+          "Akk",
+          "einen / keinen",
+          "eine / keine",
+          "ein / kein",
+          "keine"
+        ],
+        [
+          "Dat",
+          "einem / keinem",
+          "einer / keiner",
+          "einem / keinem",
+          "keinen"
+        ],
+        [
+          "Gen",
+          "eines / keines",
+          "einer / keiner",
+          "eines / keines",
+          "keiner"
+        ]
+      ],
+      "Possessive determiners: stems and endings",
+      "ich → mein; du → dein; er/es → sein; sie → ihr; wir → unser; ihr → euer; sie → ihr; Sie → Ihr. Add the same endings as kein. Euer often becomes eur- before endings.",
+      [
+        [
+          "Case",
+          "M",
+          "F",
+          "N",
+          "Plural"
+        ],
+        [
+          "Nom",
+          "mein",
+          "meine",
+          "mein",
+          "meine"
+        ],
+        [
+          "Akk",
+          "meinen",
+          "meine",
+          "mein",
+          "meine"
+        ],
+        [
+          "Dat",
+          "meinem",
+          "meiner",
+          "meinem",
+          "meinen"
+        ],
+        [
+          "Gen",
+          "meines",
+          "meiner",
+          "meines",
+          "meiner"
+        ]
+      ],
+      "Remember: dative plural nouns usually add -n if possible. Genitive masculine/neuter nouns usually take -(e)s, with exceptions such as weak nouns."
+    ]
+  },
+  {
+    "title": "Pronouns & relative clauses",
+    "content": [
+      "Personal pronouns",
+      [
+        [
+          "Nominative",
+          "Accusative",
+          "Dative"
+        ],
+        [
+          "ich",
+          "mich",
+          "mir"
+        ],
+        [
+          "du",
+          "dich",
+          "dir"
+        ],
+        [
+          "er",
+          "ihn",
+          "ihm"
+        ],
+        [
+          "sie",
+          "sie",
+          "ihr"
+        ],
+        [
+          "es",
+          "es",
+          "ihm"
+        ],
+        [
+          "wir",
+          "uns",
+          "uns"
+        ],
+        [
+          "ihr",
+          "euch",
+          "euch"
+        ],
+        [
+          "sie",
+          "sie",
+          "ihnen"
+        ],
+        [
+          "Sie",
+          "Sie",
+          "Ihnen"
+        ]
+      ],
+      "Reflexive pronouns",
+      [
+        [
+          "Subject",
+          "Accusative",
+          "Dative"
+        ],
+        [
+          "ich",
+          "mich",
+          "mir"
+        ],
+        [
+          "du",
+          "dich",
+          "dir"
+        ],
+        [
+          "er/sie/es, sie/Sie",
+          "sich",
+          "sich"
+        ],
+        [
+          "wir",
+          "uns",
+          "uns"
+        ],
+        [
+          "ihr",
+          "euch",
+          "euch"
+        ]
+      ],
+      "Relative pronouns",
+      [
+        [
+          "Case",
+          "M",
+          "F",
+          "N",
+          "Plural"
+        ],
+        [
+          "Nom",
+          "der",
+          "die",
+          "das",
+          "die"
+        ],
+        [
+          "Akk",
+          "den",
+          "die",
+          "das",
+          "die"
+        ],
+        [
+          "Dat",
+          "dem",
+          "der",
+          "dem",
+          "denen"
+        ],
+        [
+          "Gen",
+          "dessen",
+          "deren",
+          "dessen",
+          "deren"
+        ]
+      ],
+      "Relative pronouns agree with the antecedent in gender and number. Their case depends on the role inside the relative clause."
+    ]
+  },
+  {
+    "title": "Adjective declension",
+    "content": [
+      "Use these ending tables only for adjectives before nouns. Predicative adjectives take no ending.",
+      "Weak — after der/die/das",
+      [
+        [
+          "Case",
+          "M",
+          "F",
+          "N",
+          "Plural"
+        ],
+        [
+          "Nom",
+          "-e",
+          "-e",
+          "-e",
+          "-en"
+        ],
+        [
+          "Akk",
+          "-en",
+          "-e",
+          "-e",
+          "-en"
+        ],
+        [
+          "Dat",
+          "-en",
+          "-en",
+          "-en",
+          "-en"
+        ],
+        [
+          "Gen",
+          "-en",
+          "-en",
+          "-en",
+          "-en"
+        ]
+      ],
+      "Mixed — after ein, kein and possessives",
+      [
+        [
+          "Case",
+          "M",
+          "F",
+          "N",
+          "Plural"
+        ],
+        [
+          "Nom",
+          "-er",
+          "-e",
+          "-es",
+          "-en"
+        ],
+        [
+          "Akk",
+          "-en",
+          "-e",
+          "-es",
+          "-en"
+        ],
+        [
+          "Dat",
+          "-en",
+          "-en",
+          "-en",
+          "-en"
+        ],
+        [
+          "Gen",
+          "-en",
+          "-en",
+          "-en",
+          "-en"
+        ]
+      ],
+      "Strong — no determiner",
+      [
+        [
+          "Case",
+          "M",
+          "F",
+          "N",
+          "Plural"
+        ],
+        [
+          "Nom",
+          "-er",
+          "-e",
+          "-es",
+          "-e"
+        ],
+        [
+          "Akk",
+          "-en",
+          "-e",
+          "-es",
+          "-e"
+        ],
+        [
+          "Dat",
+          "-em",
+          "-er",
+          "-em",
+          "-en"
+        ],
+        [
+          "Gen",
+          "-en",
+          "-er",
+          "-en",
+          "-er"
+        ]
+      ],
+      "Quick decision rule",
+      "1. Identify case. 2. Identify noun gender/number. 3. Identify determiner type. 4. Select ending.",
+      "Example: mit einem neuen Laptop (dative, masculine, ein-type → -en)."
+    ]
+  },
+  {
+    "title": "Modal verbs & tense formulas",
+    "content": [
+      [
+        [
+          "Subject",
+          "können",
+          "müssen",
+          "dürfen",
+          "sollen",
+          "wollen",
+          "mögen"
+        ],
+        [
+          "ich",
+          "kann",
+          "muss",
+          "darf",
+          "soll",
+          "will",
+          "mag"
+        ],
+        [
+          "du",
+          "kannst",
+          "musst",
+          "darfst",
+          "sollst",
+          "willst",
+          "magst"
+        ],
+        [
+          "er/sie/es",
+          "kann",
+          "muss",
+          "darf",
+          "soll",
+          "will",
+          "mag"
+        ],
+        [
+          "wir",
+          "können",
+          "müssen",
+          "dürfen",
+          "sollen",
+          "wollen",
+          "mögen"
+        ],
+        [
+          "ihr",
+          "könnt",
+          "müsst",
+          "dürft",
+          "sollt",
+          "wollt",
+          "mögt"
+        ],
+        [
+          "sie/Sie",
+          "können",
+          "müssen",
+          "dürfen",
+          "sollen",
+          "wollen",
+          "mögen"
+        ]
+      ],
+      "Past & polite forms",
+      "Präteritum: konnte, musste, durfte, sollte, wollte, mochte. Polite requests: könnte, dürfte, sollte, möchte. Möchte conjugates möchte, möchtest, möchte, möchten, möchtet, möchten.",
+      [
+        [
+          "Tense",
+          "Formation",
+          "Example"
+        ],
+        [
+          "Präsens",
+          "finite present",
+          "Ich lerne."
+        ],
+        [
+          "Perfekt",
+          "haben/sein + Partizip II",
+          "Ich habe gelernt."
+        ],
+        [
+          "Präteritum",
+          "finite past",
+          "Ich lernte."
+        ],
+        [
+          "Plusquamperfekt",
+          "hatte/war + Partizip II",
+          "Ich hatte gelernt."
+        ],
+        [
+          "Futur I",
+          "werden + infinitive",
+          "Ich werde lernen."
+        ]
+      ],
+      "Haben or sein?",
+      "Use haben with most verbs, reflexives and transitive actions. Use sein with many intransitive verbs of change of place/state, and with sein, bleiben and werden. Learn exceptions and alternative uses; motion alone does not guarantee sein.",
+      "Modal Perfekt",
+      "With no dependent infinitive: Das habe ich gekonnt. With dependent infinitive: Ich habe das machen können. For everyday past modal meaning, Ich konnte das machen is usually simpler."
+    ]
+  },
+  {
+    "title": "Prepositions & sentence connectors",
+    "content": [
+      [
+        [
+          "Category",
+          "Prepositions / use"
+        ],
+        [
+          "Accusative",
+          "durch, für, gegen, ohne, um; bis (often no article)"
+        ],
+        [
+          "Dative",
+          "aus, außer, bei, mit, nach, seit, von, zu, gegenüber"
+        ],
+        [
+          "Two-way",
+          "an, auf, hinter, in, neben, über, unter, vor, zwischen: Wo? Dat; Wohin? Akk (spatial use)"
+        ],
+        [
+          "Genitive",
+          "wegen, trotz, während, statt, innerhalb, außerhalb (standard writing)"
+        ],
+        [
+          "Fixed verb patterns",
+          "warten auf + Akk; denken an + Akk; sprechen mit + Dat; teilnehmen an + Dat; sich interessieren für + Akk; sich freuen auf/über + Akk; fragen nach + Dat; bitten um + Akk"
+        ]
+      ],
+      [
+        [
+          "Connector type",
+          "Word order / examples"
+        ],
+        [
+          "Coordinating",
+          "und, aber, oder, denn, sondern → V2 in next main clause"
+        ],
+        [
+          "Subordinating",
+          "weil, dass, wenn, als, obwohl, bevor, nachdem, während, damit, falls, da, seitdem, bis, sobald, solange, indem → finite verb normally final"
+        ],
+        [
+          "Adverbial",
+          "deshalb, darum, deswegen, trotzdem, danach, dann → V2 when first"
+        ],
+        [
+          "Infinitive",
+          "um … zu, ohne … zu, statt … zu → zu-infinitive at end; separable prefix + zu + stem"
+        ]
+      ],
+      "Quick corrections",
+      "Heute lerne ich (not Heute ich lerne). Ich helfe dir (not dich). Ich gehe in die Küche / Ich bin in der Küche. Ich habe gestern gelernt (not Ich habe gelernt gestern, as neutral order). Weil ich Deutsch lerne (not weil ich lerne Deutsch)."
+    ]
+  },
+  {
+    "title": "Practical German",
+    "content": [
+      "Use these phrase starters to practice speaking and writing. Adapt the details to your real life.",
+      "Introducing yourself",
+      "Ich heiße … und komme aus … . Ich habe Informatik studiert. Zurzeit lerne ich Deutsch, weil … .",
+      "Family and friends",
+      "Ich habe eine Schwester. Wir treffen uns am Wochenende. Meine Eltern wohnen in … .",
+      "Daily routine / time",
+      "Zuerst stehe ich um sieben Uhr auf. Danach frühstücke ich. Der Kurs beginnt um neun.",
+      "Shopping / restaurants",
+      "Was kostet das? Ich hätte gern einen Tee. Kann ich mit Karte bezahlen?",
+      "Directions / travel",
+      "Wie komme ich zum Bahnhof? Muss ich umsteigen? Ich möchte eine Fahrkarte nach Berlin.",
+      "Health",
+      "Ich habe Kopfschmerzen. Seit gestern fühle ich mich nicht gut. Könnte ich einen Termin bekommen?",
+      "Appointments and invitations",
+      "Hast du am Samstag Zeit? Sollen wir uns um drei treffen? Leider kann ich nicht kommen.",
+      "Housing and descriptions",
+      "Die Wohnung liegt in der Nähe des Bahnhofs. Sie hat zwei Zimmer und einen kleinen Balkon.",
+      "Education / work",
+      "Ich habe zwei Jahre als Entwickler gearbeitet. Ich interessiere mich für den Studiengang.",
+      "Opinions and discussion",
+      "Meiner Meinung nach … . Ich bin dafür/dagegen, weil … . Einerseits …, andererseits … .",
+      "Complaints / requests",
+      "Leider funktioniert das Gerät nicht. Könnten Sie mir bitte helfen? Ich bitte um eine Antwort.",
+      "Presentation / planning",
+      "Heute spreche ich über … . Zuerst …, danach … . Zum Schluss möchte ich sagen, dass … ."
+    ]
+  },
+  {
+    "title": "Exam skills & writing templates",
+    "content": [
+      "Practice all four skills. Exact exam tasks, timings and scoring vary by level and exam provider; consult the official practice materials.",
+      "Lesen — Reading",
+      "Read the task first. Mark dates, prices, negation, names and constraints. Read for meaning, then check exact details.",
+      "Hören — Listening",
+      "Predict the situation and vocabulary; listen for key facts and corrections. Use official audio and repeat without reading the transcript first.",
+      "Schreiben — Writing",
+      "Answer every required point. Match formal/informal register. Check finite verb position, cases, article endings, capitalization and punctuation.",
+      "Sprechen — Speaking",
+      "Practice a short self-introduction, ask and answer questions, make requests, plan together, and at B1 give reasons and opinions. Speak in clear, manageable sentences.",
+      "Informal email",
+      "Liebe Anna, vielen Dank für deine Einladung. Leider kann ich am Samstag nicht kommen, weil ich arbeiten muss. Können wir uns am Sonntag treffen? Liebe Grüße, Alex",
+      "Formal email",
+      "Sehr geehrte Damen und Herren, ich interessiere mich für Ihren Deutschkurs. Könnten Sie mir bitte sagen, wann der Kurs beginnt und wie viel er kostet? Vielen Dank im Voraus. Mit freundlichen Grüßen, Alex Klein"
+    ]
+  }
+]
