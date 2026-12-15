@@ -1,0 +1,107 @@
+.book {
+  max-width: 940px;
+  margin: 24px auto;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.book h1 { font-size: clamp(2rem, 5vw, 3rem); margin: 0; }
+.book-row, .book-levels, .book-tabs, .book-example, .book-tiles {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.book-row, .book-example { justify-content: space-between; }
+.book-row { margin-bottom: 16px; }
+.book-row > .outline { flex-shrink: 0; }
+.book-row > .course-back { margin: 0; }
+.book-grid .field-hint { margin-top: 12px; }
+.book-levels, .book-tabs { padding: 4px; background: var(--segments); gap: 2px; border-radius: 12px; }
+.book-levels a, .book-tabs button {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  flex: 1;
+  font-size: .94rem;
+  font-weight: 700;
+  background: transparent;
+  color: var(--forest-deep);
+  border: none;
+  border-radius: 9px;
+}
+.book-levels [aria-current], .book [aria-pressed=true] { background: var(--forest); color: var(--on-primary); }
+.book-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 32px; margin-top: 24px; }
+.book-grid h2, .book-lesson > h2 { font: 500 1.6rem/1.2 Georgia, serif; color: var(--forest-deep); margin-bottom: 12px; }
+.book input, .book textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.book summary { cursor: pointer; padding: 14px 0; font-weight: 700; }
+.book summary small { float: right; color: var(--muted); }
+.book-group { border-top: 1px solid var(--line); }
+.book-reference { margin-top: 12px; }
+.book-reference h2 { margin: 12px 0 4px; }
+.book-reference p { margin-bottom: 10px; }
+.book-table { overflow-x: auto; margin: 10px 0; }
+.book-table table { width: 100%; background: var(--paper); border-collapse: collapse; overflow-wrap: normal; }
+.book-table :is(th, td) { padding: 8px; text-align: left; border-bottom: 1px solid var(--line); }
+.book-table thead { background: var(--tint); }
+.book-item {
+  display: grid;
+  grid-template-columns: 2ch 1fr auto;
+  gap: 14px;
+  align-items: baseline;
+  padding: 12px;
+  margin-bottom: 4px;
+  border-radius: 8px;
+  background: var(--paper);
+  font-weight: 600;
+}
+.book-item small { color: var(--forest); font-variant-numeric: tabular-nums; }
+.book-item:hover { background: var(--tint); }
+.book-tools { padding: 0 16px; border-radius: 12px; background: var(--tint); }
+.book-tools > a { display: block; font-weight: 700; padding: 14px 0; }
+.book-tools > * + *, .book-verbs p { border-top: 1px solid var(--card-border); }
+.book-tools details details { font-size: .9rem; }
+.book-tools details p { padding: 8px 0; }
+.book-verbs { max-height: 45dvh; overflow-y: auto; }
+.book-verbs input { position: sticky; top: 0; }
+.book-lesson { max-width: 680px; margin: auto; }
+.book-lesson > h1 { margin: 6px 0 20px; line-height: 1.1; text-wrap: balance; }
+.book-lesson > h2, .book-lesson > .primary { margin-top: 22px; }
+.book-lesson > .text-button { display: block; width: fit-content; margin: 22px 0; }
+.book-tabs { margin-bottom: 20px; }
+.book-lesson > p { line-height: 1.65; }
+.book-pattern, .book-quiz { padding: clamp(14px, 3vw, 24px); border-radius: 14px; background: var(--paper); }
+.book-pattern { background: var(--tint); margin-top: 18px; }
+.book-pattern h2 { color: var(--forest); margin-bottom: 6px; }
+.book-parts { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0 0; }
+.book-parts > div { flex: 1 0 auto; padding: 8px; border-radius: 8px; background: var(--paper); }
+.book-parts dt { font-size: .8rem; color: var(--muted); }
+.book-parts dd { font-weight: 700; color: var(--forest-deep); margin: 0; }
+.book-example { padding: 14px 0; border-top: 1px solid var(--line); }
+.book-example p { font-size: .94rem; color: var(--muted); }
+.book-example button { flex-shrink: 0; }
+.book-quiz, .book-quiz form { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+.book-quiz progress { margin: 0; }
+.book-quiz p { padding: 6px 0; }
+.book-quiz .book-answer { background: var(--tint); padding: 12px; border-radius: 8px; }
+.book-tiles { flex-wrap: wrap; gap: 6px; }
+.book-quiz button:disabled { opacity: .48; }
+@media (max-width: 690px) {
+  .book-grid { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .book > .book-row { flex-wrap: wrap; }
+  .book .journal-lesson h2 { font-size: 1.4rem; }
+  .book .journal-lesson { padding: 16px; }
+  .book .journal-lesson .primary { font-size: .85rem; }
+  .book-tabs button { font-size: .85rem; }
+  .book .journal-progress { width: 65%; }
+}
