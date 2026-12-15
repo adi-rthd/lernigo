@@ -14,7 +14,7 @@
 .book-row { margin-bottom: 16px; }
 .book-row > .outline { flex-shrink: 0; }
 .book-row > .course-back { margin: 0; }
-.book-grid .field-hint { margin-top: 12px; }
+
 .book-levels, .book-tabs { padding: 4px; background: var(--segments); gap: 2px; border-radius: 12px; }
 .book-levels a, .book-tabs button {
   display: grid;
@@ -30,22 +30,71 @@
   border-radius: 9px;
 }
 .book-levels [aria-current], .book [aria-pressed=true] { background: var(--forest); color: var(--on-primary); }
-.book-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 32px; margin-top: 24px; }
-.book-grid h2, .book-lesson > h2 { font: 500 1.6rem/1.2 Georgia, serif; color: var(--forest-deep); margin-bottom: 12px; }
-.book input, .book textarea {
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 0;
-  background: var(--paper);
-  color: var(--ink);
-  font: inherit;
-  font-size: 1rem;
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: 9px;
+.course-desk { max-width: 760px; margin-inline: auto; }
+.course-desk .journal-lesson { width: 68%; }
+.course-desk .journal-lesson h2 { max-width: 100%; }
+.course-sections, .unit-heading, .unit-links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
+.course-sections {
+  margin: 12px 0 20px;
+  border-bottom: 1px solid var(--line);
+  gap: clamp(10px, 4vw, 32px);
+}
+.course-sections a, .unit-links a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font-weight: 650;
+  min-height: 48px;
+  min-width: 44px;
+}
+.course-sections a { padding: 0 4px; border-bottom: 3px solid transparent; }
+.course-sections a:last-child, .unit-links a[rel="next"] { margin-left: auto; }
+.course-sections [aria-current], .course-sections a:hover { color: var(--forest-deep); border-color: currentColor; }
+.course-desk > h2, .unit-heading h2, .book-lesson > h2 {
+  font: 500 1.55rem/1.2 Georgia, serif;
+  color: var(--forest-deep);
+}
+.book-lesson > h2 { margin-bottom: 12px; }
+.unit-heading { gap: 10px; }
+.unit-heading small { color: var(--muted); font-weight: 600; }
+.unit-heading label { position: relative; flex-shrink: 0; }
+.unit-heading select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 1rem; }
+.unit-heading label:focus-within { outline: 2px solid var(--focus); outline-offset: 3px; }
+.chapter-list { margin-top: 14px; }
+.chapter-link {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr) auto;
+  gap: 14px;
+  align-items: center;
+  padding: 14px;
+  border-radius: 12px;
+  color: var(--ink);
+  font-weight: 650;
+}
+.chapter-link small { display: block; font-size: .86rem; color: var(--muted); font-weight: 500; }
+.chapter-link .chapter-note { font-style: italic; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chapter-number {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  color: var(--forest);
+  font-size: .9rem;
+}
+.chapter-link[aria-current], .chapter-link:hover { background: var(--tint); }
+.chapter-link[aria-current] .chapter-number { background: var(--forest); color: var(--on-primary); border: none; }
+.chapter-link > small:last-child { color: var(--forest); font-weight: 700; font-size: 1rem; }
+.unit-links { border-top: 1px solid var(--line); margin-top: 10px; font-size: .9rem; }
+.unit-links a { color: var(--forest); }
 .book summary { cursor: pointer; padding: 14px 0; font-weight: 700; }
-.book summary small { float: right; color: var(--muted); }
 .book-group { border-top: 1px solid var(--line); }
 .book-reference { margin-top: 12px; }
 .book-reference h2 { margin: 12px 0 4px; }
@@ -54,19 +103,6 @@
 .book-table table { width: 100%; background: var(--paper); border-collapse: collapse; overflow-wrap: normal; }
 .book-table :is(th, td) { padding: 8px; text-align: left; border-bottom: 1px solid var(--line); }
 .book-table thead { background: var(--tint); }
-.book-item {
-  display: grid;
-  grid-template-columns: 2ch 1fr auto;
-  gap: 14px;
-  align-items: baseline;
-  padding: 12px;
-  margin-bottom: 4px;
-  border-radius: 8px;
-  background: var(--paper);
-  font-weight: 600;
-}
-.book-item small { color: var(--forest); font-variant-numeric: tabular-nums; }
-.book-item:hover { background: var(--tint); }
 .book-tools { padding: 0 16px; border-radius: 12px; background: var(--tint); }
 .book-tools > a { display: block; font-weight: 700; padding: 14px 0; }
 .book-tools > * + *, .book-verbs p { border-top: 1px solid var(--card-border); }
@@ -97,11 +133,14 @@
 .book-tiles { flex-wrap: wrap; gap: 6px; }
 .book-quiz button:disabled { opacity: .48; }
 @media (max-width: 690px) {
-  .book-grid { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .course-desk .journal-unit { max-width: 100%; font-size: .78rem; }
+  .course-desk .journal-lesson .primary { width: max-content; max-width: 100%; white-space: nowrap; }
+  .course-desk .berlin { width: 45%; }
+  .course-desk h1 { font-size: clamp(1.48rem, 8vw, 2rem); }
   .book > .book-row { flex-wrap: wrap; }
   .book .journal-lesson h2 { font-size: 1.4rem; }
   .book .journal-lesson { padding: 16px; }
   .book .journal-lesson .primary { font-size: .85rem; }
   .book-tabs button { font-size: .85rem; }
-  .book .journal-progress { width: 65%; }
+  .chapter-link { padding: 12px 8px; gap: 10px; }
 }
