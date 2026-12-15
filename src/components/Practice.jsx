@@ -372,8 +372,13 @@ function Quiz({ card, active, germanAnswer, choices, answer, saving, ready, answ
         ))}
       </div>
       <dialog ref={detailsDialog} aria-label="Word details" className="quiz-details-dialog">
-        {answer && <AnswerDetails key={card.id} card={card} active={active} />}
-        <form method="dialog"><button className="outline" autoFocus>Close</button></form>
+        {answer && (
+          <AnswerDetails key={card.id} card={card} active={active}>
+            <form method="dialog">
+              <button className="quiz-details-close" aria-label="Close" autoFocus>×</button>
+            </form>
+          </AnswerDetails>
+        )}
       </dialog>
       <div className="quiz-navigation practice-navigation" role="group" aria-label="Question navigation">
         {onPrevious && <button className="outline quiz-previous" type="button" disabled={saving} onClick={onPrevious}>Previous</button>}
