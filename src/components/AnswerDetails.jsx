@@ -4,7 +4,7 @@ import { practiceExample } from '../data/practice-examples.js';
 import { english, german } from '../study.js';
 import { speakGerman } from '../germanSpeech.js';
 
-export default function AnswerDetails({ card, active, revealOnMobile = false }) {
+export default function AnswerDetails({ card, active, revealOnMobile = false, children }) {
   const word = german(card);
   const details = useRef(null);
   const [error, setError] = useState('');
@@ -33,6 +33,7 @@ export default function AnswerDetails({ card, active, revealOnMobile = false }) 
       <div className="answer-details-header">
         <strong lang="de">{word}</strong>
         <button className="outline small" type="button" onClick={() => speakGerman(word, setError)}>Listen</button>
+        {children}
       </div>
       {pronunciation && <p className="field-hint">Pronunciation: {pronunciation}</p>}
       <dl>
