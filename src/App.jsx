@@ -1,11 +1,11 @@
 import Leaderboard from './components/Leaderboard.jsx';
 import { Community, Discussion } from './components/Community.jsx';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { AccountDialog, ProfileSettings } from './components/Account.jsx';
 import CheatSheet from './components/CheatSheet.jsx';
 import ExamPrep from './components/ExamPrep.jsx';
 import Game from './components/Game.jsx';
-import LearnCourse, { CourseCatalogue, HomeCourse } from './components/LearnA1.jsx';
+import LearnCourse, { HomeCourse } from './components/LearnA1.jsx';
 import Practice from './components/Practice.jsx';
 import PracticeBanner from './components/PracticeBanner.jsx';
 import Progress from './components/Progress.jsx';
@@ -24,6 +24,8 @@ const guestDeck = [
   ...a1Cards.filter(card => card.kind === 'verb').slice(0, 2),
 ];
 
+const GrammarBook = lazy(() => import('./components/GrammarBook.jsx'));
+
 const navigation = [
   ['home', 'Home'],
   ['practice', 'Practice'],
@@ -39,6 +41,7 @@ const navigation = [
 
 function currentPage() {
   const hash = location.hash.slice(1);
+  if (/^learn\/book-/.test(hash)) return hash;
   if (hash.startsWith('learn/')) return 'learn-a1' + hash.slice('learn'.length);
   if (/^learn-a[12](?:\/|$)/.test(hash) || hash === 'read/words' || hash === 'exam' || hash === 'practice/a2') return hash;
   return navigation.some(([id]) => id === hash) ? hash : 'home';
@@ -159,7 +162,9 @@ export default function App() {
           signedIn={!!user} guestRemaining={guestLimit - guestAttempts}
           onSignIn={() => setDialogOpen(true)}
           review={review?.level === level && review.learner === learner ? review : null} onExitReview={() => setReview(null)} />
-        {page === 'learn' && <CourseCatalogue />}
+        {page === 'learn' && <Suspense fallback={<p role="status">Opening courses…</p>}>
+          <GrammarBook key={learner + ':' + route} section={lessonId?.slice(5)} learner={learner} ready={ready} />
+        </Suspense>}
         {isCourse && (ready && user
           ? <LearnCourse key={'course:' + learner + ':' + courseLevel} lessonId={lessonId} learner={learner} courseLevel={courseLevel} />
           : <section id={page}>
@@ -213,7 +218,7 @@ export default function App() {
         {(page === 'home' || page === 'game' || (page === 'practice' && !locked)) && <PracticeBanner />}
       </main>
       <footer className="site-footer">
-        <div><a className="footer-brand" href="#home">Lernigo</a><p>Learn German with A1 and A2 lessons, vocabulary practice, and flashcard games.</p></div>
+        <div><a className="footer-brand" href="#home">Lernigo</a><p>Learn German with A1–B1 grammar, vocabulary practice, and flashcard games.</p></div>
         <nav aria-label="Footer navigation">
           <a href="#learn">Courses</a>
           <a href="#practice">Practice</a>
