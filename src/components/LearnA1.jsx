@@ -50,28 +50,6 @@ function progressKey(learner, courseLevel) {
   return 'lernigo:learn-' + courseLevel.toLowerCase() + ':' + learner;
 }
 
-export function CourseCatalogue() {
-  return (
-    <section id="learn" aria-labelledby="learn-title">
-      <div className="intro">
-        <h1 id="learn-title">Learn German</h1>
-        <p>Choose a course to get started or pick up where you left off.</p>
-      </div>
-      <div className="course-catalogue">
-        {Object.entries(courses).map(([level, course]) => (
-          <article className="panel a1-card course-catalogue-card" key={level}>
-            <span className="course-level-mark">{level}</span>
-            <h2>{level === 'A1' ? 'German foundations' : 'Everyday German'}</h2>
-            <small>{course.units.length} units · {course.activities.length} activities</small>
-            <p>{course.description}</p>
-            <a className="primary" href={course.route}>Open {level} course</a>
-          </article>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 function RecentPractice({ cards, records, today, level, onReview, route, saving }) {
   const previous = cards.filter(card => {
     const at = records[card.id]?.at;
@@ -136,6 +114,7 @@ export function HomeCourse({ learner, onReview, signedIn, ready, onSignIn, recor
       disabled={saving || !ready} onSignIn={signedIn ? null : onSignIn} />
     <h2 className="desk-title">Explore</h2>
     <nav className="journal-links" aria-label="Study destinations">
+      <a href={'#learn/book-' + selected}><span className="journal-link-icon" aria-hidden="true">Aa</span><span>{selected} grammar roadmap</span><span aria-hidden="true">→</span></a>
       <a href={course.route}><span className="journal-link-icon" aria-hidden="true">▤</span><span>Browse {selected} lessons</span><span className="journal-link-arrow" aria-hidden="true">→</span></a>
       <a href="#exam"><span className="journal-link-icon" aria-hidden="true">✓</span><span>A1 exam prep</span><span className="journal-link-arrow" aria-hidden="true">→</span></a>
       <a href="#game"><span className="journal-link-icon" aria-hidden="true">♟</span><span>Multiplayer game</span><span className="journal-link-arrow" aria-hidden="true">→</span></a>
@@ -272,8 +251,8 @@ export default function LearnCourse({ lessonId, learner, courseLevel }) {
           {storageError && <p role="status">This browser couldn’t save your progress.</p>}
         </> : <>
           <CourseProgress course={course} results={results} />
-          {signedIn && <RecentPractice {...{ cards, records, onReview, saving }} level={selected} today={progress.today} route={course.route} />}
-    <SkillPicker course={course} results={results} level={courseLevel} />
+          <a className="text-button" href={'#learn/book-' + courseLevel}>Explore {courseLevel} grammar →</a>
+          <SkillPicker course={course} results={results} level={courseLevel} />
           <details className="panel a1-card skill-index">
             <summary>Browse lessons by topic</summary>
             <div className="a1-course-topics">
