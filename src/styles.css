@@ -856,12 +856,31 @@ main:not([data-page="home"]) .intro h1 { line-height: 1.06; text-wrap: balance; 
 .quiz-details-dialog[open] { display: flex; flex-direction: column; }
 .quiz-details-dialog .answer-details {
   margin: 0;
-  padding: 16px 18px 6px;
+  padding: 0 18px 16px;
   border: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-.quiz-details-dialog > form[method="dialog"] { padding: 8px 18px 14px; text-align: end; }
+.quiz-details-dialog .answer-details-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 12px 0 8px;
+  background: var(--paper);
+}
+.quiz-details-dialog .answer-details-header strong { flex: 1; min-width: 0; }
+.quiz-details-close {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  font-size: 1.6rem;
+  line-height: 1;
+}
+.quiz-details-close:hover { background: var(--line); }
 .quiz-details-dialog .composer { padding: 0; background: transparent; }
 .quiz-details-dialog .composer textarea { margin: 6px 0; }
 .quiz-details-dialog .community-feed > .field-hint { font-size: .84rem; }
