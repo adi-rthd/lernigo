@@ -3,15 +3,11 @@ import { WordExamples } from './Community.jsx';
 import { practiceExample } from '../data/practice-examples.js';
 import { useEffect, useState } from 'react';
 import { speakGerman } from '../germanSpeech.js';
-import { english, german } from '../study.js';
+import { english, german, searchText } from '../study.js';
 
 import { cardsForLevel } from '../data/index.js';
 
 const collator = new Intl.Collator('de');
-
-function searchText(text) {
-  return text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('ß', 'ss');
-}
 
 export default function Read({ level, learner, indexOnly }) {
   useEffect(() => () => window.speechSynthesis?.cancel(), [level, indexOnly]);

@@ -13,6 +13,10 @@ export function english(card) {
   return card.en.replaceAll(' | ', ' · ');
 }
 
+export function searchText(text) {
+  return text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('ß', 'ss');
+}
+
 export function shuffle(items) {
   const shuffled = [...items];
   for (let i = shuffled.length - 1; i > 0; i--) {

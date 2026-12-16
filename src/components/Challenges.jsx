@@ -1,8 +1,8 @@
 import { Membership, CheckStatus, Limit } from './Pro.jsx';
 import SentenceBuilder from './SentenceBuilder.jsx';
 import { useContext, useEffect, useRef, useState } from 'react';
-import { dailyQuestions, dueCards, mistakeCards, recordReview, rematchQuestions, reviewQuestions, streakInfo } from '../challenges.js';
-import { english, german } from '../study.js';
+import { dailyQuestions, dueCards, mistakeCards, recordReview, rematchQuestions, rematchWords, reviewQuestions, streakInfo } from '../challenges.js';
+import { english, german, searchText } from '../study.js';
 
 const labels = { review: 'Scheduled review', daily: 'Daily 5', rematch: 'Mistake Rematch' };
 const instructions = {
@@ -24,6 +24,7 @@ export default function Challenges({ level, cards, records, progress, sound, dis
   const hubRef = useRef(null);
   const returning = useRef(false);
   const missed = onSignIn ? [] : mistakeCards(cards, records, data.mistakes);
+  const rematch = rematchWords(missed);
   const due = onSignIn ? [] : dueCards(cards, data, today);
   const dailyKey = level === 'A2' ? 'dailyA2' : 'daily';
   const history = data[dailyKey] ?? {};
@@ -45,7 +46,7 @@ export default function Challenges({ level, cards, records, progress, sound, dis
     }
   }, [session?.mode, feedback]);
 
-  function start(mode) {
+  function start(mode, selection) {
     if (onSignIn) {
       onSignIn();
       return;
@@ -56,7 +57,7 @@ export default function Challenges({ level, cards, records, progress, sound, dis
       });
       setSession({ mode, day: today });
     } else {
-      const questions = mode === 'review' ? reviewQuestions(cards, due) : rematchQuestions(cards, missed);
+      const questions = mode === 'review' ? reviewQuestions(cards, due) : rematchQuestions(cards, selection);
       if (!questions.length) return;
       setSession({ mode, questions, answers: [] });
     }
@@ -85,7 +86,10 @@ export default function Challenges({ level, cards, records, progress, sound, dis
     update(state => {
       if (activeDaily && state[dailyKey]?.[session.day]?.answers.length !== attempt.answers.length) return state;
       accepted = true;
-      const updated = recordReview(state, entry.id, entry.correct, today, records[entry.id]?.last === 'wrong');
+      const word = session.mode === 'rematch' && rematch.find(item => item.ids.includes(entry.id));
+      const ids = word?.ids ?? [entry.id];
+      const updated = ids.reduce((result, id) =>
+        recordReview(result, id, entry.correct, today, records[id]?.last === 'wrong'), state);
       if (!activeDaily) return updated;
       return { ...updated, [dailyKey]: {
         ...state[dailyKey], [session.day]: { ...attempt, answers, finished },
@@ -121,30 +125,14 @@ export default function Challenges({ level, cards, records, progress, sound, dis
         </button>
       </div>
       <SentenceBuilder level={level} onSignIn={onSignIn} disabled={disabled} />
-      {missed.length > 0 && <div className="panel challenge-panel rematch-panel">
-        <div className="rematch-heading">
-          <h3>Mistake rematch</h3>
-          <strong className="rematch-count">
-            {missed.length} {missed.length === 1 ? 'word needs' : 'words need'} review
-          </strong>
-        </div>
-        <p>Get a word right on two later days to clear it.</p>
-        <button className="outline" type="button" disabled={disabled} data-mode="rematch" onClick={() => start('rematch')}>
-          Retry {Math.min(missed.length, 10)} {missed.length === 1 ? 'word' : 'words'}
-        </button>
-        <details className="rematch-words">
-          <summary>See words to review</summary>
-          <ul className="challenge-word-list">{missed.map(card => (
-            <li key={card.id}><strong lang="de">{german(card)}</strong> · {english(card)}</li>
-          ))}</ul>
-        </details>
-      </div>}
+      {rematch.length > 0 && <MistakeRematch cards={rematch.map(word => word.card)}
+        disabled={disabled} onRetry={selection => start('rematch', selection)} />}
     </section>
   );
 
   const title = labels[session.mode];
   const wrongIds = new Set(attempt?.answers.filter(result => !result.correct).map(result => result.id));
-  const wrong = cards.filter(card => wrongIds.has(card.id));
+  const wrong = rematchWords(cards.filter(card => wrongIds.has(card.id))).map(word => word.card);
 
   return (
     <section className="panel challenge-panel challenge-session" aria-label={title}>
@@ -173,13 +161,66 @@ export default function Challenges({ level, cards, records, progress, sound, dis
           {session.mode === 'review' && <p>{due.length ? due.length + ' still due.' : 'All caught up for today.'}</p>}
           {activeDaily && <p>Daily challenge complete. Come back tomorrow for five more.</p>}
           {!!wrong.length && <WordList title="Practise again" cards={wrong} />}
-          {!!wrong.length && <button className="outline" type="button" onClick={() => {
-            setSession({ mode: 'rematch', questions: rematchQuestions(cards, wrong), answers: [] });
-          }}>Retry these words</button>}
+          {!!wrong.length && <button className="outline" type="button" onClick={() => start('rematch', wrong)}>Retry these words</button>}
         </>}
       {!storageAvailable && <p role="status">Browser storage is unavailable. Challenge progress is saved for this visit.</p>}
     </section>
   );
+}
+
+function retryLabel(count) {
+  return count === 1 ? 'Retry 1 word' : 'Retry ' + Math.min(count, 10) + ' words';
+}
+
+function MistakeRematch({ cards, disabled, onRetry }) {
+  const dialog = useRef(null);
+  const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState('');
+  const query = searchText(search.trim());
+  const matches = query ? cards.filter(card =>
+    searchText(german(card)).includes(query) || searchText(english(card)).includes(query)) : cards;
+
+  return <div className="panel challenge-panel rematch-panel">
+    <div className="rematch-heading">
+      <h3>Mistake rematch</h3>
+      <strong className="rematch-count">{cards.length} to review</strong>
+    </div>
+    <p>Get a word right on two later days to clear it.</p>
+    <div className="rematch-actions">
+      <button className="primary" type="button" disabled={disabled} data-mode="rematch" onClick={() => onRetry(cards)}>
+        {retryLabel(cards.length)}
+      </button>
+      <button className="outline" type="button" aria-haspopup="dialog" onClick={() => {
+        setOpen(true);
+        dialog.current.showModal();
+      }}>
+        {cards.length === 1 ? 'View word' : 'View all ' + cards.length}
+      </button>
+    </div>
+    <dialog className="rematch-dialog" ref={dialog} aria-labelledby="rematch-title" data-long={cards.length > 5}
+      onClose={() => { setOpen(false); setSearch(''); }}>
+      <header>
+        <div className="dialog-head">
+          <h2 id="rematch-title">Words to review</h2>
+          <button type="button" className="outline" aria-label="Close word list" onClick={() => dialog.current.close()}>×</button>
+        </div>
+        <input type="search" placeholder="Search German or English" aria-label="Search German or English"
+          value={search} onChange={event => setSearch(event.target.value)} />
+      </header>
+      {open && <div className="rematch-list" key={query} tabIndex={0} role="region" aria-label="Review words">
+        {matches.length ? <ul>{matches.map(card =>
+          <li key={card.id}><strong lang="de">{german(card)}</strong><span lang="en">{english(card)}</span></li>
+        )}</ul> : <p>No words match your search.</p>}
+      </div>}
+      <div className="rematch-footer">
+        <span role="status">{query ? matches.length + ' of ' : ''}{cards.length} {cards.length === 1 ? 'word' : 'words'}</span>
+        {matches.length > 0 && <button className="primary" type="button" disabled={disabled} onClick={() => {
+          dialog.current.close();
+          onRetry(matches);
+        }}>{retryLabel(matches.length)}</button>}
+      </div>
+    </dialog>
+  </div>;
 }
 
 function WordList({ title, cards }) {
