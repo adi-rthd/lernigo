@@ -1,4 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
+
+export const AdFree = createContext(false);
 
 const productionHost = 'lernigo.onlylabs.in';
 const productionAdFrameOrigin = 'https://ads.lernigo.onlylabs.in';
@@ -76,6 +78,7 @@ function placement(inline) {
 }
 
 export default function PracticeBanner({ inline = false }) {
+  const adFree = useContext(AdFree);
   const [layout, setLayout] = useState(() => placement(inline));
 
   useEffect(() => {
@@ -87,7 +90,7 @@ export default function PracticeBanner({ inline = false }) {
     };
   }, [inline]);
 
-  if (!layout) return null;
+  if (adFree || !layout) return null;
 
   const showLiveAd = window.location.hostname === productionHost
     || new URLSearchParams(window.location.search).get('showAds') === '1';
