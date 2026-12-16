@@ -215,7 +215,7 @@ export default function App() {
           {user ? <ProfileSettings key={learner} level={level} account={account} saving={saving} save={saveSettings} />
             : <button type="button" className="outline" onClick={() => setDialogOpen(true)}>Sign in to manage your profile</button>}
         </section>}
-        {(page === 'home' || page === 'game' || (page === 'practice' && !locked)) && <PracticeBanner />}
+        {(page === 'home' || page === 'learn' || page === 'game' || (page === 'practice' && !locked)) && <PracticeBanner />}
       </main>
       <footer className="site-footer">
         <div><a className="footer-brand" href="#home">Lernigo</a><p>Learn German with A1–B1 grammar, vocabulary practice, and flashcard games.</p></div>
