@@ -1,5 +1,7 @@
+import { cardsForLevel } from '../data/index.js';
+import { Membership, Limit, Allowance, CheckStatus } from './Pro.jsx';
 import { readLocal, writeLocal } from '../useAccount.js';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useContext, useCallback, useEffect, useRef, useState } from 'react';
 import { GameError, correctGuess, gameCards, gamePrompt, gameChapters, gameScores, gameSeats, gameTypes, maxGameRounds, roomSettings } from '../game.js';
 import { shuffle } from '../study.js';
 
@@ -14,24 +16,26 @@ function gameError(error, fallback) {
   return fallback;
 }
 
-export default function Game({ active, user, online, name, game, cards, sound, onSignIn }) {
+export default function Game({ active, user, online, name, game, level, sound, onSignIn }) {
   return (
     <section id="game" hidden={!active}>
       <div className="intro">
-        <p className="kicker">A1 vocabulary · Multiplayer</p>
+        <p className="kicker">Multiplayer</p>
         <h1>Game room</h1>
+        <Allowance kind="game" />
         <p>Race the clock with other players. Each correct answer earns a point. Speed breaks ties.</p>
       </div>
       {!online ? <div className="panel game-panel"><p>Connecting to Lernigo…</p></div>
         : !user ? <div className="panel game-panel"><h2>Sign in to play</h2>
           <button className="primary" type="button" onClick={onSignIn}>Sign in</button></div>
         : !game ? <div className="panel game-panel"><p>Multiplayer is unavailable. Try reloading the page.</p></div>
-        : <GameLobby key={user.uid} uid={user.uid} name={name} game={game} cards={cards} sound={sound} />}
+        : <GameLobby key={user.uid} uid={user.uid} name={name} game={game} level={level} sound={sound} />}
     </section>
   );
 }
 
-function GameLobby({ uid, name, game, cards, sound }) {
+function GameLobby({ uid, name, game, level, sound }) {
+  const { full, billing } = useContext(Membership);
   const { play, unlock } = sound;
   const playSound = useCallback(cue => play(cue, 'game'), [play]);
   const storageKey = 'lernigo-room:' + uid;
@@ -65,7 +69,7 @@ function GameLobby({ uid, name, game, cards, sound }) {
     }
   }
 
-  if (roomCode) return <GameRoom key={roomCode} {...{ uid, game, cards }} code={roomCode} playSound={playSound}
+  if (roomCode) return <GameRoom key={roomCode} {...{ uid, game }} code={roomCode} playSound={playSound}
     remember={remember} onOpen={enter} onExit={(keepSeat = false) => {
       if (keepSeat !== true) remember('');
       setCode('');
@@ -74,6 +78,7 @@ function GameLobby({ uid, name, game, cards, sound }) {
 
   return (
     <div className="game-lobby">
+      {full('game') && <Limit kind="game" />}
       {validCode.test(recent) && <div className="panel game-panel session-line">
         <button type="button" disabled={busy} className="primary" onClick={() => openRoom(async () => {
           try {
@@ -91,28 +96,34 @@ function GameLobby({ uid, name, game, cards, sound }) {
         if (!validCode.test(code)) return;
         void openRoom(async () => {
           const trimmed = displayName.trim();
-          await game.join(code, uid, trimmed);
+          await game.join(code, uid, full('game') ? undefined : trimmed);
           return code;
         }, 'Couldn’t join the room. Check the room code and try again.');
       }}>
-        <h2>Join a room</h2>
+        <h2>{full('game') ? 'Rejoin an ongoing game' : 'Join a room'}</h2>
         <label className="field">Room code
           <input name="code" value={code} onChange={event => setCode(event.target.value.toUpperCase().replace(/[\s-]/g, ''))}
             autoCapitalize="characters" autoComplete="off" required />
         </label>
         {code && !validCode.test(code) && <small>Use six letters or digits, excluding I, O, 0 and 1.</small>}
-        <label className="field">Display name
+        {!full('game') && <label className="field">Display name
           <input value={displayName} onChange={event => setNickname(event.target.value)}
             maxLength={24} autoComplete="nickname" />
-        </label>
+        </label>}
         <div className="game-answer">
-          <button className="primary" disabled={busy || !validCode.test(code)} type="submit">Join room</button>
-          <button className="outline" disabled={busy} type="button"
-            onClick={() => void openRoom(() => game.create(uid, roomSettings()), 'Couldn’t open your room. Please try again.')}>
-            Open game room
-          </button>
+          <button className="primary" disabled={busy || !billing || !validCode.test(code)} type="submit">{full('game') ? 'Rejoin room' : 'Join room'}</button>
         </div>
       </form>
+      <div className="panel game-panel host-panel">
+        <h2>Host a game</h2>
+        <p>Invite friends with a room code. You choose the {level} chapters, rounds and timer.</p>
+        <div className="game-answer">
+          <button className="primary" disabled={busy || !billing || full('game')} type="button"
+            onClick={() => void openRoom(() => game.create(uid, roomSettings({ level })), 'Couldn’t open your room. Please try again.')}>
+            Open {level} game room
+          </button>
+        </div>
+      </div>
       {error && <p className="game-error" role="status">{error}</p>}
     </div>
   );
@@ -141,9 +152,7 @@ function RoomSettingsForm({ busy, onSave, room, onStart }) {
   return (
     <form className="panel game-panel" onSubmit={submit}>
       <h2>Room settings</h2>
-      <label className="field">German level
-        <select value={level} disabled><option value="A1">A1</option></select>
-      </label>
+      <p>{level} vocabulary</p>
       <label className="field">Chapter
         <select value={chapter} disabled={busy} onChange={event => change('chapter', Number(event.target.value))}>
           <option value={0}>All chapters</option>
@@ -172,8 +181,24 @@ function RoomSettingsForm({ busy, onSave, room, onStart }) {
   );
 }
 
-function GameRoom({ code, uid, game, cards, playSound, onOpen, onExit, remember }) {
+function GameRoom({ code, uid, game, playSound, onOpen, onExit, remember }) {
   const [room, setRoom] = useState(null);
+  const { consume, full, billing, active } = useContext(Membership);
+  const [admission, setAdmission] = useState(null);
+  const [retry, setRetry] = useState(0);
+  const playing = room?.phase === 'playing' || room?.phase === 'results';
+  const match = room?.gameNumber ?? 0;
+  const token = code + ':' + match;
+  const participant = room && (room.host === uid || Object.hasOwn(room.players, uid));
+
+  useEffect(() => {
+    if (!playing || !participant || active) return;
+    let current = true;
+    void consume('game', token).then(ok => {
+      if (current) setAdmission({ token, ok });
+    });
+    return () => { current = false; };
+  }, [playing, participant, active, token, consume, retry]);
   const [connectionError, setConnectionError] = useState('');
 
   useEffect(() => game.watchRoom(code, next => {
@@ -197,11 +222,26 @@ function GameRoom({ code, uid, game, cards, playSound, onOpen, onExit, remember 
   if (room.phase === 'finished' && room.round === 0) return <div className="panel game-panel">
     <p>The host closed this lobby.</p><button type="button" className="outline" onClick={onExit}>Back to Game</button>
   </div>;
-  const match = room.gameNumber ?? 0;
+  if (!active && (playing || room.phase === 'lobby')) {
+    const checked = admission?.token === token;
+    if (playing && !checked) return <p role="status">Joining game…</p>;
+    if ((playing && !admission?.ok) || (!playing && (full('game') || !billing))) {
+      return <div className="panel game-panel">
+        {full('game') ? <Limit kind="game" /> : <CheckStatus />}
+        {playing && <button className="outline" onClick={() => {
+          setAdmission(null);
+          setRetry(value => value + 1);
+        }}>Retry game</button>}
+        <button className="outline" onClick={() => onExit(true)}>Back to Game</button>
+      </div>;
+    }
+  }
+  const cards = cardsForLevel(roomSettings(room).level);
   return <RoomMatch key={match} {...{ code, uid, game, cards, playSound, onOpen, onExit, room, match }} />;
 }
 
 function RoomMatch({ code, uid, game, cards, playSound, onOpen, onExit, room, match }) {
+  const { full } = useContext(Membership);
   const [rounds, setRounds] = useState({});
   const [results, setResults] = useState({});
   const [resultsRetry, setResultsRetry] = useState(0);
@@ -333,7 +373,7 @@ function RoomMatch({ code, uid, game, cards, playSound, onOpen, onExit, room, ma
             ? () => void perform(async () => {
               onOpen(await game.create(uid, roomSettings(room)));
             }, 'Couldn’t open the next game. Please try again.')
-            : () => start() : null} nextDisabled={busy || (room.phase !== 'finished' && !currentRound)} />
+            : () => start() : null} nextDisabled={busy || (room.phase === 'finished' && full('game')) || (room.phase !== 'finished' && !currentRound)} />
       )}
 
       {error && <p className="game-error" role="status">{error}</p>}

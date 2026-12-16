@@ -1,5 +1,5 @@
 export const levels = ['A1', 'A2', 'B1', 'B2', 'C1'];
-export const availableLevels = ['A1'];
+export const availableLevels = ['A1', 'A2'];
 
 export function availableLevel(preferred) {
   return availableLevels.includes(preferred) ? preferred : availableLevels[0];

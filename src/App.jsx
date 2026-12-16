@@ -8,15 +8,15 @@ import Game from './components/Game.jsx';
 import LearnCourse, { HomeCourse } from './components/LearnA1.jsx';
 import Practice from './components/Practice.jsx';
 import PracticeBanner, { AdFree } from './components/PracticeBanner.jsx';
-import Pro, { usePro } from './components/Pro.jsx';
+import Pro, { CheckStatus, Membership, PlanBadge, PlanSummary, Resource, usePro } from './components/Pro.jsx';
 import Progress from './components/Progress.jsx';
 import Read from './components/Read.jsx';
 import { cardsForLevel } from './data/index.js';
-import { availableLevel, availableLevels } from './study.js';
+import { availableLevel } from './study.js';
 import { useChallenges } from './useChallenges.js';
 import { useSound } from './useSound.js';
 import {
-  addAnswer, guestAttemptsKey, guestLimit, guestProgressKey, readGuestAttempts, readGuestProgress, useAccount, writeLocal,
+  addAnswer, guestAttemptsKey, guestLimit, guestProgressKey, readGuestAttempts, readGuestProgress, readLocal, useAccount, writeLocal,
 } from './useAccount.js';
 
 const a1Cards = cardsForLevel('A1');
@@ -32,8 +32,8 @@ const navigation = [
   ['practice', 'Practice'],
   ['learn', 'Learn'],
   ['read', 'Read'],
-  ['cheat-sheet', 'Cheat sheet'],
   ['game', 'Game'],
+  ['cheat-sheet', 'Cheat sheet'],
   ['progress', 'Progress'],
   ['discussion', 'Discuss'],
   ['leaderboard', 'Ranks'],
@@ -49,17 +49,31 @@ function currentPage() {
   return navigation.some(([id]) => id === hash) ? hash : 'home';
 }
 
+const proPages = { learn: 'Learn', 'cheat-sheet': 'Cheat sheet', progress: 'Progress', exam: 'Exam prep' };
+
+function linkedLevel(route) {
+  if (route === 'practice/a2' || route.startsWith('learn-a2')) return 'A2';
+  if (route === 'exam' || route.startsWith('learn-a1')) return 'A1';
+  const section = route.match(/^learn\/book-(A1|A2|B1|[0-9]+)/)?.[1];
+  if (!section || !Number(section)) return section;
+  if (Number(section) >= 76) return 'B1';
+  return Number(section) >= 41 ? 'A2' : 'A1';
+}
+
 export default function App() {
   const account = useAccount();
   const { user, ready, api } = account;
   const [route, setRoute] = useState(currentPage);
   const [page, lessonId] = route.split('/');
-  const membership = usePro(user, page === 'pro');
+  const membership = usePro(user);
   const courseLevel = page === 'learn-a2' ? 'A2' : 'A1';
   const isCourse = page === 'learn-a1' || page === 'learn-a2';
   const activeTab = isCourse ? 'learn' : page;
+  const feature = proPages[activeTab];
+  const showPlans = page === 'pro' || (feature && !membership.active);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef(null);
+  const moreButton = useRef(null);
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme ?? 'light');
   const sound = useSound(page);
   const [guestAttempts, setGuestAttempts] = useState(readGuestAttempts);
@@ -68,10 +82,40 @@ export default function App() {
   const [topic, setTopic] = useState('');
   const [review, setReview] = useState(null);
   const [saving, setSaving] = useState(false);
-  const a2Practice = route === 'practice/a2';
-  const level = a2Practice ? 'A2' : availableLevel(user ? account.level : 'A1');
-  const locked = !user && guestAttempts >= guestLimit;
   const learner = user?.uid ?? 'guest';
+  const preference = 'lernigo:desk:' + learner;
+  const [selection, setSelection] = useState(null);
+  const linked = linkedLevel(route);
+  const preferred = selection?.learner === learner ? selection.level : readLocal(preference, account.level);
+  const level = availableLevel(linked === 'B1' ? preferred : linked ?? preferred);
+  const headerLevel = linked ?? level;
+  const locked = !user && guestAttempts >= guestLimit;
+  useEffect(() => {
+    if (!ready || !linked || linked === 'B1') return;
+    setSelection({ learner, level: linked });
+    writeLocal(preference, linked);
+  }, [ready, linked, preference, learner]);
+
+  function selectLevel(next) {
+    if (next !== 'B1') {
+      setSelection({ learner, level: next });
+      writeLocal(preference, next);
+      if (user && account.profile) {
+        try {
+          account.saveProfile({ ...account.profile, level: next });
+        } catch {
+          // The selection is still available for this visit if browser storage is disabled.
+        }
+      }
+    }
+    setReview(null);
+    setMenuOpen(false);
+    if (activeTab === 'learn' || page === 'exam') {
+      const view = lessonId?.match(/-(saved|tools|search|reference)$/)?.[0] ?? '';
+      location.hash = 'learn/book-' + next + view;
+    } else if (page === 'practice') location.hash = 'practice';
+  }
+
   const records = user ? account.progress : guestProgress;
   const cards = useMemo(() => user ? cardsForLevel(level) : guestDeck, [level, user]);
 
@@ -94,6 +138,19 @@ export default function App() {
       window.removeEventListener('storage', syncGuest);
     };
   }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    function closeOutside(event) {
+      if (!event.target.closest('.site-header')) setMenuOpen(false);
+    }
+    document.addEventListener('pointerdown', closeOutside);
+    document.addEventListener('focusin', closeOutside);
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside);
+      document.removeEventListener('focusin', closeOutside);
+    };
+  }, [menuOpen]);
 
   function changeTheme(next) {
     setTheme(next);
@@ -128,9 +185,7 @@ export default function App() {
   }
 
   function saveSettings(settings) {
-    const savedLevel = availableLevels.length === 1 ? account.level : settings.level;
-    account.saveProfile({ ...settings, level: savedLevel });
-    if (settings.level !== level) setReview(null);
+    account.saveProfile({ ...settings, level });
   }
 
   function startReview(words, reviewLevel = level, title = 'Reviewing missed cards') {
@@ -140,86 +195,100 @@ export default function App() {
     location.hash = reviewLevel === 'A2' ? 'practice/a2' : 'practice';
   }
 
+  const identity = account.profile?.username || user?.displayName || user?.email?.split('@')[0] || 'Account';
+  function navItem([id, label]) {
+    return <a key={id} href={'#' + id} onClick={() => setMenuOpen(false)} aria-current={activeTab === id ? 'page' : undefined}>
+      {label}{proPages[id] && !membership.active && <span className="nav-lock" aria-label="Pro" role="img" />}
+    </a>;
+  }
+
   return (
+    <Membership.Provider value={membership}>
     <Community.Provider value={{ user, api, signIn: () => setDialogOpen(true), setTopic }}>
       <header className="site-header" onKeyDown={event => {
         if (event.key === 'Escape' && menuOpen) {
           setMenuOpen(false);
-          menuButton.current?.focus();
+          const trigger = moreButton.current?.offsetWidth ? moreButton : menuButton;
+          trigger.current?.focus();
         }
       }}>
         <div className="header-inner">
           <a className="brand" href="#home" aria-label="Lernigo home" onClick={() => setMenuOpen(false)}><img className="brand-mark" src={import.meta.env.BASE_URL + 'lernigo.svg'} width="32" height="32" alt="" />Lernigo</a>
-          <button type="button" className="outline account" disabled={saving} onClick={() => { setMenuOpen(false); setDialogOpen(true); }}>{user ? 'Account' : 'Sign in'}</button>
+          <div className="header-actions">
+            <select aria-label="German level" value={headerLevel} onChange={event => selectLevel(event.target.value)} disabled={saving}>
+              <option>A1</option><option>A2</option>
+              {activeTab === 'learn' && <option>B1</option>}
+            </select>
+            <button type="button" className="account" aria-label={user ? 'Account · ' + membership.label : 'Sign in'}
+              disabled={saving} onClick={() => { setMenuOpen(false); setDialogOpen(true); }}>
+              {user ? <><span className="avatar">{identity[0].toUpperCase()}</span><span className="account-name">{identity}</span><PlanBadge /></> : 'Sign in'}
+            </button>
+          </div>
           <button ref={menuButton} type="button" className="outline menu-toggle" aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={menuOpen} aria-controls="main-navigation" onClick={() => setMenuOpen(!menuOpen)}>
             <span className="menu-icon" aria-hidden="true"><span /><span /><span /></span>
           </button>
           <nav id="main-navigation" aria-label="Main navigation" data-open={menuOpen}>
-            {navigation.map(([id, label]) => <a key={id} href={'#' + id} onClick={() => setMenuOpen(false)} aria-current={activeTab === id ? 'page' : undefined}>{label}</a>)}
+            {navigation.slice(0, 5).map(navItem)}
+            <button type="button" ref={moreButton} className="more-toggle" aria-expanded={menuOpen} aria-controls="extra-links"
+              onClick={() => setMenuOpen(!menuOpen)}>{navigation.slice(5).find(([id]) => id === activeTab)?.[1] ?? 'More'} ⌄</button>
+            <div id="extra-links" data-open={menuOpen}>
+              {navigation.slice(5).map(navItem)}
+              {navItem(['pro', membership.active ? 'Manage Pro' : 'Plans & pricing'])}
+            </div>
           </nav>
         </div>
       </header>
-      <AdFree.Provider value={membership.active}>
+      <AdFree.Provider value={membership.active || !!showPlans || !ready || (!!user && !membership.billing)}>
       <main data-page={page}>
-        {page === 'pro' && <Pro key={learner} user={user} membership={membership} signIn={() => setDialogOpen(true)} />}
+        {showPlans && (feature && (!ready || (user && !membership.billing)) ? <CheckStatus />
+          : <Pro key={learner + page} feature={feature} signIn={() => setDialogOpen(true)} />)}
         <StudyPages onReview={startReview} key={learner + ':' + level} {...{ page, level, learner, cards, records, locked, track, sound, ready, saving, setSaving }}
           signedIn={!!user} guestRemaining={guestLimit - guestAttempts}
           onSignIn={() => setDialogOpen(true)}
           review={review?.level === level && review.learner === learner ? review : null} onExitReview={() => setReview(null)} />
-        {page === 'learn' && <Suspense fallback={<p role="status">Opening courses…</p>}>
-          <GrammarBook key={learner + ':' + route} section={lessonId?.slice(5)} learner={learner} ready={ready} />
-        </Suspense>}
-        {isCourse && (ready && user
-          ? <LearnCourse key={'course:' + learner + ':' + courseLevel} lessonId={lessonId} learner={learner} courseLevel={courseLevel} />
-          : <section id={page}>
-            <div className="intro"><a className="course-back" href="#learn">← All courses</a><h1>Learn {courseLevel}</h1></div>
-            <div className="panel end-state">
-              {ready ? <>
-                <p>Sign in to access the {courseLevel} course.</p>
-                <div className="end-actions"><button type="button" className="primary" onClick={() => setDialogOpen(true)}>Sign in</button></div>
-              </> : <p role="status">Checking your session…</p>}
-            </div>
-          </section>)}
-        {page === 'exam' && (ready && user
-          ? <ExamPrep key={learner} />
-          : <section id="exam" className="exam-prep">
-            <div className="intro"><h1>A1 Exam prep</h1></div>
-            <div className="panel end-state">
-              {ready ? <>
-                <p>Sign in to practise for Goethe and telc A1.</p>
-                <div className="end-actions"><button type="button" className="primary" onClick={() => setDialogOpen(true)}>Sign in</button></div>
-              </> : <p role="status">Checking your session…</p>}
-            </div>
-          </section>)}
-        {page === 'read' && <Read key={learner} learner={learner} indexOnly={route === 'read/words'} />}
-        {page === 'cheat-sheet' && <CheatSheet />}
-        {page === 'progress' && <Progress level={level} cards={cards} records={records}
-          source={user ? account.progressMessage : 'Guest progress on this browser'}
-          onReview={startReview} saving={saving || locked} />}
+        {membership.active && <>
+          {page === 'learn' && <Resource name="grammar">{data =>
+            <Suspense fallback={<p role="status">Opening courses…</p>}>
+              <GrammarBook key={learner + ':' + route} section={lessonId?.slice(5) ?? level} data={data} learner={learner} ready={ready} />
+            </Suspense>}</Resource>}
+          {isCourse && <Resource name="courses">{data =>
+            <LearnCourse key={learner + courseLevel} {...{ courseLevel, lessonId, learner, data }} />}</Resource>}
+          {page === 'exam' && <Resource name="exam">{data => <ExamPrep data={data} />}</Resource>}
+          {page === 'cheat-sheet' && <Resource name="tables">{data => <CheatSheet {...{ level, data }} />}</Resource>}
+          {page === 'progress' && <Progress {...{ level, cards, records, saving }} source={account.progressMessage} onReview={startReview} />}
+        </>}
+        {page === 'read' && <Read key={learner + level} {...{ level, learner }} indexOnly={route === 'read/words'} />}
         <Game active={page === 'game'} user={user} online={ready} name={account.profile?.username} game={api?.game}
-          cards={a1Cards} sound={sound} onSignIn={() => setDialogOpen(true)} />
+          level={level} sound={sound} onSignIn={() => setDialogOpen(true)} />
         {page === 'discussion' && <Discussion key={learner} topic={topic} />}
-        {page === 'leaderboard' && <Leaderboard key={learner} initialLevel={level}
+        {page === 'leaderboard' && <Leaderboard key={learner + level} level={level}
           {...{ user, api, ready, records }} onSignIn={() => setDialogOpen(true)} />}
         {page === 'settings' && <section id="settings">
-          <div className="intro"><p className="kicker">Lernigo</p><h1>Settings</h1></div>
-          {membership.billing && <a className="outline" href="#pro">Manage Pro test</a>}
-          <div className="panel preferences device-preferences">
-            <h2>Appearance and sound</h2>
-            <label className="field">Theme
-              <select value={theme} onChange={event => changeTheme(event.target.value)}>
-                <option value="light">Light</option>
-                <option value="dark">Dark</option>
-                <option value="monochrome">Black &amp; White</option>
-              </select>
-            </label>
-            <label className="check">
-              <input type="checkbox" checked={sound.enabled} onChange={sound.toggle} /> Sound effects
-            </label>
+          <div className="intro"><h1>Settings</h1></div>
+          <div className="settings-grid">
+            <div className="settings-profile">
+              {user ? <ProfileSettings key={learner} {...{ level, account, saving }} save={saveSettings} />
+                : <div className="panel signed-out"><h2>Your profile</h2><p>Sign in to sync your preferences across devices.</p>
+                  <button className="primary" onClick={() => setDialogOpen(true)}>Sign in or create account</button></div>}
+            </div>
+            <aside>
+              <PlanSummary />
+              <div className="panel preferences device-preferences">
+                <h2>Appearance and sound</h2>
+                <label className="field">Theme
+                  <select value={theme} onChange={event => changeTheme(event.target.value)}>
+                    <option value="light">Light</option>
+                    <option value="dark">Dark</option>
+                    <option value="monochrome">Black &amp; White</option>
+                  </select>
+                </label>
+                <label className="check">
+                  <input type="checkbox" checked={sound.enabled} onChange={sound.toggle} /> Sound effects
+                </label>
+              </div>
+            </aside>
           </div>
-          {user ? <ProfileSettings key={learner} level={level} account={account} saving={saving} save={saveSettings} />
-            : <button type="button" className="outline" onClick={() => setDialogOpen(true)}>Sign in to manage your profile</button>}
         </section>}
         {(page === 'home' || page === 'learn' || page === 'game' || (page === 'practice' && !locked)) && <PracticeBanner />}
       </main>
@@ -236,11 +305,11 @@ export default function App() {
           <a href="#leaderboard">Leaderboard</a>
         </nav>
       </footer>
-      {dialogOpen && <AccountDialog account={account} onClose={() => setDialogOpen(false)} onRegistered={() => {
+      {dialogOpen && <AccountDialog account={account} level={level} onClose={() => setDialogOpen(false)} onRegistered={() => {
         setReview(null);
-        if (page === 'settings' || page === 'progress' || page === 'cheat-sheet') location.hash = 'practice';
       }} />}
     </Community.Provider>
+    </Membership.Provider>
   );
 }
 
@@ -250,7 +319,7 @@ function StudyPages({ page, level, learner, cards, records, locked, track, sound
   return (
     <>
       <section id="home" hidden={page !== 'home'}>
-        {page === 'home' && <HomeCourse {...{ learner, onReview, signedIn, ready, onSignIn, records, progress, sound, saving }} />}
+        {page === 'home' && <HomeCourse selected={level} {...{ learner, onReview, signedIn, ready, onSignIn, records, progress, sound, saving }} />}
       </section>
       {level === 'A2' && !signedIn ? <section id="practice" hidden={page !== 'practice'}>
         <div className="intro"><p className="kicker">German vocabulary <span className="intro-level">A2</span></p><h1>Practice</h1></div>
@@ -258,7 +327,6 @@ function StudyPages({ page, level, learner, cards, records, locked, track, sound
           <h2>{ready ? 'Sign in to practise A2' : 'Checking your session…'}</h2>
           <div className="end-actions">
             {ready && <button type="button" className="primary" onClick={onSignIn}>Sign in</button>}
-            <a className="outline" href="#practice">Practise A1</a>
           </div>
         </div>
       </section> : locked ? <section id="practice" hidden={page !== 'practice'}>

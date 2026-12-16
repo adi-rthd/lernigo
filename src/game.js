@@ -13,7 +13,7 @@ export const gameChapters = Array.from({ length: 12 }, (_, index) => index + 1);
 
 export function roomSettings(room) {
   return {
-    level: 'A1',
+    level: room?.level === 'A2' ? 'A2' : 'A1',
     chapter: room?.chapter ?? 0,
     totalRounds: room?.totalRounds ?? gameRounds,
     type: room?.type ?? 'mixed',

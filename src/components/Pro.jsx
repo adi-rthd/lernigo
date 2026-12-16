@@ -1,100 +1,248 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { readLocal, writeLocal } from '../useAccount.js';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import Berlin from './Berlin.jsx';
 
-export function usePro(user, open) {
+export const Membership = createContext(null);
+const prices = { monthly: '₹99', yearly: '₹799' };
+const dates = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeZone: 'Asia/Kolkata' });
+
+async function request(user, action, headers, signal) {
+  const token = await user.getIdToken();
+  return fetch('/api/billing/' + action, {
+    method: 'POST', headers: { ...headers, Authorization: 'Bearer ' + token },
+    signal: AbortSignal.any([signal, AbortSignal.timeout(32000)]), redirect: 'error',
+  });
+}
+
+export function usePro(user) {
   const [result, setResult] = useState(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
-  const running = useRef(null);
+  const running = useRef(false);
+  const session = useRef(null);
   const billing = user && result?.uid === user.uid ? result : null;
-  const previewKey = 'lernigo:billing-preview:' + user?.uid;
-  const enrolled = user && readLocal(previewKey, false) === true;
-
-  const check = useCallback(async (action = 'status') => {
-    if (!user || running.current) return;
-    const controller = new AbortController();
-    running.current = controller;
-    setPending(true);
-    setError('');
+  const check = useCallback(async (action = 'status', headers = {}) => {
+    const controller = session.current;
+    const metered = action === 'practice' || action === 'game';
+    if (!user || !controller || (!metered && running.current)) return false;
+    if (!metered) {
+      running.current = true;
+      setPending(true);
+    }
     try {
-      const token = await user.getIdToken();
-      const response = await fetch('/api/billing/' + action, {
-        method: 'POST', headers: { Authorization: 'Bearer ' + token },
-        signal: controller.signal, redirect: 'error',
-      });
-      if (response.status === 403) throw new Error('This preview is for the designated test account.');
-      if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) {
-        throw new Error('Billing is unavailable. Check the server settings and refresh your status.');
-      }
+      const response = await request(user, action, headers, controller.signal);
+      if (response.status === 409) throw new Error('Your subscription changed. Refresh your status before continuing.');
+      if (!response.ok && response.status !== 429) throw new Error();
       const data = await response.json();
-      if (!controller.signal.aborted) {
-        writeLocal(previewKey, true);
-        setResult({ ...data, uid: user.uid });
-      }
+      if (controller.signal.aborted || !data.usage) return false;
+      setError('');
+      setResult({ ...data, uid: user.uid });
+      return response.ok;
     } catch (err) {
-      if (!controller.signal.aborted) setError(err.message);
+      if (!controller.signal.aborted) {
+        setError(err.message.startsWith('Your subscription') ? err.message : 'We couldn’t verify your plan. Please try again.');
+      }
+      return false;
     } finally {
-      if (running.current === controller) {
-        running.current = null;
+      if (!metered && !controller.signal.aborted) {
+        running.current = false;
         setPending(false);
       }
     }
-  }, [user, previewKey]);
+  }, [user]);
 
-  useEffect(() => () => {
-    running.current?.abort();
-    running.current = null;
+  useEffect(() => {
+    const controller = new AbortController();
+    session.current = controller;
+    running.current = false;
     setPending(false);
     setResult(null);
     setError('');
-  }, [user]);
-
-  const enabled = open || enrolled || !!billing;
-  useEffect(() => {
-    if (!enabled) return;
-    check();
-    const refresh = () => check();
+    if (!user) return;
+    const refresh = () => { if (!document.hidden) void check(); };
+    void check();
     window.addEventListener('focus', refresh);
+    document.addEventListener('visibilitychange', refresh);
     const timer = window.setInterval(refresh, 300000);
     return () => {
+      controller.abort();
       window.removeEventListener('focus', refresh);
+      document.removeEventListener('visibilitychange', refresh);
       window.clearInterval(timer);
     };
-  }, [check, open, enabled]);
+  }, [check, user]);
 
+  useEffect(() => {
+    if (!billing) return;
+    const next = Math.min(billing.usage.resetAt, billing.until ?? Infinity) * 1000;
+    const timer = setTimeout(() => {
+      setResult(current => current === billing ? null : current);
+      void check();
+    }, Math.max(1000, next - Date.now() + 500));
+    return () => clearTimeout(timer);
+  }, [billing, check]);
+
+  const consume = useCallback((kind, id) => check(kind, { 'X-Usage-Id': id }), [check]);
   const active = billing?.state === 'active' && billing.until * 1000 > Date.now();
-  return { billing, active, check, pending, error };
+  const full = kind => Boolean(billing && !active && billing.usage[kind] >= billing.limits[kind]);
+  const label = active ? 'Pro' : user && !billing ? (error ? 'Offline' : '…') : 'Free';
+  return { user, billing, active, check, pending, error, consume, full, label };
 }
 
-export default function Pro({ user, signIn, membership }) {
-  const { billing, active, check, pending, error } = membership;
-  const [confirm, setConfirm] = useState(false);
-  return <section className="panel preferences" style={{ maxWidth: 620, margin: '24px auto', display: 'grid', gap: 14 }}>
-    <div className="intro">
-      <p className="kicker">Razorpay · Test mode only</p>
-      <h1>Lernigo Pro</h1>
-      <p>Try ad-free learning with a simulated subscription. No real money is charged.</p>
-    </div>
-    {!user ? <button className="primary" onClick={signIn}>Sign in to test</button> : <>
-      {billing?.state === 'free' && <>
-        <h2>Choose a test plan</h2>
-        <button className="outline" disabled={pending} onClick={() => check('monthly')}>₹99 monthly · 12 payments</button>
-        <button className="outline" disabled={pending} onClick={() => check('yearly')}>₹799 yearly · 2 payments</button>
-      </>}
-      {billing?.term && <h2>{billing.term === 'monthly' ? '₹99 monthly' : '₹799 yearly'}</h2>}
-      {billing?.state === 'checkout' && <>
-        <a className="primary" target="_blank" rel="noopener noreferrer" href={billing.url}>Open Razorpay test checkout ↗</a>
-        <p>Return here after checkout to verify your subscription.</p>
-      </>}
-      {active && <p role="status">Ad-free through {new Date(billing.until * 1000).toLocaleDateString('en-IN')}. <a className="text-button" href="#learn">Go to Learn →</a></p>}
-      {billing?.state === 'processing' && <p>Checkout creation is unconfirmed. Check the Razorpay test dashboard before retrying in 32 minutes.</p>}
-      {billing?.state === 'pending' && <p>Waiting for Razorpay to confirm a paid subscription.</p>}
-      {error && <p role="alert">{error}</p>}
-      <button className="outline" disabled={pending} onClick={() => check()}>{pending ? 'Checking…' : 'Refresh status'}</button>
-      {billing?.term && (confirm ? <div className="end-actions">
-        <button className="primary" disabled={pending} onClick={() => { setConfirm(false); check('cancel'); }}>End test immediately</button>
-        <button className="outline" disabled={pending} onClick={() => setConfirm(false)}>Keep subscription</button>
-      </div> : <button className="text-button" disabled={pending} onClick={() => setConfirm(true)}>Cancel test subscription</button>)}
+export function PlanBadge() {
+  const { label, active } = useContext(Membership);
+  return <span className="plan-badge" data-pro={active}>{label}</span>;
+}
+
+export function CheckStatus() {
+  const { check, error, pending } = useContext(Membership);
+  return <div className="plan-status" role="status">
+    {error || 'Checking your plan…'}
+    {error && <button className="outline small" disabled={pending} onClick={() => check()}>Try again</button>}
+  </div>;
+}
+
+export function Allowance({ kind }) {
+  const { billing, active, user, error } = useContext(Membership);
+  if (!user) return null;
+  if (error || !billing) return <CheckStatus />;
+  if (active) return null;
+  return <div className="allowance">
+    <span><strong>{billing.usage[kind]} / {billing.limits[kind]}</strong> {kind === 'game' ? 'games' : 'answers'} today</span>
+    <a href="#pro">Upgrade</a>
+  </div>;
+}
+
+export function Limit({ kind }) {
+  const { billing } = useContext(Membership);
+  return <div className="panel limit" role="status">
+    <h2>You’ve used all {billing.limits[kind]} {kind === 'game' ? 'games' : 'answers'} for today</h2>
+    <p>Your Free allowance resets at midnight IST.</p>
+    <div className="end-actions"><a className="primary" href="#pro">Get unlimited practice</a>
+      <a className="outline" href="#read">Read a story</a></div>
+  </div>;
+}
+
+export function PlanSummary() {
+  const { billing, active, user, error } = useContext(Membership);
+  return <section className="plan-summary panel">
+    <div className="session-line"><h2>Membership</h2><PlanBadge /></div>
+    {user && (!billing || error) ? <CheckStatus /> : active ? <>
+      <p>{prices[billing.term]} · {billing.term}</p>
+      <p>{billing.ending ? 'Access ends' : 'Current period ends'} {dates.format(billing.until * 1000)}</p>
+    </> : <>
+      {billing && ['practice', 'game'].map(kind => <div key={kind} className="usage-row">
+        <div className="session-line"><span>{kind === 'game' ? 'Games' : 'Practice answers'}</span>
+          <strong>{billing.usage[kind]} / {billing.limits[kind]}</strong></div>
+        <progress aria-label={kind + ' used today'} value={billing.usage[kind]} max={billing.limits[kind]} />
+      </div>)}
+      <p>{billing ? 'Daily limits reset at midnight IST.' : 'Read for free. Sign in for 20 answers and five games a day.'}</p>
     </>}
+    <a className={active ? 'outline' : 'primary'} href="#pro">{active || billing?.term ? 'Manage subscription' : 'Compare plans'}</a>
+  </section>;
+}
+
+// Paid lesson data is fetched only after the server confirms access for this session.
+export function Resource({ name, children }) {
+  const { user, check } = useContext(Membership);
+  const [data, setData] = useState(null);
+  const [failed, setFailed] = useState(false);
+  const [retry, setRetry] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    setFailed(false);
+    request(user, name, {}, controller.signal).then(async response => {
+      if (response.status === 403) void check();
+      if (!response.ok) throw new Error();
+      const value = await response.json();
+      if (!controller.signal.aborted) setData({ name, user, value });
+    }).catch(() => { if (!controller.signal.aborted) setFailed(true); });
+    return () => controller.abort();
+  }, [name, user, check, retry]);
+  if (data?.user === user && data.name === name) return children(data.value);
+  if (failed) return <div className="plan-status" role="alert">Couldn’t load this section.
+    <button className="outline" onClick={() => setRetry(n => n + 1)}>Try again</button></div>;
+  return <p className="plan-status" role="status">Opening your study materials…</p>;
+}
+
+function ManagePlan({ billing }) {
+  const { check, pending, active } = useContext(Membership);
+  const [confirm, setConfirm] = useState(false);
+  const { state, term, ending, reference } = billing;
+  const checkout = state === 'checkout';
+  const action = active || state === 'reversed' ? 'Cancel renewal' : checkout ? 'Discard checkout' : 'Cancel subscription';
+  return <div className="plan-card manage-plan">
+    <div className="session-line"><h2>Lernigo Pro</h2><PlanBadge /></div>
+    <p className="plan-price">{prices[term]} <small>/ {term === 'monthly' ? 'month' : 'year'}</small></p>
+    {active && <>
+      <p role="status">{ending ? 'Your plan ends on ' : 'Current period ends on '}{dates.format(billing.until * 1000)}.</p>
+      <a className="primary" href="#learn">Go to Learn →</a>
+    </>}
+    {checkout && <>
+      <a className="primary" href={billing.url} target="_blank" rel="noopener noreferrer">Continue to Razorpay ↗</a>
+      <p>We’ll check your payment when you return. You can also refresh your status below.</p>
+    </>}
+    {state === 'reversed' && <p role="status">The payment for this period was reversed. Pro access is paused.</p>}
+    {state === 'pending' && <p role="status">Razorpay status is {billing.reason}. Pro unlocks once payment is confirmed.</p>}
+    <button className="outline" disabled={pending} onClick={() => check()}>{pending ? 'Checking…' : 'Refresh status'}</button>
+    {!ending && (confirm ? <div className="cancel-box">
+      <p>{active ? 'Stop renewal and keep access through the current period?' :
+        checkout ? 'Close this payment link?' : 'Stop future payments for this subscription?'}</p>
+      <button className="outline" disabled={pending} onClick={() => setConfirm(false)}>Go back</button>
+      <button className="text-button" disabled={pending} onClick={() => {
+        setConfirm(false);
+        void check('cancel', { 'X-Subscription': reference, 'X-Lernigo-Mode': billing.mode });
+      }}>Confirm cancellation</button>
+    </div> : <button className="text-button" disabled={pending} onClick={() => setConfirm(true)}>{action}</button>)}
+  </div>;
+}
+
+export default function Pro({ signIn, feature }) {
+  const { user, billing, pending, check, error, active } = useContext(Membership);
+  const [term, setTerm] = useState('monthly');
+  const yearly = term === 'yearly';
+  const manage = billing?.term;
+  const test = billing?.mode === 'test' && billing.canSubscribe;
+  return <section id="plans">
+    <header className="plan-heading">
+      <h1>{manage ? 'Your subscription' : feature ? feature + ' is part of Pro' : 'Choose your plan'}</h1>
+      {test && <p role="status">Razorpay test mode · Simulated payments only</p>}
+      {billing && !billing.canSubscribe && <p>Subscriptions are currently unavailable.</p>}
+    </header>
+    {user && (!billing || error) && <CheckStatus />}
+    {billing?.state === 'processing' ? <div className="plan-status">
+      Checking an earlier checkout request. Please wait before trying again.
+      <button className="outline" disabled={pending} onClick={() => check()}>Refresh status</button>
+    </div> : manage ? <div className="plan-grid">
+      <div className="journal-page"><Berlin /><div className="journal-lesson">
+        <p className="journal-unit">Lernigo Pro</p>
+        <h2>{active ? 'Ready for your next lesson?' : 'Your learning plan'}</h2>
+        <p>Unlimited practice, games, grammar lessons and progress tracking.</p>
+      </div></div>
+      <ManagePlan key={billing.reference} billing={billing} />
+    </div> : <>
+      <div className="term-switch" role="group" aria-label="Billing frequency">
+        <button aria-pressed={!yearly} onClick={() => setTerm('monthly')}>Monthly</button>
+        <button aria-pressed={yearly} onClick={() => setTerm('yearly')}>Yearly <span>Save ₹389</span></button>
+      </div>
+      <div className="plan-grid">
+        <div className="plan-card">
+          <div className="session-line"><h2>Free</h2>{billing && <span className="plan-badge">Current plan</span>}</div>
+          <p className="plan-price">₹0 <small>/ month</small></p>
+          <ul><li>All stories and the word index</li><li>20 vocabulary answers a day</li><li>5 multiplayer games a day</li><li>Discussions and rankings</li></ul>
+          <p>Daily limits reset at midnight IST across all levels.</p>
+          {user ? <a className="outline" href="#read">Browse stories</a> : <button className="outline" onClick={signIn}>Sign in or join free</button>}
+        </div>
+        <div className="plan-card featured">
+          <h2>Lernigo Pro</h2>
+          <p className="plan-price">{prices[term]} <small>/ {yearly ? 'year' : 'month'}</small></p>
+          <ul><li>Everything in Free, ad-free</li><li>Unlimited practice and games</li><li>A1–B1 grammar, lessons and exam prep</li><li>Cheat sheets and detailed progress</li></ul>
+          <p>{yearly ? '₹799 billed yearly for up to 2 payments.' : '₹99 billed monthly for up to 12 payments.'} Cancel renewal anytime in Settings.</p>
+          <button className="primary" disabled={pending || !!user && (!billing?.canSubscribe || !!error)}
+            onClick={() => user ? check(term, { 'X-Lernigo-Mode': billing.mode }) : signIn()}>{pending ? 'Checking…' : user ? 'Choose ' + term + ' · ' + prices[term] : 'Sign in to upgrade'}</button>
+        </div>
+      </div>
+      <p className="billing-note">Razorpay handles payment details. You’ll confirm the recurring payment at checkout.</p>
+    </>}
+    {feature && <a className="text-button" href="#home">← Back to home</a>}
   </section>;
 }

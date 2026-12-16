@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { availableLevel, availableLevels } from '../study.js';
-
-const levelSelectionLocked = availableLevels.length === 1;
+import { PlanBadge } from './Pro.jsx';
 
 const usernamePattern = '[A-Za-z0-9_]{3,24}';
 
@@ -29,16 +27,12 @@ function IdentityFields({ value, onChange, required = false, disabled }) {
   </>;
 }
 
-function LevelOptions() {
-  return availableLevels.map(level => <option key={level} value={level}>{level}</option>);
-}
-
 export function ProfileSettings({ level, account, saving, save }) {
   const { profile, profileMessage, ready } = account;
   const [preferences, setPreferences] = useState(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
-  const settings = preferences ?? { level, listed: !!profile?.listed, alias: profile?.alias ?? '',
+  const settings = preferences ?? { listed: !!profile?.listed, alias: profile?.alias ?? '',
     firstName: profile?.firstName ?? '', lastName: profile?.lastName ?? '', username: profile?.username ?? '',
   };
 
@@ -63,7 +57,7 @@ export function ProfileSettings({ level, account, saving, save }) {
     }
     setBusy(true);
     try {
-      await save({ level: settings.level, listed: settings.listed, alias, ...(hasIdentity ? identity : {}) });
+      await save({ level, listed: settings.listed, alias, ...(hasIdentity ? identity : {}) });
       setMessage('Settings saved.');
       setPreferences(null);
     } catch {
@@ -75,16 +69,11 @@ export function ProfileSettings({ level, account, saving, save }) {
 
   return (
     <form className="panel preferences" onSubmit={submit}>
-      <h2>Profile</h2>
+      <div className="profile-heading">
+        <span className="avatar">{(settings.firstName || account.user.email || 'L')[0].toUpperCase()}</span>
+        <div><h2>Profile <PlanBadge /></h2><p>{account.user.email}</p></div>
+      </div>
       <IdentityFields value={settings} onChange={change} disabled={busy} />
-      <h2>Study level</h2>
-      <label className="field">
-        German level
-        <select name="level" required value={settings.level} disabled={busy || levelSelectionLocked} onChange={event => change('level', event.target.value)}>
-          <LevelOptions />
-        </select>
-        {levelSelectionLocked && <span className="field-hint">{availableLevel()} is currently available.</span>}
-      </label>
       <div id="board-preferences">
         <h2>Leaderboard</h2>
         <label className="check"><input type="checkbox" name="listed" checked={settings.listed} disabled={busy}
@@ -118,7 +107,7 @@ const authErrors = {
   'auth/password-does-not-meet-requirements': 'Choose a password that meets the configured password requirements.',
 };
 
-export function AccountDialog({ account, onClose, onRegistered }) {
+export function AccountDialog({ account, level, onClose, onRegistered }) {
   const { user, api, ready } = account;
   const dialog = useRef(null);
   const [registering, setRegistering] = useState(false);
@@ -161,7 +150,7 @@ export function AccountDialog({ account, onClose, onRegistered }) {
     }
     void perform(async () => {
       if (registering) {
-        await account.register(email, password, availableLevel(fields.get('level')), identity);
+        await account.register(email, password, level, identity);
         onRegistered();
       } else {
         await api.signIn(email, password);
@@ -187,18 +176,22 @@ export function AccountDialog({ account, onClose, onRegistered }) {
   }
 
   return (
-    <dialog ref={dialog} aria-labelledby="auth-title" aria-describedby="auth-description" onCancel={event => { event.preventDefault(); if (!busy) onClose(); }}>
+    <dialog className="account-dialog" ref={dialog} aria-labelledby="auth-title" aria-describedby="auth-description" onCancel={event => { event.preventDefault(); if (!busy) onClose(); }}>
       <div className="dialog-head">
         <h2 id="auth-title">{needsPassword ? 'Set a Lernigo password' : user ? 'Your account' : registering ? 'Create an account' : 'Sign in to Lernigo'}</h2>
         <button className="outline small" type="button" aria-label="Close dialog" disabled={busy} onClick={onClose}>×</button>
       </div>
+      <div className="account-plan">
+        <PlanBadge />
+        {user ? <a href="#pro" onClick={onClose}>Plan &amp; billing →</a> : <span>20 answers and 5 games daily</span>}
+      </div>
+      {user && <a href="#settings" className="text-button" onClick={onClose}>Edit profile &amp; settings</a>}
       {googleAccount ? <div id="auth-description">
         <strong>{user.displayName || googleAccount.displayName || 'Google account'}</strong>
         <p>{user.email}</p>
-        <p className="field-hint">Lernigo ID {user.uid}</p>
         {needsPassword && <p>Set a password if you also want to sign in with your email.</p>}
       </div> : <p id="auth-description">{user ? account.profile?.username ? '@' + account.profile.username + ' · ' + user.email : user.email : !ready ? 'Connecting to Lernigo…'
-        : api ? 'Sign in to sync your practice and settings across devices.' : 'Couldn’t load your account. Reload this page to try again.'}</p>}
+        : api ? registering ? 'Start with ' + level + ' German. Change your level anytime in the header.' : 'Sign in to sync your practice and settings across devices.' : 'Couldn’t load your account. Reload this page to try again.'}</p>}
       {api && ready && !user && !registering &&
         <button type="button" className="outline google-sign-in" disabled={busy}
           onClick={() => void perform(() => api.signInWithGoogle())}>Continue with Google</button>}
@@ -216,14 +209,7 @@ export function AccountDialog({ account, onClose, onRegistered }) {
         <label className="field">Email<input type="email" name="email" autoComplete="email" required /></label>
         <label className="field">Password<input type="password" name="password"
           autoComplete={registering ? 'new-password' : 'current-password'} minLength={registering ? 6 : undefined} required /></label>
-        {registering && <label className="field">
-          {levelSelectionLocked ? 'Study level' : 'What level are you studying?'}
-          <select name="level" defaultValue={levelSelectionLocked ? availableLevel() : ''} disabled={levelSelectionLocked} required>
-            {!levelSelectionLocked && <option value="">Select your level</option>}
-            <LevelOptions />
-          </select>
-        </label>}
-        <button className="primary" type="submit" disabled={busy}>{registering ? 'Create account' : 'Sign in'}</button>
+        <button className="primary" type="submit" disabled={busy}>{registering ? 'Create free account' : 'Sign in'}</button>
         <button className="text-button" type="button" disabled={busy} onClick={() => {
           setRegistering(!registering);
           setMessage('');

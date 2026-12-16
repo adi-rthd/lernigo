@@ -72,8 +72,7 @@ function Ranks({ entries, uid, page = 0 }) {
   </table>;
 }
 
-export default function Leaderboard({ initialLevel, user, api, ready, records, onSignIn }) {
-  const [level, setLevel] = useState(initialLevel);
+export default function Leaderboard({ level, user, api, ready, records, onSignIn }) {
   const [simulate, setSimulate] = useState(!showLearnerRankings);
   const [results, setResults] = useState(null);
   const uid = user?.uid;
@@ -93,9 +92,6 @@ export default function Leaderboard({ initialLevel, user, api, ready, records, o
   return <section id="leaderboard">
     <div className="intro home-intro">
       <h1>Leaderboard</h1>
-      <div className="journal-levels" role="group" aria-label="Leaderboard level">
-        {['A1', 'A2'].map(item => <button key={item} aria-pressed={level === item} onClick={() => setLevel(item)}>{item}</button>)}
-      </div>
     </div>
     <div className="panel results">
       {showLearnerRankings && <div className="history-filters">

@@ -9,7 +9,7 @@ export function gameFirebase(db, store) {
   const roundRef = (code, round) => store.doc(roomRef(code), 'rounds', String(round));
   const guessRef = (code, round, uid) => store.doc(roundRef(code, round), 'guesses', uid);
 
-  async function openOrCreate(uid, { type, seconds, chapter, totalRounds }) {
+  async function openOrCreate(uid, { level, type, seconds, chapter, totalRounds }) {
     const hosted = hostedRoomRef(uid);
     const existing = (await store.getDocFromServer(hosted)).data();
     const ownedRooms = existing ? null
@@ -33,6 +33,7 @@ export function gameFirebase(db, store) {
       }
       transaction.set(roomRef(code), {
         code, host: uid, type, seconds,
+        ...(level === 'A2' ? { level } : {}),
         ...(chapter === 0 ? {} : { chapter }),
         ...(totalRounds === gameRounds ? {} : { totalRounds }),
         players: {}, phase: 'lobby', round: 0,
@@ -69,6 +70,7 @@ export function gameFirebase(db, store) {
       if (!room) throw new GameError('Room code not found.');
       if (room.phase === 'finished') throw new GameError('This game has finished. Ask the host for a new code.');
       if (room.host === uid || Object.hasOwn(room.players, uid)) return;
+      if (name === undefined) throw new GameError('Use the code of a game you have already joined.');
       if (!name) throw new GameError('Enter your display name to join this lobby.');
       if (room.phase !== 'lobby') throw new GameError('This game has already started.');
       if (Object.keys(room.players).length >= gameSeats) throw new GameError('This room already has 10 players.');

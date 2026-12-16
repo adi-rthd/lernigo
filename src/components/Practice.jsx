@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Allowance, CheckStatus, Limit, Membership } from './Pro.jsx';
+import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import a2ChapterThemes from '../data/a2-vocabulary-chapters.json';
 import { recordReview } from '../challenges.js';
 import AnswerDetails from './AnswerDetails.jsx';
@@ -80,10 +81,7 @@ export default function Practice({ active, level, cards, records, quizCandidates
           ? level === 'A1' ? 'Nouns and verbs from chapters 1–12.' : 'Nouns and verbs · ' + cards.length + ' words.'
           : 'Guest practice · ' + guestRemaining + (guestRemaining === 1 ? ' answer left' : ' answers left')}
         </p>
-        <div className="practice-levels" role="group" aria-label="Practice level">
-          <a className={isA2 ? 'outline' : 'primary'} href="#practice" aria-current={isA2 ? undefined : 'true'}>A1</a>
-          <a className={isA2 ? 'primary' : 'outline'} href="#practice/a2" aria-current={isA2 ? 'true' : undefined}>A2</a>
-        </div>
+        <Allowance kind="practice" />
       </div>
       <div className="layout">
         <aside className="settings">
@@ -163,6 +161,9 @@ function Session({ active, deck, completedIds, unansweredOnly, candidates, mode,
   const [rightCount, setRightCount] = useState(0);
   const [message, setMessage] = useState('');
   const savingRef = useRef(false);
+  const { user, billing, full, consume } = useContext(Membership);
+  const attempt = useRef(null);
+  const blocked = !!user && (!billing || full('practice'));
   const focusAfterRender = useRef(false);
   const flashButton = useRef(null);
   const firstChoice = useRef(null);
@@ -201,20 +202,26 @@ function Session({ active, deck, completedIds, unansweredOnly, candidates, mode,
   }
 
   async function record(result, quizChoice) {
-    if (!card || !ready || savingRef.current || (quiz ? answerSaved : !flipped)) return;
+    if (blocked || !card || !ready || savingRef.current || (quiz ? answerSaved : !flipped)) return;
     savingRef.current = true;
     setSaving(true);
     setMessage('Saving answer…');
-    if (!answer && sound.unlock) {
-      const cue = result === 'right' ? 'correct' : 'incorrect';
-      void Promise.resolve(sound.unlock()).then(() => sound.play(cue, 'practice'));
-    }
-    if (quizChoice) {
-      setResponse({ card, choice: quizChoice });
-      setDirectionLocked(true);
-    }
+    const unlocked = sound.unlock?.();
     try {
+      if (user) {
+        attempt.current ??= crypto.randomUUID();
+        if (!await consume('practice', attempt.current)) {
+          setMessage('');
+          return;
+        }
+      }
+      void Promise.resolve(unlocked).then(() => sound.play(result === 'right' ? 'correct' : 'incorrect', 'practice'));
+      if (quizChoice) {
+        setResponse({ card, choice: quizChoice });
+        setDirectionLocked(true);
+      }
       setMessage(await track(card, result, quiz) ?? '');
+      attempt.current = null;
       setAnsweredIds(previous => new Set(previous).add(card.id));
       if (result === 'right') setRightCount(value => value + 1);
       if (quiz) {
@@ -257,7 +264,7 @@ function Session({ active, deck, completedIds, unansweredOnly, candidates, mode,
   });
 
   useEffect(() => {
-    if (!active || quiz) return;
+    if (!active || quiz || blocked) return;
     function onKey(event) {
       if (document.querySelector('dialog[open]') || event.repeat || event.ctrlKey || event.metaKey || event.altKey ||
         event.target.closest?.('input, select, textarea, [contenteditable]')) return;
@@ -271,6 +278,8 @@ function Session({ active, deck, completedIds, unansweredOnly, candidates, mode,
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   });
+
+  if (blocked && !answer && !reviewed) return billing ? <Limit kind="practice" /> : <CheckStatus />;
 
   return (
     <>

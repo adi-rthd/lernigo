@@ -4,31 +4,24 @@ import { speakGerman } from '../germanSpeech.js';
 import { AskLink, ChapterExamples, Community } from './Community.jsx';
 import Berlin from './Berlin.jsx';
 import ChapterPractice from './ChapterPractice.jsx';
-import a1 from '../data/grammar-a1.json';
-import a2 from '../data/grammar-a2.json';
-import b1 from '../data/grammar-b1.json';
-import verbs from '../data/grammar-verbs.json';
-import revision from '../data/grammar-revision.json';
-import reference from '../data/grammar-reference.json';
 import '../grammar.css';
 
-const books = {
-  A1: { chapters: a1, title: 'German foundations', groups: [
+const outlines = {
+  A1: { title: 'German foundations', groups: [
     [1, 'First sentences'], [5, 'Verbs and questions'], [12, 'Nouns and articles'],
     [17, 'Cases and negation'], [24, 'Modal verbs and word order'],
     [31, 'Prepositions and time'], [37, 'The past and connectors'],
   ] },
-  A2: { chapters: a2, title: 'Everyday German', groups: [
+  A2: { title: 'Everyday German', groups: [
     [41, 'Linking ideas'], [50, 'Cases and objects'], [55, 'Pronouns'],
     [59, 'Adjectives and comparisons'], [65, 'Place, time and direction'], [70, 'Tenses and clauses'],
   ] },
-  B1: { chapters: b1, title: 'Independent German', groups: [
+  B1: { title: 'Independent German', groups: [
     [76, 'Telling stories'], [81, 'Time and contrast'], [87, 'Reasons and purpose'],
     [92, 'Infinitives and pronouns'], [99, 'Cases and endings'], [103, 'Complex sentences'],
   ] },
 };
-const levels = Object.keys(books);
-const all = [...a1, ...a2, ...b1];
+const levels = Object.keys(outlines);
 const link = section => '#learn/book-' + section;
 const tabs = ['Lesson', 'Practice', 'Notebook'];
 const breakdowns = {
@@ -41,16 +34,19 @@ const breakdowns = {
   82: [['Although', 'Obwohl'], ['Subject', 'es'], ['Verb last', 'regnet,'], ['Main clause', 'gehe ich raus.']],
 };
 
-export default function GrammarBook({ section, learner, ready }) {
+export default function GrammarBook({ section, learner, ready, data }) {
+  const { a1, a2, b1, reference } = data;
+  const chapters = { A1: a1, A2: a2, B1: b1 };
+  const all = [...a1, ...a2, ...b1];
   const { user, signIn } = useContext(Community);
   const key = 'lernigo:grammar:v1:' + learner;
   const [progress, setProgress] = useState(() => readLocal(key, {}) || {});
   const [failed, setFailed] = useState(false);
   const chapter = all.find(item => String(item.id) === section);
   const [requestedLevel, view] = (section ?? '').split('-');
-  const level = levels.find(name => books[name].chapters.includes(chapter) || name === requestedLevel)
+  const level = levels.find(name => chapters[name].includes(chapter) || name === requestedLevel)
     ?? levels.find(name => name === progress.level) ?? 'A1';
-  const book = books[level];
+  const book = { ...outlines[level], chapters: chapters[level] };
   const entry = progress[chapter?.id] ?? {};
 
   function save(changes) {
@@ -70,13 +66,13 @@ export default function GrammarBook({ section, learner, ready }) {
 
   return <section className="book">
     {failed && <p role="alert">Your browser couldn’t save this change. Copy any notes before leaving.</p>}
-    {section === 'reference' || view === 'reference' ? <Reference level={level} />
-      : chapter ? <Lesson {...{ chapter, entry, level, save }} />
-      : <Roadmap {...{ level, book, progress, view }} />}
+    {section === 'reference' || view === 'reference' ? <Reference level={level} reference={reference} />
+      : chapter ? <Lesson {...{ chapter, entry, level, save, all }} />
+      : <Roadmap {...{ level, book, progress, view, data }} />}
   </section>;
 }
 
-function Roadmap({ level, book, progress, view }) {
+function Roadmap({ level, book, progress, view, data }) {
   const [query, setQuery] = useState('');
   const { chapters, groups } = book;
   const done = item => progress[item.id]?.best != null;
@@ -100,10 +96,6 @@ function Roadmap({ level, book, progress, view }) {
   return <div className="course-desk">
     <div className="book-row">
       <h1>Learn German</h1>
-      <nav className="book-levels" aria-label="Grammar level">
-        {levels.map(name => <a key={name} href={link(saved || tools ? name + '-' + view : name)}
-          aria-current={name === level ? 'page' : undefined}>{name}</a>)}
-      </nav>
     </div>
     {!tools && !saved && !search && <div className="journal-page">
       <Berlin />
@@ -123,7 +115,7 @@ function Roadmap({ level, book, progress, view }) {
         </svg>
       </a>
     </nav>
-    {tools ? <StudyTools level={level} /> : <>
+    {tools ? <StudyTools level={level} data={data} /> : <>
       {search ? <input autoFocus type="search" aria-label="Search chapters" placeholder={'Search all ' + level + ' chapters'}
         value={query} onChange={event => setQuery(event.target.value)} />
         : saved ? <h2>Saved lessons &amp; notes</h2>
@@ -159,11 +151,11 @@ function Roadmap({ level, book, progress, view }) {
   </div>;
 }
 
-function StudyTools({ level }) {
+function StudyTools({ level, data: { verbs, revision } }) {
   return <nav className="book-tools" aria-label="Study tools">
     {level !== 'B1' && <a href={'#learn-' + level.toLowerCase()}>{level} practical lessons →</a>}
     <a href={link(level + '-reference')}>Grammar tables &amp; templates →</a>
-    <details><summary>200 German verbs</summary><VerbList /></details>
+    <details><summary>200 German verbs</summary><VerbList verbs={verbs} /></details>
     <details><summary>{level} revision test</summary>
       <p>Translate into German, then compare with a sample answer.</p>
       {revision[levels.indexOf(level)].map(([prompt, answer]) => <details key={prompt}>
@@ -173,7 +165,7 @@ function StudyTools({ level }) {
   </nav>;
 }
 
-function Reference({ level }) {
+function Reference({ level, reference }) {
   return <>
     <a className="course-back" href={link(level + '-tools')}>← Study tools</a>
     <h1>Grammar tables &amp; templates</h1>
@@ -197,7 +189,7 @@ function Reference({ level }) {
   </>;
 }
 
-function VerbList() {
+function VerbList({ verbs }) {
   const [query, setQuery] = useState('');
   const matches = verbs.filter(row => row.join(' ').toLowerCase().includes(query.trim().toLowerCase()));
   return <div className="book-verbs">
@@ -207,7 +199,7 @@ function VerbList() {
   </div>;
 }
 
-function Lesson({ chapter, level, entry, save }) {
+function Lesson({ chapter, level, entry, save, all }) {
   const { id, title, rule, pattern, note, usage, examples } = chapter;
   const [tab, setTab] = useState(entry.answers?.length && entry.answers.length < 15 ? 'Practice' : 'Lesson');
   const [error, setError] = useState('');

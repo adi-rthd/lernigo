@@ -13,8 +13,7 @@ function searchText(text) {
   return text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('ß', 'ss');
 }
 
-export default function Read({ learner, indexOnly }) {
-  const [level, setLevel] = useState('A1');
+export default function Read({ level, learner, indexOnly }) {
   useEffect(() => () => window.speechSynthesis?.cancel(), [level, indexOnly]);
   const [kind, setKind] = useState('noun');
   const cards = cardsForLevel(level);
@@ -39,10 +38,6 @@ export default function Read({ learner, indexOnly }) {
     <section id="read">
       <div className="intro home-intro">
         <h1>{indexOnly ? 'Word index' : 'Short reads'}</h1>
-        <div className="journal-levels" role="group" aria-label="Reading level">
-          {['A1', 'A2'].map(item => <button key={item} aria-pressed={level === item}
-            onClick={() => { setLevel(item); setChapter(1); }}>{item}</button>)}
-        </div>
       </div>
       <nav className="reading-tabs" aria-label="Reading mode">
         <a href="#read" aria-current={!indexOnly ? 'page' : undefined}>Stories</a>

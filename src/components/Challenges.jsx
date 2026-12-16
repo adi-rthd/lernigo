@@ -1,5 +1,6 @@
+import { Membership, CheckStatus, Limit } from './Pro.jsx';
 import SentenceBuilder from './SentenceBuilder.jsx';
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { dailyQuestions, dueCards, mistakeCards, recordReview, rematchQuestions, reviewQuestions, streakInfo } from '../challenges.js';
 import { english, german } from '../study.js';
 
@@ -11,6 +12,9 @@ const instructions = {
 };
 
 export default function Challenges({ level, cards, records, progress, sound, disabled, onSignIn }) {
+  const { consume, billing, full } = useContext(Membership);
+  const [waiting, setWaiting] = useState(false);
+  const token = useRef(null);
   const { data, today, update, storageAvailable } = progress;
   const [session, setSession] = useState(null);
   const [feedback, setFeedback] = useState(null);
@@ -60,13 +64,20 @@ export default function Challenges({ level, cards, records, progress, sound, dis
   }
 
   function back() {
+    token.current = null;
     returning.current = session.mode;
     setSession(null);
     setFeedback(null);
   }
 
-  function answer(choice, index) {
-    if (feedback || !current || expired) return;
+  async function answer(choice, index) {
+    if (waiting || feedback || !current || expired) return;
+    token.current ??= crypto.randomUUID();
+    setWaiting(true);
+    const acceptedByPlan = await consume('practice', token.current);
+    setWaiting(false);
+    if (!acceptedByPlan) return;
+    token.current = null;
     const entry = { id: current.id, correct: choice.correct };
     const answers = [...attempt.answers, entry];
     const finished = answers.length === attempt.questions.length;
@@ -137,8 +148,10 @@ export default function Challenges({ level, cards, records, progress, sound, dis
 
   return (
     <section className="panel challenge-panel challenge-session" aria-label={title}>
-      <div className="session-line"><h2 ref={titleRef} tabIndex={-1}>{title}</h2><button className="text-button" type="button" onClick={back}>Back to challenges</button></div>
+      <div className="session-line"><h2 ref={titleRef} tabIndex={-1}>{title}</h2><button className="text-button" type="button" disabled={waiting} onClick={back}>Back to challenges</button></div>
       {expired || !attempt ? <p>A new daily challenge is ready.</p>
+        : current && !feedback && !billing ? <CheckStatus />
+        : current && !feedback && full('practice') ? <Limit kind="practice" />
         : current ? <>
           <p className="field-hint">Question {feedback?.number ?? attempt.answers.length + 1} of {attempt.questions.length}</p>
           <p>{instructions[current.format]}</p>
@@ -147,7 +160,7 @@ export default function Challenges({ level, cards, records, progress, sound, dis
               ? <strong key={index}>{part}</strong> : part)
             : current.prompt}</p>
           <div className="quiz-options">{current.choices.map((choice, index) =>
-            <button key={choice.text} type="button" disabled={!!feedback} onClick={() => answer(choice, index)}
+            <button key={choice.text} type="button" disabled={waiting || !!feedback} onClick={() => answer(choice, index)}
               data-result={feedback ? choice.correct ? 'right' : feedback.index === index ? 'wrong' : undefined : undefined}>
               {choice.text}
             </button>)}</div>
