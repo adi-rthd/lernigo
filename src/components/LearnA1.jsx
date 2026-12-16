@@ -2,16 +2,11 @@ import { AskLink } from './Community.jsx';
 import { studyDay } from '../challenges.js';
 import { german } from '../study.js';
 import Berlin from './Berlin.jsx';
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import Challenges from './Challenges.jsx';
 import { cardsForLevel } from '../data/index.js';
 import PracticeBanner from './PracticeBanner.jsx';
-import a1Units from '../data/a1-course.json';
-import { essentialLessons } from '../data/a1-essentials.js';
-import a2Units from '../data/a2-course.js';
-import a2Topics from '../data/a2-topics.js';
-import reviewQuestions from '../data/a1-unit-review.js';
-import { courseTopics as a1Topics, extraLessons, grammarNotes, grammarReminders, writingPractice } from '../data/a1-grammar.js';
+import { Membership, Resource, Allowance } from './Pro.jsx';
 import { speakGerman } from '../germanSpeech.js';
 import { readLocal, writeLocal } from '../useAccount.js';
 
@@ -37,14 +32,14 @@ function buildCourse(units, route, description, additions = {}) {
   return { units, activities, route, description, topics };
 }
 
-const courses = {
-  A1: buildCourse(a1Units, '#learn-a1',
-    'Build German sentences, conjugate verbs, choose the right case, and practise writing everyday messages.',
-    { topics: a1Topics, extras: [extraLessons, essentialLessons], reviews: reviewQuestions }),
-  A2: buildCourse(a2Units, '#learn-a2',
+function courseFor(level, data) {
+  if (level === 'A2') return buildCourse(data.a2Units, '#learn-a2',
     'Work through 12 units on everyday German, from study and work to travel, housing, and community life.',
-    { topics: a2Topics }),
-};
+    { topics: data.a2Topics });
+  return buildCourse(data.a1Units, '#learn-a1',
+    'Build German sentences, conjugate verbs, choose the right case, and practise writing everyday messages.',
+    { topics: data.courseTopics, extras: [data.extraLessons, data.essentialLessons], reviews: data.reviewQuestions });
+}
 
 function progressKey(learner, courseLevel) {
   return 'lernigo:learn-' + courseLevel.toLowerCase() + ':' + learner;
@@ -70,29 +65,56 @@ function RecentPractice({ cards, records, today, level, onReview, route, saving 
   </aside>;
 }
 
-export function HomeCourse({ learner, onReview, signedIn, ready, onSignIn, records, progress, sound, saving }) {
-  const preference = 'lernigo:desk:' + learner;
-  const [selected, setSelected] = useState(() => readLocal(preference, 'A1') === 'A2' ? 'A2' : 'A1');
+export function HomeCourse({ selected, learner, onReview, signedIn, ready, onSignIn, records, progress, sound, saving }) {
+  const { active, full } = useContext(Membership);
   const cards = cardsForLevel(selected);
-  const studied = cards.filter(card => records[card.id]).length;
-  const vocabulary = { studied, total: cards.length };
-  const course = courses[selected];
-  const results = signedIn ? readResults(progressKey(learner, selected)) : {};
-  const next = course.activities.find(activity => !Object.hasOwn(results, activity.id));
-  const done = course.activities.filter(activity => Object.hasOwn(results, activity.id)).length;
-  const total = course.activities.length;
-
   return <section className="journal" aria-label="German course notebook">
     <div className="intro home-intro journal-intro">
       <h1>Today’s plan</h1>
-      <div className="journal-levels" role="group" aria-label="Study level">
-        {Object.keys(courses).map(level => <button key={level} type="button"
-          aria-pressed={selected === level} onClick={() => {
-            setSelected(level);
-            writeLocal(preference, level);
-          }}>{level}</button>)}
+      <Allowance kind="practice" />
+    </div>
+    {active ? <Resource name="courses">{data =>
+      <CoursePreview {...{ data, selected, learner, cards, records }} />}</Resource>
+      : <div className="journal-page">
+        <Berlin />
+        <div className="journal-lesson">
+          <p className="journal-unit">{selected} · {full('practice') ? 'Short reads' : 'Vocabulary'}</p>
+          <h2>{full('practice') ? 'Read a story in German' : 'Practise your German'}</h2>
+          <a className="primary" href={full('practice') ? '#read' : '#practice'}>
+            {full('practice') ? 'Find a story' : 'Start practice'} →
+          </a>
+        </div>
+      </div>}
+    {signedIn && !full('practice') && <RecentPractice {...{ cards, records, onReview, saving }} level={selected}
+      today={progress.today} route={active ? '#learn' : '#read'} />}
+    <div className="desk-grid">
+      <div>
+        <h2 className="desk-title">Daily practice</h2>
+        <Challenges key={selected} level={selected} {...{ cards, records, progress, sound }}
+          disabled={saving || !ready} onSignIn={signedIn ? null : onSignIn} />
+      </div>
+      <div>
+        <h2 className="desk-title">Explore</h2>
+        <nav className="journal-links" aria-label="Study destinations">
+          <a href="#read"><span>Short reads</span><span aria-hidden="true">→</span></a>
+          <a href="#game"><span>Multiplayer game</span><span aria-hidden="true">→</span></a>
+          <a href="#learn"><span>{selected} grammar roadmap</span><span>{active ? '→' : 'Pro'}</span></a>
+          <a href={'#learn-' + selected.toLowerCase()}><span>{selected} practical lessons</span><span>{active ? '→' : 'Pro'}</span></a>
+          {selected === 'A1' && <a href="#exam"><span>A1 exam prep</span><span>{active ? '→' : 'Pro'}</span></a>}
+        </nav>
       </div>
     </div>
+  </section>;
+}
+
+function CoursePreview({ data, selected, learner, cards, records }) {
+  const course = courseFor(selected, data);
+  const vocabulary = { studied: cards.filter(card => records[card.id]).length, total: cards.length };
+  const results = readResults(progressKey(learner, selected));
+  const next = course.activities.find(activity => !Object.hasOwn(results, activity.id));
+  const done = course.activities.filter(activity => Object.hasOwn(results, activity.id)).length;
+  const total = course.activities.length;
+  return <>
     <div className="journal-page">
       <Berlin />
       <div className="journal-lesson">
@@ -102,28 +124,18 @@ export function HomeCourse({ learner, onReview, signedIn, ready, onSignIn, recor
           <small>{done} of {total} activities</small>
           <progress aria-label={selected + ' course progress'} value={done} max={total} />
         </div>
-        {signedIn ? <a className="primary" href={next ? course.route + '/' + next.id : course.route}>
+        <a className="primary" href={next ? course.route + '/' + next.id : course.route}>
           {next ? (done ? 'Continue learning' : 'Start Unit 1') : 'Review course'} <span aria-hidden="true">→</span>
-        </a> : <button className="primary" disabled={!ready} onClick={onSignIn}>Sign in to learn {selected}</button>}
+        </a>
       </div>
     </div>
-    {signedIn && <RecentPractice {...{ cards, records, onReview, saving }} level={selected} today={progress.today} route={course.route} />}
     <SkillPicker course={course} results={results} level={selected} vocabulary={vocabulary} />
-    <h2 className="desk-title">Daily practice</h2>
-    <Challenges key={selected} level={selected} {...{ cards, records, progress, sound }}
-      disabled={saving || !ready} onSignIn={signedIn ? null : onSignIn} />
-    <h2 className="desk-title">Explore</h2>
-    <nav className="journal-links" aria-label="Study destinations">
-      <a href={'#learn/book-' + selected}><span className="journal-link-icon" aria-hidden="true">Aa</span><span>{selected} grammar roadmap</span><span aria-hidden="true">→</span></a>
-      <a href={course.route}><span className="journal-link-icon" aria-hidden="true">▤</span><span>Browse {selected} lessons</span><span className="journal-link-arrow" aria-hidden="true">→</span></a>
-      <a href="#exam"><span className="journal-link-icon" aria-hidden="true">✓</span><span>A1 exam prep</span><span className="journal-link-arrow" aria-hidden="true">→</span></a>
-      <a href="#game"><span className="journal-link-icon" aria-hidden="true">♟</span><span>Multiplayer game</span><span className="journal-link-arrow" aria-hidden="true">→</span></a>
-    </nav>
-  </section>;
+  </>;
 }
 
-export default function LearnCourse({ lessonId, learner, courseLevel }) {
-  const course = courses[courseLevel];
+export default function LearnCourse({ lessonId, learner, courseLevel, data }) {
+  const { grammarNotes, grammarReminders, writingPractice } = data;
+  const course = courseFor(courseLevel, data);
   const { units, activities, route, description, topics } = course;
   const storageKey = progressKey(learner, courseLevel);
   const [results, setResults] = useState(() => readResults(storageKey));

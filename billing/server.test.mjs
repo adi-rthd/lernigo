@@ -1,3 +1,4 @@
+import { createHmac } from 'node:crypto';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
@@ -9,7 +10,7 @@ const env = {
   RAZORPAY_MONTHLY_PLAN: 'plan_monthly', RAZORPAY_YEARLY_PLAN: 'plan_yearly',
 };
 
-test('live credentials are rejected', () => {
+test('live credentials require explicit live mode', () => {
   assert.throws(() => billingServer({ ...env, RAZORPAY_KEY_ID: 'rzp_live_fixture' }));
 });
 
@@ -37,7 +38,7 @@ test('owner-only checkout, plan validation, safe retry, entitlement and cancella
   t.after(() => { server.close(); db.close(); });
   async function call(action, uid = 'owner') {
     const response = await fetch('http://127.0.0.1:' + server.address().port + '/api/billing/' + action,
-      { method: 'POST', headers: { Authorization: 'Bearer ' + uid } });
+      { method: 'POST', headers: { Authorization: 'Bearer ' + uid, 'X-Subscription': 'sub_test:active' } });
     return response.ok ? (await response.json()).state : response.status;
   }
   assert.equal(await call('monthly', 'someone'), 403);
@@ -61,4 +62,98 @@ test('owner-only checkout, plan validation, safe retry, entitlement and cancella
   assert.equal(sub.total_count, 2);
   assert.equal(await call('yearly'), 'processing');
   assert.equal(created, 2);
+});
+
+const live = { ...env, RAZORPAY_WEBHOOK_SECRET: 'only-a-fixture', BILLING_MODE: 'live', RAZORPAY_KEY_ID: 'rzp_live_fixture' };
+
+async function fixture(t, provider, db = new DatabaseSync(':memory:')) {
+  const server = billingServer(live, db, async (url, options) => {
+    const body = options.body && JSON.parse(options.body);
+    if (url.includes('accounts:lookup')) {
+      return Response.json({ users: [{ localId: body.idToken, disabled: body.idToken === 'disabled' }] });
+    }
+    return Response.json(await provider(url, body));
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => { server.close(); db.close(); });
+  const call = async (action, uid = 'learner', token = 'action-1', reference = '', mode = 'live') => {
+    const response = await fetch('http://127.0.0.1:' + server.address().port + '/api/billing/' + action, {
+      method: 'POST', headers: { Authorization: 'Bearer ' + uid, 'X-Usage-Id': token, 'X-Subscription': reference, 'X-Lernigo-Mode': mode },
+    });
+    return { status: response.status, ...await response.json() };
+  };
+  call.webhook = async (event, payload, secret = live.RAZORPAY_WEBHOOK_SECRET) => {
+    const body = JSON.stringify({ event, payload });
+    const signature = createHmac('sha256', secret).update(body).digest('hex');
+    const response = await fetch('http://127.0.0.1:' + server.address().port + '/api/billing/webhook', {
+      method: 'POST', body, headers: { 'X-Razorpay-Signature': signature },
+    });
+    return response.status;
+  };
+  return call;
+}
+
+test('Free quotas are per account, atomic, retry-safe and roll over at midnight IST', async t => {
+  const call = await fixture(t);
+  const midnight = Date.parse('2026-12-16T18:30:00Z');
+  t.mock.method(Date, 'now', () => midnight - 1000);
+  assert.equal((await call('status', 'disabled')).status, 403);
+  for (const resource of ['grammar', 'courses', 'tables', 'exam']) {
+    assert.equal((await call(resource)).status, 403);
+  }
+  const answers = await Promise.all(Array.from({ length: 22 }, (_, i) => call('practice', 'learner', 'answer-' + i)));
+  assert.equal(answers.filter(item => item.status === 429).length, 2);
+  assert.equal((await call('practice', 'other')).usage.practice, 1);
+  for (let i = 0; i < 5; i++) assert.equal((await call('game', 'learner', 'ABC234:' + i)).status, 200);
+  assert.equal((await call('game', 'learner', 'ABC234:4')).usage.game, 5);
+  const denied = await call('game', 'learner', 'XYZ234:0');
+  assert.equal(denied.status, 429);
+  assert.deepEqual(denied.usage, { practice: 20, game: 5, resetAt: midnight / 1000 });
+  t.mock.method(Date, 'now', () => midnight);
+  assert.equal((await call('game', 'learner', 'ABC234:4')).usage.game, 0);
+  assert.equal((await call('practice', 'learner', 'new-answer')).usage.practice, 1);
+});
+
+test('live access ignores test rows, binds checkout to UID and retains paid time on scheduled cancellation', async t => {
+  const db = new DatabaseSync(':memory:');
+  db.exec("CREATE TABLE subscriptions (uid TEXT PRIMARY KEY, term TEXT, id TEXT, reserved INTEGER); INSERT INTO subscriptions VALUES ('learner', 'monthly', 'sub_test', 1)");
+  let checkout;
+  let cancels = 0;
+  let creates = 0;
+  const call = await fixture(t, (url, body) => {
+    if (url.endsWith('/plans/plan_monthly')) {
+      return { id: 'plan_monthly', period: 'monthly', interval: 1, item: { amount: 9900, currency: 'INR' } };
+    }
+    if (url.endsWith('/subscriptions')) {
+      creates++;
+      checkout = { ...body, id: 'sub_paid', status: 'created', short_url: 'https://rzp.io/abc' };
+    }
+    if (url.endsWith('/cancel')) {
+      assert.equal(body.cancel_at_cycle_end, true);
+      cancels++;
+    }
+    return checkout;
+  }, db);
+  assert.equal((await call('status')).state, 'free');
+  assert.equal((await call('monthly', 'learner', '', '', 'test')).status, 409);
+  await Promise.all([call('monthly'), call('monthly')]);
+  assert.equal(creates, 1);
+  assert.equal((await call('status', 'other')).state, 'free');
+  Object.assign(checkout, { status: 'active', current_end: Math.floor(Date.now() / 1000) + 600, paid_count: 1 });
+  assert.equal((await call('cancel', 'learner', '', 'sub_paid:created')).status, 409);
+  assert.equal((await call('status')).state, 'active');
+  assert.ok((await call('grammar')).b1.length);
+  assert.equal((await call('practice')).usage.practice, 0);
+  for (let i = 0; i < 2; i++) assert.equal((await call('cancel', 'learner', '', 'sub_paid:active')).ending, true);
+  assert.equal(cancels, 1);
+  const payload = { subscription: { entity: checkout }, payment: { entity: { id: 'pay_one', refund_status: 'full' } } };
+  assert.equal(await call.webhook('refund.processed', payload, 'other-secret'), 403);
+  assert.equal(await call.webhook('refund.processed', payload), 200);
+  assert.equal(await call.webhook('subscription.charged', payload), 200);
+  assert.equal(await call.webhook('subscription.charged', payload), 200);
+  assert.equal((await call('status')).state, 'reversed');
+  assert.equal((await call('grammar')).status, 403);
+  checkout.status = 'cancelled';
+  assert.equal((await call('status')).state, 'free');
+  assert.equal((await call('grammar')).status, 403);
 });

@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { drills, exams } from '../data/a1-exam.js';
 import { speakGerman } from '../germanSpeech.js';
 
 const skills = {
@@ -9,7 +8,7 @@ const skills = {
   speaking: 'Speaking · Sprechen',
 };
 
-export default function ExamPrep() {
+export default function ExamPrep({ data: { drills, exams } }) {
   const [provider, setProvider] = useState('goethe');
   const [skill, setSkill] = useState('listening');
   const exam = exams[provider];

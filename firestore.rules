@@ -79,7 +79,7 @@ service cloud.firestore {
       allow create, update: if request.auth != null && request.auth.uid == request.resource.data.host
         && request.resource.data.type in ['mixed', 'articles', 'nouns', 'verbs']
         && request.resource.data.seconds is int && request.resource.data.seconds >= 5 && request.resource.data.seconds <= 60
-        && request.resource.data.get('level', 'A1') == 'A1'
+        && request.resource.data.get('level', 'A1') in ['A1', 'A2']
         && request.resource.data.get('chapter', 0) is int
         && request.resource.data.get('chapter', 0) >= 0 && request.resource.data.get('chapter', 0) <= 12
         && request.resource.data.get('totalRounds', 10) is int
@@ -93,7 +93,7 @@ service cloud.firestore {
             && request.resource.data.createdAt == request.time && request.resource.data.startedAt == null
             && getAfter(/databases/$(database)/documents/lernigoHostedRooms/$(request.auth.uid)).data.code == code)
           : (resource.data.phase == 'lobby'
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['type', 'seconds', 'level', 'chapter', 'totalRounds'])));
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['type', 'seconds', 'chapter', 'totalRounds'])));
 
       // Hosts can remove one guest. Guests can join or leave only as themselves.
       allow update: if request.auth != null && resource.data.phase == 'lobby'
