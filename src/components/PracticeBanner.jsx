@@ -3,7 +3,6 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 const productionHost = 'lernigo.onlylabs.in';
 const productionAdFrameOrigin = 'https://ads.lernigo.onlylabs.in';
 const wideScreen = '(min-width: 1160px)';
-const bannerScreen = '(min-width: 320px)';
 const inlineScreen = '(min-width: 360px)';
 const loadTimeoutMs = 10_000;
 const desktopBanners = [
@@ -73,19 +72,18 @@ function BannerFrame({ banner, origin }) {
 function placement(inline) {
   if (inline) return window.matchMedia(inlineScreen).matches ? 'inline' : null;
   if (window.matchMedia(wideScreen).matches) return 'desktop';
-  return window.matchMedia(bannerScreen).matches ? 'mobile' : null;
+  return document.body.clientWidth >= mobileBanners[0].width ? 'mobile' : null;
 }
 
 export default function PracticeBanner({ inline = false }) {
   const [layout, setLayout] = useState(() => placement(inline));
 
   useEffect(() => {
-    const queries = (inline ? [inlineScreen] : [wideScreen, bannerScreen]).map(query => window.matchMedia(query));
     const update = () => setLayout(placement(inline));
-    for (const query of queries) query.addEventListener('change', update);
+    window.addEventListener('resize', update);
     update();
     return () => {
-      for (const query of queries) query.removeEventListener('change', update);
+      window.removeEventListener('resize', update);
     };
   }, [inline]);
 
