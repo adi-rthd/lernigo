@@ -7,7 +7,8 @@ import ExamPrep from './components/ExamPrep.jsx';
 import Game from './components/Game.jsx';
 import LearnCourse, { HomeCourse } from './components/LearnA1.jsx';
 import Practice from './components/Practice.jsx';
-import PracticeBanner from './components/PracticeBanner.jsx';
+import PracticeBanner, { AdFree } from './components/PracticeBanner.jsx';
+import Pro, { usePro } from './components/Pro.jsx';
 import Progress from './components/Progress.jsx';
 import Read from './components/Read.jsx';
 import { cardsForLevel } from './data/index.js';
@@ -41,6 +42,7 @@ const navigation = [
 
 function currentPage() {
   const hash = location.hash.slice(1);
+  if (hash === 'pro') return hash;
   if (/^learn\/book-/.test(hash)) return hash;
   if (hash.startsWith('learn/')) return 'learn-a1' + hash.slice('learn'.length);
   if (/^learn-a[12](?:\/|$)/.test(hash) || hash === 'read/words' || hash === 'exam' || hash === 'practice/a2') return hash;
@@ -52,6 +54,7 @@ export default function App() {
   const { user, ready, api } = account;
   const [route, setRoute] = useState(currentPage);
   const [page, lessonId] = route.split('/');
+  const membership = usePro(user, page === 'pro');
   const courseLevel = page === 'learn-a2' ? 'A2' : 'A1';
   const isCourse = page === 'learn-a1' || page === 'learn-a2';
   const activeTab = isCourse ? 'learn' : page;
@@ -157,7 +160,9 @@ export default function App() {
           </nav>
         </div>
       </header>
+      <AdFree.Provider value={membership.active}>
       <main data-page={page}>
+        {page === 'pro' && <Pro key={learner} user={user} membership={membership} signIn={() => setDialogOpen(true)} />}
         <StudyPages onReview={startReview} key={learner + ':' + level} {...{ page, level, learner, cards, records, locked, track, sound, ready, saving, setSaving }}
           signedIn={!!user} guestRemaining={guestLimit - guestAttempts}
           onSignIn={() => setDialogOpen(true)}
@@ -199,6 +204,7 @@ export default function App() {
           {...{ user, api, ready, records }} onSignIn={() => setDialogOpen(true)} />}
         {page === 'settings' && <section id="settings">
           <div className="intro"><p className="kicker">Lernigo</p><h1>Settings</h1></div>
+          {membership.billing && <a className="outline" href="#pro">Manage Pro test</a>}
           <div className="panel preferences device-preferences">
             <h2>Appearance and sound</h2>
             <label className="field">Theme
@@ -217,6 +223,7 @@ export default function App() {
         </section>}
         {(page === 'home' || page === 'learn' || page === 'game' || (page === 'practice' && !locked)) && <PracticeBanner />}
       </main>
+      </AdFree.Provider>
       <footer className="site-footer">
         <div><a className="footer-brand" href="#home">Lernigo</a><p>Learn German with A1–B1 grammar, vocabulary practice, and flashcard games.</p></div>
         <nav aria-label="Footer navigation">
