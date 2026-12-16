@@ -1,6 +1,8 @@
 /* Shared account and study controls */
 .header-inner, main, .site-footer { width: min(1160px, calc(100% - 64px)); }
 .header-inner { min-height: 74px; grid-template-columns: auto 1fr auto; gap: 36px; }
+.header-brand { display: flex; align-items: center; gap: 9px; }
+.menu-level { display: none; }
 .header-actions, .account, .profile-heading, .account-plan, .allowance, .plan-status {
   display: flex; align-items: center; gap: 12px;
 }
@@ -13,7 +15,7 @@
 .account-name { max-width: 12ch; text-overflow: ellipsis; overflow: hidden; }
 .avatar {
   flex: none; display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
-  background: var(--forest); color: var(--on-primary); font-size: .94rem; font-weight: 650;
+  background: var(--forest); color: var(--on-primary); font-size: .94rem; font-weight: 650; object-fit: cover;
 }
 .plan-badge {
   display: inline-flex; align-items: center; justify-content: center; font: 700 .76rem/1.2 system-ui,sans-serif;
@@ -33,6 +35,7 @@
 .site-header nav a:hover, .site-header nav a[aria-current=page], .account:hover, .more-toggle:hover,
 .more-toggle[aria-expanded=true] { background: var(--tint); color: var(--forest-deep); }
 @media (min-width: 1061px) {
+  .header-brand .plan-badge { display: none; }
   .site-header nav { gap: 4px; justify-self: center; }
   .site-header nav a { padding: 11px 13px; border-radius: 10px; border: 0; }
   #extra-links {
@@ -44,24 +47,26 @@
 }
 @media (max-width: 1060px) {
   .header-inner { min-height: 62px; gap: 0 8px; grid-template-columns: 1fr auto auto; }
-  .header-actions { grid-area: 1 / 2; gap: 6px; }
-  .more-toggle { display: none; }
+  .header-actions { grid-area: 1 / 2; }
+  .more-toggle, .header-actions select, .account-name, .account .plan-badge { display: none; }
   #extra-links { display: contents; }
-  .header-actions .account { padding: 4px; }
-  .account-name { display: none; }
+  .header-actions .account { padding: 5px; min-height: 44px; }
+  .menu-level {
+    grid-column: 1/-1; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 4px 0 12px 10px; margin-bottom: 4px; border-bottom: 1px solid var(--line);
+    font-weight: 650; font-size: .9rem;
+  }
+  .menu-level button { min-width: 48px; min-height: 44px; }
+  .menu-level button[aria-pressed=true] { background: var(--forest); color: var(--on-primary); }
 }
 @media (max-width: 740px) {
   .header-inner, main, .site-footer { width: calc(100% - 32px); }
-  .header-actions select { width: 61px; padding-left: 8px; }
-  .header-actions .account { gap: 6px; }
   .brand { font-size: 1.12rem; gap: 6px; }
   .brand-mark { width: 27px; height: 27px; }
-  .account .plan-badge { padding: 5px 7px; }
+  .header-brand .plan-badge { padding: 4px 8px; }
 }
 @media (max-width: 359px) {
   .header-inner, main, .site-footer { width: calc(100% - 22px); }
-  .account .avatar { display: none; }
-  .account .plan-badge { padding: 8px 10px; }
   .header-inner { gap: 0 4px; }
 }
 
@@ -108,7 +113,7 @@
 .plan-grid .berlin { width: 65%; max-height: 185px; }
 .cancel-box { background: var(--tint); border-radius: 12px; padding: 16px; display: grid; gap: 10px; }
 .allowance { width: fit-content; color: var(--forest-deep); font-size: .87rem; margin-block: 8px; flex-wrap: wrap; }
-.allowance a, .account-plan a { text-decoration: underline; text-underline-offset: 3px; font-weight: 650; }
+.allowance a { text-decoration: underline; text-underline-offset: 3px; font-weight: 650; }
 .plan-status { padding: 16px 0; justify-content: center; flex-wrap: wrap; }
 .limit { display: grid; gap: 10px; text-align: center; }
 .settings-grid aside, .plan-summary, .signed-out { display: grid; align-content: start; gap: 18px; }
@@ -131,6 +136,16 @@
 .account-dialog .dialog-head button { border: 0; font-size: 1.5rem; }
 .account-plan { justify-content: space-between; margin: 14px 0; font-size: .87rem; color: var(--forest); }
 .account-dialog #auth-description { margin-block: 10px; }
+.account-dialog .profile-heading { padding-block: 8px 18px; }
+.account-dialog .profile-heading p { color: var(--muted); font-size: .88rem; margin-top: 4px; }
+.account-links { display: grid; margin-bottom: 18px; }
+.account-links :is(a, button) {
+  display: flex; align-items: center; justify-content: space-between; min-height: 50px;
+  padding: 0; background: transparent; border: 0; border-bottom: 1px solid var(--line);
+  color: var(--forest-deep); font-weight: 650;
+}
+.account-links :is(a, button):hover { color: var(--forest); background: var(--tint); }
+.account-dialog #auth-form + .outline { margin-top: 14px; }
 .account-dialog #auth-form { display: grid; gap: 14px; }
 .account-dialog .field { margin: 0; }
 .account-dialog .message:empty, .settings-grid .message:empty { display: none; }

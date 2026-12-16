@@ -1,7 +1,7 @@
 import Leaderboard from './components/Leaderboard.jsx';
 import { Community, Discussion } from './components/Community.jsx';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { AccountDialog, ProfileSettings } from './components/Account.jsx';
+import { AccountDialog, Avatar, ProfileSettings } from './components/Account.jsx';
 import CheatSheet from './components/CheatSheet.jsx';
 import ExamPrep from './components/ExamPrep.jsx';
 import Game from './components/Game.jsx';
@@ -12,7 +12,7 @@ import Pro, { CheckStatus, Membership, PlanBadge, PlanSummary, Resource, usePro 
 import Progress from './components/Progress.jsx';
 import Read from './components/Read.jsx';
 import { cardsForLevel } from './data/index.js';
-import { availableLevel } from './study.js';
+import { availableLevel, availableLevels } from './study.js';
 import { useChallenges } from './useChallenges.js';
 import { useSound } from './useSound.js';
 import {
@@ -89,6 +89,7 @@ export default function App() {
   const preferred = selection?.learner === learner ? selection.level : readLocal(preference, account.level);
   const level = availableLevel(linked === 'B1' ? preferred : linked ?? preferred);
   const headerLevel = linked ?? level;
+  const levelOptions = activeTab === 'learn' ? [...availableLevels, 'B1'] : availableLevels;
   const locked = !user && guestAttempts >= guestLimit;
   useEffect(() => {
     if (!ready || !linked || linked === 'B1') return;
@@ -213,15 +214,19 @@ export default function App() {
         }
       }}>
         <div className="header-inner">
-          <a className="brand" href="#home" aria-label="Lernigo home" onClick={() => setMenuOpen(false)}><img className="brand-mark" src={import.meta.env.BASE_URL + 'lernigo.svg'} width="32" height="32" alt="" />Lernigo</a>
+          <div className="header-brand">
+            <a className="brand" href="#home" aria-label="Lernigo home" onClick={() => setMenuOpen(false)}>
+              <img className="brand-mark" src={import.meta.env.BASE_URL + 'lernigo.svg'} width="32" height="32" alt="" />Lernigo
+            </a>
+            {user && <PlanBadge />}
+          </div>
           <div className="header-actions">
             <select aria-label="German level" value={headerLevel} onChange={event => selectLevel(event.target.value)} disabled={saving}>
-              <option>A1</option><option>A2</option>
-              {activeTab === 'learn' && <option>B1</option>}
+              {levelOptions.map(option => <option key={option}>{option}</option>)}
             </select>
-            <button type="button" className="account" aria-label={user ? 'Account · ' + membership.label : 'Sign in'}
+            <button type="button" className="account" aria-haspopup="dialog" aria-label={user ? 'Account · ' + identity : 'Sign in'}
               disabled={saving} onClick={() => { setMenuOpen(false); setDialogOpen(true); }}>
-              {user ? <><span className="avatar">{identity[0].toUpperCase()}</span><span className="account-name">{identity}</span><PlanBadge /></> : 'Sign in'}
+              {user ? <><Avatar account={account} /><span className="account-name">{identity}</span><PlanBadge /></> : 'Sign in'}
             </button>
           </div>
           <button ref={menuButton} type="button" className="outline menu-toggle" aria-label={menuOpen ? 'Close menu' : 'Open menu'}
@@ -229,6 +234,19 @@ export default function App() {
             <span className="menu-icon" aria-hidden="true"><span /><span /><span /></span>
           </button>
           <nav id="main-navigation" aria-label="Main navigation" data-open={menuOpen}>
+            <div className="menu-level" role="group" aria-label="German level">
+              <span>German level</span>
+              <div className="segments">
+                {levelOptions.map(option => (
+                  <button key={option} type="button" disabled={saving} aria-pressed={headerLevel === option}
+                    onClick={() => {
+                      if (option === headerLevel) setMenuOpen(false);
+                      else selectLevel(option);
+                      menuButton.current.focus();
+                    }}>{option}</button>
+                ))}
+              </div>
+            </div>
             {navigation.slice(0, 5).map(navItem)}
             <button type="button" ref={moreButton} className="more-toggle" aria-expanded={menuOpen} aria-controls="extra-links"
               onClick={() => setMenuOpen(!menuOpen)}>{navigation.slice(5).find(([id]) => id === activeTab)?.[1] ?? 'More'} ⌄</button>
