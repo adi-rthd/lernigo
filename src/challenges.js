@@ -42,6 +42,18 @@ export function mistakeCards(cards, records, mistakes) {
   });
 }
 
+// Chapters can have separate progress records for the same word and meaning.
+export function rematchWords(missed) {
+  const words = new Map();
+  for (const card of missed) {
+    const key = JSON.stringify([german(card), card.en]);
+    const word = words.get(key);
+    if (word) word.ids.push(card.id);
+    else words.set(key, { card, ids: [card.id] });
+  }
+  return [...words.values()];
+}
+
 export function recordMistake(mistakes, cardId, correct, day, previouslyMissed) {
   const entry = mistakes[cardId];
   if (!correct) return { ...mistakes, [cardId]: { since: day, days: [] } };
