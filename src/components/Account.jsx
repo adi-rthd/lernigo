@@ -3,6 +3,18 @@ import { PlanBadge } from './Pro.jsx';
 
 const usernamePattern = '[A-Za-z0-9_]{3,24}';
 
+export function Avatar({ account: { user, profile } }) {
+  const [failedPhoto, setFailedPhoto] = useState(null);
+  const google = user.providerData.find(provider => provider.providerId === 'google.com');
+  const photo = google?.photoURL || (google && user.photoURL);
+  const name = profile?.firstName || profile?.username || user.displayName || user.email || 'L';
+
+  if (photo && photo !== failedPhoto && /^https:\/\/[a-z0-9.-]+\.googleusercontent\.com\//i.test(photo)) {
+    return <img className="avatar" src={photo} alt="" referrerPolicy="no-referrer" onError={() => setFailedPhoto(photo)} />;
+  }
+  return <span className="avatar" aria-hidden="true">{name[0].toUpperCase()}</span>;
+}
+
 function normalizedIdentity(fields) {
   return {
     firstName: fields.firstName.trim(),
@@ -70,7 +82,7 @@ export function ProfileSettings({ level, account, saving, save }) {
   return (
     <form className="panel preferences" onSubmit={submit}>
       <div className="profile-heading">
-        <span className="avatar">{(settings.firstName || account.user.email || 'L')[0].toUpperCase()}</span>
+        <Avatar account={account} />
         <div><h2>Profile <PlanBadge /></h2><p>{account.user.email}</p></div>
       </div>
       <IdentityFields value={settings} onChange={change} disabled={busy} />
@@ -112,6 +124,7 @@ export function AccountDialog({ account, level, onClose, onRegistered }) {
   const dialog = useRef(null);
   const [registering, setRegistering] = useState(false);
   const [passwordSetFor, setPasswordSetFor] = useState(null);
+  const [showPasswordForm, setShowPasswordForm] = useState(false);
   const googleAccount = user?.providerData.find(provider => provider.providerId === 'google.com');
   const needsPassword = googleAccount && user.emailVerified && user.email && user.uid !== passwordSetFor
     && !user.providerData.some(provider => provider.providerId === 'password');
@@ -178,24 +191,36 @@ export function AccountDialog({ account, level, onClose, onRegistered }) {
   return (
     <dialog className="account-dialog" ref={dialog} aria-labelledby="auth-title" aria-describedby="auth-description" onCancel={event => { event.preventDefault(); if (!busy) onClose(); }}>
       <div className="dialog-head">
-        <h2 id="auth-title">{needsPassword ? 'Set a Lernigo password' : user ? 'Your account' : registering ? 'Create an account' : 'Sign in to Lernigo'}</h2>
+        <h2 id="auth-title">{user ? 'Your account' : registering ? 'Create an account' : 'Sign in to Lernigo'}</h2>
         <button className="outline small" type="button" aria-label="Close dialog" disabled={busy} onClick={onClose}>×</button>
       </div>
-      <div className="account-plan">
-        <PlanBadge />
-        {user ? <a href="#pro" onClick={onClose}>Plan &amp; billing →</a> : <span>20 answers and 5 games daily</span>}
-      </div>
-      {user && <a href="#settings" className="text-button" onClick={onClose}>Edit profile &amp; settings</a>}
-      {googleAccount ? <div id="auth-description">
-        <strong>{user.displayName || googleAccount.displayName || 'Google account'}</strong>
-        <p>{user.email}</p>
-        {needsPassword && <p>Set a password if you also want to sign in with your email.</p>}
-      </div> : <p id="auth-description">{user ? account.profile?.username ? '@' + account.profile.username + ' · ' + user.email : user.email : !ready ? 'Connecting to Lernigo…'
-        : api ? registering ? 'Start with ' + level + ' German. Change your level anytime in the header.' : 'Sign in to sync your practice and settings across devices.' : 'Couldn’t load your account. Reload this page to try again.'}</p>}
+      {user ? <>
+        <div id="auth-description" className="profile-heading">
+          <Avatar account={account} />
+          <div>
+            <strong>{account.profile?.username ? '@' + account.profile.username : user.displayName || googleAccount?.displayName || 'Learner'}</strong>
+            <PlanBadge />
+            <p>{user.email}</p>
+          </div>
+        </div>
+        <div className="account-links">
+          <a href="#settings" onClick={onClose}>Edit profile &amp; settings <span aria-hidden="true">→</span></a>
+          <a href="#pro" onClick={onClose}>Plan &amp; billing <span aria-hidden="true">→</span></a>
+          {needsPassword && <button type="button" aria-expanded={showPasswordForm} disabled={busy}
+            onClick={() => { setShowPasswordForm(!showPasswordForm); setMessage(''); }}>
+            Set a password <span aria-hidden="true">{showPasswordForm ? '−' : '+'}</span>
+          </button>}
+        </div>
+      </> : <>
+        <div className="account-plan"><PlanBadge /><span>20 answers and 5 games daily</span></div>
+        <p id="auth-description">{!ready ? 'Connecting to Lernigo…'
+          : api ? registering ? 'Start with ' + level + ' German. You can change your level anytime.' : 'Sign in to sync your practice and settings across devices.' : 'Couldn’t load your account. Reload this page to try again.'}</p>
+      </>}
       {api && ready && !user && !registering &&
         <button type="button" className="outline google-sign-in" disabled={busy}
           onClick={() => void perform(() => api.signInWithGoogle())}>Continue with Google</button>}
-      {needsPassword && <form id="auth-form" onSubmit={submitPassword}>
+      {needsPassword && showPasswordForm && <form id="auth-form" onSubmit={submitPassword}>
+        <p className="field-hint">Set a password if you also want to sign in with your email.</p>
         <label className="field">Set password
           <input type="password" name="password" autoComplete="new-password" minLength={6} required disabled={busy} />
         </label>
