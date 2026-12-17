@@ -14,7 +14,12 @@ test('all A1–B1 chapters have complete lesson explanations and five examples',
 
   for (const chapter of chapters) {
     assert.ok(chapter.title, `chapter ${chapter.id} needs a title`);
-    assert.ok(chapter.rule, `${chapter.title} needs an explanation`);
+    assert.ok(chapter.rule.split(/\s+/).length >= 40, `${chapter.title} needs a detailed explanation`);
+    assert.equal(chapter.worked.length, 2, `${chapter.title} needs two worked examples`);
+    for (const [german, english, reason] of chapter.worked) {
+      assert.ok(german.trim() && english.trim() && reason.trim(), `${chapter.title} has an incomplete worked example`);
+    }
+    assert.ok(chapter.model.trim(), `${chapter.title} needs a model answer`);
     assert.ok(chapter.pattern, `${chapter.title} needs a pattern`);
     assert.ok(chapter.note, `${chapter.title} needs a common-error note`);
     assert.ok(chapter.usage, `${chapter.title} needs a real-life use`);
