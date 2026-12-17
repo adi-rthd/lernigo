@@ -223,39 +223,52 @@ function Lesson({ chapter, level, entry, save, all }) {
     <div className="book-tabs" role="group" aria-label="Chapter sections">
       {tabs.map(name => <button key={name} aria-pressed={tab === name} onClick={() => setTab(name)}>{name}</button>)}
     </div>
-    {tab === 'Lesson' && <>
-      <p>{rule}</p>
-      <div className="book-pattern">
-        <h2>{id === 3 ? 'Sound guide' : 'The pattern'}</h2>
-        <p>{pattern}</p>
-        {breakdowns[id] && <dl className="book-parts">
-          {breakdowns[id].map(([label, value]) => <div key={label}>
-            <dt>{label}</dt><dd lang="de">{value}</dd>
-          </div>)}
-        </dl>}
+    {tab === 'Lesson' && <div className="lesson-content">
+      <section className="lesson-explanation" aria-label="Explanation">
+        <p>{rule}</p>
+        <div className="book-pattern">
+          <h2>{id === 3 ? 'Sound guide' : 'The pattern'}</h2>
+          <p>{pattern}</p>
+          {breakdowns[id] && <dl className="book-parts">
+            {breakdowns[id].map(([label, value]) => <div key={label}>
+              <dt>{label}</dt><dd lang="de">{value}</dd>
+            </div>)}
+          </dl>}
+        </div>
+      </section>
+      <section className="lesson-examples" aria-labelledby="lesson-examples-heading">
+        <h2 id="lesson-examples-heading">Five examples</h2>
+        {error && <p role="alert">{error}</p>}
+        {examples.map(([de, en]) => <div className="book-example" key={de}>
+          <div><strong lang="de">{de}</strong><p>{en}</p></div>
+          <button className="outline" aria-label={'Listen to ' + de} onClick={() => speakGerman(de, setError)}>Listen</button>
+        </div>)}
+      </section>
+      <section className="lesson-guidance" aria-label="Using this grammar">
+        <div><h2>Watch out</h2><p>{note}</p></div>
+        <div><h2>Try it in daily life</h2><p>{usage}</p></div>
+      </section>
+      <div className="lesson-actions">
+        <button className="primary" onClick={() => { setTab('Practice'); window.scrollTo(0, 0); }}>
+          {entry.answers?.length ? 'Continue practice' : 'Practise · ' + questionCount + ' questions'} →
+        </button>
+        <AskLink topic={level + ' · ' + title}>Ask about this chapter →</AskLink>
       </div>
-      <h2>Five examples</h2>
-      {error && <p role="alert">{error}</p>}
-      {examples.map(([de, en]) => <div className="book-example" key={de}>
-        <div><strong lang="de">{de}</strong><p>{en}</p></div>
-        <button className="outline" aria-label={'Listen to ' + de} onClick={() => speakGerman(de, setError)}>Listen</button>
-      </div>)}
-      <h2>Watch out</h2><p>{note}</p>
-      <h2>Try it in daily life</h2><p>{usage}</p>
-      <button className="primary" onClick={() => { setTab('Practice'); window.scrollTo(0, 0); }}>
-        {entry.answers?.length ? 'Continue practice' : 'Practise · ' + questionCount + ' questions'} →
-      </button>
-    </>}
+    </div>}
     {tab === 'Practice' && <ChapterPractice {...{ chapter, entry, save }} next={link(all[id]?.id ?? level)} />}
-    {tab === 'Notebook' && <>
-      <label className="field">Private notes
-        <textarea rows={5} value={entry.note ?? ''} onChange={e => save({ note: e.target.value })}
-          placeholder="Write your own sentence or a reminder…" />
-      </label>
-      <p className="field-hint">Saved in this browser. Find your notes under Saved on the roadmap.</p>
-      <h2>Community examples</h2>
-      <ChapterExamples chapter={id} />
-    </>}
-    <AskLink topic={level + ' · ' + title}>Ask about this chapter →</AskLink>
+    {tab === 'Notebook' && <div className="lesson-notebook">
+      <section className="lesson-notes" aria-label="Private notes">
+        <label className="field">Private notes
+          <textarea rows={5} value={entry.note ?? ''} onChange={e => save({ note: e.target.value })}
+            placeholder="Write your own sentence or a reminder…" />
+        </label>
+        <p className="field-hint">Saved in this browser. Find your notes under Saved on the roadmap.</p>
+      </section>
+      <section className="lesson-community" aria-labelledby="lesson-community-heading">
+        <h2 id="lesson-community-heading">Community examples</h2>
+        <ChapterExamples chapter={id} />
+      </section>
+    </div>}
+    {tab !== 'Lesson' && <AskLink topic={level + ' · ' + title}>Ask about this chapter →</AskLink>}
   </article>;
 }
