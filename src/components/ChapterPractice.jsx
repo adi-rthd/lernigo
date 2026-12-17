@@ -1,18 +1,20 @@
 import { useState } from 'react';
 import { shuffle } from '../study.js';
-import { hasFocusedTargets, practiceQuestionCount, targetWord } from '../chapterPractice.js';
+import { getGapTarget, hasFocusedTargets, practiceQuestionCount } from '../chapterPractice.js';
 
-function Gap({ id, de, onAnswer }) {
+function Gap({ id, de, exampleIndex, onAnswer }) {
   const [value, setValue] = useState('');
-  const tokens = [...de.matchAll(/[\p{L}0-9]+/gu)];
-  const token = tokens[targetWord(id, tokens.map(match => match[0]))];
-  if (!token) return <p role="status">This example needs a different practice question.</p>;
+  const target = getGapTarget(id, de, exampleIndex);
+  if (!target) return <p role="status">This example needs a different practice question.</p>;
+  const sentence = target.beforeWord
+    ? de.slice(0, target.start) + '____ ' + de.slice(target.start)
+    : de.slice(0, target.start) + '____' + de.slice(target.end);
   return <form onSubmit={event => {
     event.preventDefault();
-    onAnswer(value.trim().normalize().toLowerCase() === token[0].toLowerCase());
+    onAnswer(value.trim().normalize().toLowerCase() === target.answer.toLowerCase());
   }}>
-    <p lang="de">{de.slice(0, token.index)}____{de.slice(token.index + token[0].length)}</p>
-    <input lang="de" autoComplete="off" spellCheck={false} aria-label="Missing word" placeholder="Missing word"
+    <p lang="de">{sentence}</p>
+    <input lang="de" autoComplete="off" spellCheck={false} aria-label={id === 3 ? 'Missing sound or spelling' : id === 15 ? 'Article or Ø' : 'Missing word'} placeholder={id === 3 ? 'Sound or letters' : id === 15 ? 'Ø if no article' : 'Missing word'}
       value={value} onChange={event => setValue(event.target.value)} />
     <button className="primary" disabled={!value.trim()}>Check answer</button>
   </form>;
@@ -39,11 +41,11 @@ function Rebuild({ de, onAnswer }) {
 
 function Question({ chapter, index, onAnswer, gapPractice }) {
   const { examples, id } = chapter;
-  const [de, en] = examples[index % examples.length];
+  const exampleIndex = index % examples.length;
+  const [de, en] = examples[exampleIndex];
   const [options] = useState(() => shuffle([en, ...shuffle(examples.map(pair => pair[1]).filter(text => text !== en)).slice(0, 2)]));
   const mode = Math.floor(index / examples.length);
-  const exampleTokens = [...de.matchAll(/[\p{L}0-9]+/gu)].map(match => match[0]);
-  const hasFocus = targetWord(id, exampleTokens) >= 0;
+  const hasFocus = getGapTarget(id, de, exampleIndex) !== null;
   const showGap = gapPractice && mode === 1 && hasFocus;
   const showRebuild = mode === 2 || mode === 1 && !showGap;
   return <>
@@ -51,7 +53,7 @@ function Question({ chapter, index, onAnswer, gapPractice }) {
     <p lang={mode ? 'en' : 'de'}>{mode ? en : de}</p>
     {mode === 0 && options.map(option =>
       <button key={option} className="outline" onClick={() => onAnswer(option === en)}>{option}</button>)}
-    {showGap && <Gap {...{ id, de, onAnswer }} />}
+    {showGap && <Gap {...{ id, de, exampleIndex, onAnswer }} />}
     {showRebuild && <Rebuild {...{ de, onAnswer }} />}
   </>;
 }

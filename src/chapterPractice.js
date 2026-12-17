@@ -1,6 +1,7 @@
 const focusPatterns = {
   1: /^(?:lerne|kaufst|trinkt|besuchen|liest)$/i,
   2: /^(?:wohne|lerne|arbeitet|lese|haben)$/i,
+  3: [/ei/i, /ie/i, /(?:eu|äu)/i, /sch/i, /(?:ch|ß)/i],
   4: /^(?:ich|du|er|wir|sie)$/i,
   5: /^(?:lerne|lernst|lernt|lernen)$/i,
   6: /^(?:bin|bist|ist|sind|seid)$/i,
@@ -12,6 +13,7 @@ const focusPatterns = {
   12: /^(?:der|die|das)$/i,
   13: /^(?:der|die|das|den)$/i,
   14: /^(?:ein|eine|einen|einer)$/i,
+  15: /^(?:Wasser|Äpfel|Englisch|Lehrer|Katzen)$/i,
   16: /^(?:Tische|Kinder|Frauen|Autos|Äpfel)$/i,
   17: /^(?:der|eine|das|die|er)$/i,
   18: /^(?:den|eine|ein|seine)$/i,
@@ -45,6 +47,7 @@ const focusPatterns = {
   46: /^Trotzdem$/i,
   47: /^(?:und|aber|weil|Deshalb|wenn)$/i,
   48: /^(?:Zuerst|Dann|Danach|Schließlich|Ende)$/i,
+  49: /^(?:morgen|heute|abends)$/i,
   50: /^(?:ihn|ihm|einen|meiner|dem)$/i,
   51: /^(?:den|einen|seine|diesen|mich)$/i,
   52: /^(?:meiner|Ihnen|meinem|mir|dem)$/i,
@@ -70,6 +73,7 @@ const focusPatterns = {
   72: /^(?:hätte|Könnten|Wären|würde|solltest)$/i,
   73: /^(?:wo|wann|wie|ob|warum)$/i,
   74: /^(?:der|die|das|den)$/i,
+  75: [/^wird$/i, /^wird$/i, /^um$/i, /^damit$/i, /^wird$/i],
   76: /^(?:arbeitete|ging|las|brachten|dachte)$/i,
   77: /^(?:habe|arbeitete|war|mussten|kam)$/i,
   78: /^(?:hatte|war|geschrieben|aufgestanden|hatten)$/i,
@@ -107,17 +111,32 @@ const focusPatterns = {
   110: /^(?:Weil|dass|Wenn|ob|Nachdem)$/i,
 };
 
-export function targetWord(id, words) {
-  const focus = focusPatterns[id];
+export function targetWord(id, words, exampleIndex = 0) {
+  const patterns = focusPatterns[id];
+  const focus = Array.isArray(patterns) ? patterns[exampleIndex] : patterns;
   if (!focus) return -1;
+  if (id === 3) return focus.test(words.join(' ')) ? 0 : -1;
   return words.findLastIndex(word => focus.test(word));
 }
 
+export function getGapTarget(id, sentence, exampleIndex = 0) {
+  if (id === 3) {
+    const pattern = focusPatterns[id][exampleIndex];
+    const match = pattern.exec(sentence);
+    return match ? { start: match.index, end: match.index + match[0].length, answer: match[0] } : null;
+  }
+
+  const tokens = [...sentence.matchAll(/[\p{L}0-9]+/gu)];
+  const words = tokens.map(match => match[0]);
+  const index = targetWord(id, words, exampleIndex);
+  if (index < 0) return null;
+
+  if (id === 15) return { start: tokens[index].index, end: tokens[index].index, answer: 'Ø', beforeWord: true };
+  return { start: tokens[index].index, end: tokens[index].index + tokens[index][0].length, answer: tokens[index][0] };
+}
+
 export function hasFocusedTargets(chapter) {
-  return chapter.examples.every(([de]) => {
-    const words = [...de.matchAll(/[\p{L}0-9]+/gu)].map(match => match[0]);
-    return targetWord(chapter.id, words) >= 0;
-  });
+  return chapter.examples.every(([de], exampleIndex) => getGapTarget(chapter.id, de, exampleIndex) !== null);
 }
 
 export function practiceQuestionCount(chapter) {

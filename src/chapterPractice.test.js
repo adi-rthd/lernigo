@@ -3,7 +3,7 @@ import test from 'node:test';
 import a1 from './data/grammar-a1.json' with { type: 'json' };
 import a2 from './data/grammar-a2.json' with { type: 'json' };
 import b1 from './data/grammar-b1.json' with { type: 'json' };
-import { hasFocusedTargets, practiceQuestionCount, targetWord } from './chapterPractice.js';
+import { getGapTarget, hasFocusedTargets, practiceQuestionCount } from './chapterPractice.js';
 
 const chapters = [...a1, ...a2, ...b1];
 
@@ -28,15 +28,17 @@ test('all A1–B1 chapters have complete lesson explanations and five examples',
 
 test('missing-word practice only runs when every example has a chapter-focused target', () => {
   for (const chapter of chapters) {
-    if (!hasFocusedTargets(chapter)) {
-      assert.equal(practiceQuestionCount(chapter), 10);
-      continue;
-    }
-
+    assert.ok(hasFocusedTargets(chapter), `${chapter.title} needs a focused practice target`);
     assert.equal(practiceQuestionCount(chapter), 15);
-    for (const [german] of chapter.examples) {
-      const words = [...german.matchAll(/[\p{L}0-9]+/gu)].map(match => match[0]);
-      assert.notEqual(targetWord(chapter.id, words), -1, `${chapter.title} has an unfocused gap`);
+    for (const [exampleIndex, [german]] of chapter.examples.entries()) {
+      assert.ok(getGapTarget(chapter.id, german, exampleIndex), `${chapter.title} has an unfocused gap`);
     }
   }
+});
+
+test('sound and no-article lessons use tasks that match their topics', () => {
+  const sounds = a1.find(chapter => chapter.id === 3);
+  const noArticle = a1.find(chapter => chapter.id === 15);
+  assert.deepEqual(sounds.examples.map(([sentence], index) => getGapTarget(3, sentence, index)?.answer), ['Ei', 'ie', 'eu', 'Sch', 'ch']);
+  assert.ok(noArticle.examples.every(([sentence], index) => getGapTarget(15, sentence, index)?.answer === 'Ø'));
 });
