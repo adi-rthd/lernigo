@@ -3,6 +3,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { paymentEvents } from './webhooks.mjs';
 import { resources } from './content.mjs';
+import { coupons } from './coupons.mjs';
 
 const plans = {
   monthly: { amount: 9900, cycles: 12 },
@@ -40,7 +41,7 @@ function dailyUsage(db) {
   };
 }
 
-export function billingServer(env, database, request = fetch) {
+export function billingServer(env, database, request = fetch, couponSeeds) {
   const { RAZORPAY_KEY_ID: key, RAZORPAY_KEY_SECRET: secret, PRO_TEST_UID: tester,
     VITE_FIREBASE_API_KEY: firebaseKey, BILLING_MODE: mode = 'test' } = env;
   if (!['test', 'live'].includes(mode) || !key?.startsWith('rzp_' + mode + '_') ||
@@ -64,6 +65,28 @@ export function billingServer(env, database, request = fetch) {
   const remove = database.prepare('DELETE FROM ' + table + ' WHERE uid = ? AND reserved = ?');
   const scheduled = database.prepare('SELECT 1 FROM cancellations WHERE id=?');
   const meter = dailyUsage(database);
+  const discounts = coupons(database, mode, couponSeeds);
+  const offerId = env.RAZORPAY_COUPON_45_OFFER;
+  if (offerId && !/^offer_[a-z0-9]+$/i.test(offerId)) throw new Error('Check the Razorpay 45% offer ID.');
+  const couponPrice = (term, percent) => Math.round(plans[term].amount * (100 - percent) / 100);
+  function quote(uid, term, code) {
+    if (!Object.hasOwn(plans, term) || find.get(uid)) return { couponError: 'Start with a free account to use a coupon.' };
+    const coupon = discounts.available(code, uid);
+    if (!coupon) return { couponError: 'This coupon is invalid, reserved or already used.' };
+    if (coupon.percent === 45 && !offerId) return { couponError: '45% coupons are temporarily unavailable.' };
+    return { coupon, percent: coupon.percent, amount: couponPrice(term, coupon.percent), term };
+  }
+  function transaction(work) {
+    database.exec('BEGIN IMMEDIATE');
+    try {
+      const result = work();
+      database.exec('COMMIT');
+      return result;
+    } catch (err) {
+      database.exec('ROLLBACK');
+      throw err;
+    }
+  }
   const verified = new Map();
   const events = paymentEvents(database, env.RAZORPAY_WEBHOOK_SECRET, () => verified.clear());
   const auth = 'Basic ' + Buffer.from(key + ':' + secret).toString('base64');
@@ -75,7 +98,7 @@ export function billingServer(env, database, request = fetch) {
       body: body && JSON.stringify(body),
       redirect: 'error', signal: AbortSignal.timeout(10000),
     });
-    if (!response.ok) throw new Error('Razorpay request failed');
+    if (!response.ok) throw Object.assign(new Error('Razorpay request failed'), { status: response.status });
     return response.json();
   }
 
@@ -98,33 +121,76 @@ export function billingServer(env, database, request = fetch) {
     if (!account?.disabled) return account?.localId;
   }
 
-  async function subscription(uid, action, expected) {
+  const hasLifetime = coupon => coupon?.percent === 100 && coupon.redeemed != null;
+  const lifetimePlan = term => ({ state: 'active', term, until: null, lifetime: true,
+    ending: true, source: 'coupon', discount: 100 });
+
+  async function subscription(uid, action, expected, code) {
     const now = nowSeconds();
+    const existingCoupon = discounts.forUser(uid);
     const row = find.get(uid);
+    if (!row && hasLifetime(existingCoupon)) return lifetimePlan(existingCoupon.term);
     if (row && !row.id) {
       // The provider may have accepted a timed-out request. Wait beyond the checkout expiry.
       if (now <= row.reserved + 1900) return { state: 'processing' };
-      remove.run(uid, row.reserved);
+      transaction(() => { remove.run(uid, row.reserved); discounts.release(uid); });
       return { state: 'free' };
     }
     if (!row && !Object.hasOwn(plans, action)) return { state: 'free' };
+    if (code && row) return { couponError: 'Discard your existing checkout before applying a coupon.' };
     const term = row?.term ?? action;
+    const initialQuote = code ? quote(uid, term, code) : null;
+    if (initialQuote?.couponError) return initialQuote;
+    if (initialQuote?.percent === 100) {
+      return transaction(() => {
+        const current = quote(uid, term, code);
+        if (current.couponError || !discounts.claim(current.coupon, uid, term, null, now)) {
+          return { couponError: 'This coupon is no longer available.' };
+        }
+        return lifetimePlan(term);
+      });
+    }
     let sub;
     if (row) {
       sub = await razorpay('subscriptions/' + row.id);
     } else {
       await validatePlan(term);
-      if (!reserve.run(uid, term, now).changes) return { state: 'processing' };
-      sub = await razorpay('subscriptions', {
-        plan_id: ids[term], total_count: plans[term].cycles, quantity: 1,
-        customer_notify: false, expire_by: now + 1800,
+      const reservation = transaction(() => {
+        if (find.get(uid) || hasLifetime(discounts.forUser(uid))) return { state: 'processing' };
+        if (code) {
+          const current = quote(uid, term, code);
+          if (current.couponError) return current;
+          if (!discounts.claim(current.coupon, uid, term, offerId, now)) {
+            return { couponError: 'This coupon is no longer available.' };
+          }
+        }
+        if (!reserve.run(uid, term, now).changes) throw new Error('Reservation conflict');
+        return null;
       });
+      if (reservation) return reservation;
+      try {
+        sub = await razorpay('subscriptions', {
+          plan_id: ids[term], total_count: plans[term].cycles, quantity: 1,
+          customer_notify: false, expire_by: now + 1800,
+          ...(code ? { offer_id: offerId } : {}),
+        });
+      } catch (err) {
+        // A definite invalid-offer response created no checkout. Ambiguous
+        // network failures retain the reservation until the checkout expires.
+        if (!code || err.status !== 400) throw err;
+        transaction(() => { remove.run(uid, now); discounts.release(uid); });
+        return { couponError: 'Razorpay could not apply this offer. Please try again later.' };
+      }
       if (!/^sub_[a-z0-9]+$/i.test(sub.id)) throw new Error('Missing subscription');
       attach.run(sub.id, uid, now);
     }
     if (sub.plan_id !== ids[term] || (row && sub.id !== row.id) || sub.quantity !== 1) {
       throw new Error('Unexpected subscription');
     }
+    const discount = discounts.forUser(uid);
+    // A reserved coupon belongs to this subscription only until its first payment.
+    const discounted = discount?.percent === 45 && !discount.redeemed;
+    if (discounted && sub.paid_count > 0) discounts.consume(uid, now);
     let ending = Boolean(scheduled.get(sub.id));
     if (action === 'cancel' && !ending && ['created', 'authenticated', 'active', 'pending', 'halted', 'paused'].includes(sub.status)) {
       // A stale checkout tab must never cancel a different or recently activated subscription.
@@ -137,7 +203,8 @@ export function billingServer(env, database, request = fetch) {
         ending = true;
       }
     }
-    const details = { term, reference: sub.id + ':' + sub.status };
+    const details = { term, reference: sub.id + ':' + sub.status,
+      ...(discounted && !sub.paid_count ? { discount: 45, firstAmount: couponPrice(term, 45) } : {}) };
     const until = sub.current_end ?? (sub.status === 'completed' ? sub.end_at : null);
     if (['active', 'completed'].includes(sub.status) && sub.paid_count > 0 && until > nowSeconds()) {
       if (events.reversed(sub)) {
@@ -147,11 +214,18 @@ export function billingServer(env, database, request = fetch) {
         ending: ending || sub.status === 'completed' || sub.remaining_count === 0 };
     }
     if (['cancelled', 'expired', 'completed'].includes(sub.status)) {
-      remove.run(uid, row?.reserved ?? now);
-      database.prepare('DELETE FROM cancellations WHERE id=?').run(sub.id);
+      transaction(() => {
+        remove.run(uid, row?.reserved ?? now);
+        // Reuse only when the provider definitively confirms an unpaid terminal checkout.
+        if (!sub.paid_count && discounted && ['cancelled', 'expired'].includes(sub.status)) discounts.release(uid);
+        database.prepare('DELETE FROM cancellations WHERE id=?').run(sub.id);
+      });
       return { state: 'free' };
     }
     if (sub.status === 'created') {
+      if (discounted && sub.offer_id !== discount.offer) {
+        return { ...details, state: 'pending', reason: 'discount unavailable', ending: false };
+      }
       const url = new URL(sub.short_url);
       if (url.protocol !== 'https:' || !/^(rzp\.io|rzp\.to|([a-z0-9-]+\.)*razorpay\.com)$/i.test(url.hostname)) {
         throw new Error('Unexpected checkout host');
@@ -167,8 +241,13 @@ export function billingServer(env, database, request = fetch) {
     const metered = Object.hasOwn(limits, action);
     const content = Object.hasOwn(resources, action);
     if (!canSubscribe && !metered && action !== 'status') return reply(403, {});
-    if (mode === 'live' && (action === 'cancel' || action === 'verify' || Object.hasOwn(plans, action)) && headers['x-lernigo-mode'] !== 'live') {
+    if (mode === 'live' && (action === 'cancel' || action === 'verify' || action === 'coupon' || Object.hasOwn(plans, action)) && headers['x-lernigo-mode'] !== 'live') {
       return reply(409, {});
+    }
+    if (action === 'coupon') {
+      const result = quote(uid, headers['x-coupon-term'], headers['x-coupon-code']);
+      if (result.couponError) return reply(400, { couponError: result.couponError });
+      return reply(200, { term: result.term, percent: result.percent, amount: result.amount });
     }
     if (action === 'verify') {
       const id = find.get(uid)?.id;
@@ -190,11 +269,13 @@ export function billingServer(env, database, request = fetch) {
       plan = cached.plan;
     } else {
       verified.delete(uid);
-      plan = await subscription(uid, action, headers['x-subscription']);
+      plan = await subscription(uid, action, headers['x-subscription'],
+        Object.hasOwn(plans, action) ? headers['x-coupon-code'] : undefined);
+      if (plan.couponError) return reply(400, { couponError: plan.couponError });
       if (plan.conflict) return reply(409, {});
       if (plan.state === 'active') {
         if (verified.size >= 1000) verified.delete(verified.keys().next().value);
-        verified.set(uid, { plan, expires: Math.min(plan.until, nowSeconds() + 60) });
+        verified.set(uid, { plan, expires: Math.min(plan.until ?? Infinity, nowSeconds() + 60) });
       }
     }
     const paid = plan.state === 'active';
@@ -215,7 +296,7 @@ export function billingServer(env, database, request = fetch) {
         return reply(500, {});
       }
     }
-    const action = req.url.match(/^\/api\/billing\/(monthly|yearly|status|verify|cancel|practice|game|grammar|courses|tables|exam)$/)?.[1];
+    const action = req.url.match(/^\/api\/billing\/(monthly|yearly|coupon|status|verify|cancel|practice|game|grammar|courses|tables|exam)$/)?.[1];
     if (req.method !== 'POST' || !action) return reply(404, {});
     try {
       const uid = await identity(req.headers.authorization?.match(/^Bearer (\S+)$/)?.[1]);

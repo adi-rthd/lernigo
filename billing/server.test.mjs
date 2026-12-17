@@ -3,6 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { billingServer } from './server.mjs';
+import { couponDigest } from './coupons.mjs';
+import seeds from './coupon-seeds.json' with { type: 'json' };
 
 const env = {
   PRO_TEST_UID: 'owner', VITE_FIREBASE_API_KEY: 'fixture',
@@ -66,14 +68,14 @@ test('owner-only checkout, plan validation, safe retry, entitlement and cancella
 
 const live = { ...env, RAZORPAY_WEBHOOK_SECRET: 'only-a-fixture', BILLING_MODE: 'live', RAZORPAY_KEY_ID: 'rzp_live_fixture' };
 
-async function fixture(t, provider, db = new DatabaseSync(':memory:')) {
-  const server = billingServer(live, db, async (url, options) => {
+async function fixture(t, provider, db = new DatabaseSync(':memory:'), overrides = {}, couponSeeds) {
+  const server = billingServer({ ...live, ...overrides }, db, async (url, options) => {
     const body = options.body && JSON.parse(options.body);
     if (url.includes('accounts:lookup')) {
       return Response.json({ users: [{ localId: body.idToken, disabled: body.idToken === 'disabled' }] });
     }
     return Response.json(await provider(url, body));
-  });
+  }, couponSeeds);
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   t.after(() => { server.close(); db.close(); });
   const call = async (action, uid = 'learner', token = 'action-1', reference = '', mode = 'live', headers = {}) => {
@@ -175,4 +177,93 @@ test('live access ignores test rows, binds checkout to UID and retains paid time
   checkout.status = 'cancelled';
   assert.equal((await call('status')).state, 'free');
   assert.equal((await call('grammar')).status, 403);
+});
+
+const couponFixtures = [
+  { digest: couponDigest('TESTFREE'), percent: 100 },
+  { digest: couponDigest('TESTSAVE45'), percent: 45 },
+  { digest: couponDigest('TESTSECOND'), percent: 45 },
+];
+const couponHeaders = (code, term = 'monthly') => ({ 'X-Coupon-Code': code, 'X-Coupon-Term': term });
+
+test('launch seed contains exactly 109 distinct digests', () => {
+  assert.equal(seeds.filter(row => row.percent === 100).length, 10);
+  assert.equal(seeds.filter(row => row.percent === 45).length, 99);
+  assert.equal(new Set(seeds.map(row => row.digest)).size, 109);
+});
+
+test('complimentary code redeems atomically, unlocks resources for life and cannot be reused', async t => {
+  const db = new DatabaseSync(':memory:');
+  const now = Date.parse('2027-01-31T12:00:00Z');
+  t.mock.method(Date, 'now', () => now);
+  const call = await fixture(t, () => { throw Error('No Razorpay call expected'); }, db, {}, couponFixtures);
+  const headers = couponHeaders('testfree');
+  assert.equal((await call('coupon', 'learner', '', '', 'test', headers)).status, 409);
+  assert.equal((await call('coupon', 'learner', '', '', 'live', headers)).amount, 0);
+  assert.equal((await call('coupon', 'learner', '', '', 'live', couponHeaders('TESTSAVE45'))).status, 400);
+  const results = await Promise.all(['learner', 'other'].map(uid => call('monthly', uid, '', '', 'live', headers)));
+  assert.equal(results.filter(row => row.state === 'active').length, 1);
+  assert.equal(results.filter(row => row.status === 400).length, 1);
+  const uid = results[0].state === 'active' ? 'learner' : 'other';
+  const plan = await call('status', uid);
+  assert.equal(plan.until, null);
+  assert.equal(plan.lifetime, true);
+  assert.equal(plan.source, 'coupon');
+  assert.equal((await call('grammar', uid)).status, 200);
+  assert.equal((await call('coupon', 'third', '', '', 'live', headers)).status, 400);
+  t.mock.method(Date, 'now', () => Date.parse('2097-01-31T12:00:00Z'));
+  assert.equal((await call('status', uid)).lifetime, true);
+  assert.equal((await call('grammar', uid)).status, 200);
+  assert.equal((await call('monthly', uid, '', '', 'live', headers)).lifetime, true);
+  assert.equal((await call('cancel', uid)).lifetime, true);
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM live_coupons WHERE redeemed IS NOT NULL').get().n, 1);
+});
+
+test('45% coupon reserves one checkout, releases unpaid cancellation, and is consumed only on a paid cycle', async t => {
+  let created = 0;
+  const subs = new Map();
+  let omitOffer = false;
+  const db = new DatabaseSync(':memory:');
+  const call = await fixture(t, (url, body) => {
+    if (url.includes('/plans/')) {
+      const term = url.split('/').at(-1).slice(5);
+      return { id: 'plan_' + term, period: term, interval: 1, item: { amount: term === 'monthly' ? 9900 : 79900, currency: 'INR' } };
+    }
+    if (url.endsWith('/subscriptions')) {
+      assert.equal(body.offer_id, 'offer_launch');
+      const id = 'sub_' + ++created;
+      const row = { ...body, ...(omitOffer ? { offer_id: null } : {}), id, status: 'created', short_url: 'https://rzp.io/launch', paid_count: 0 };
+      subs.set(id, row);
+      return row;
+    }
+    const id = url.match(/subscriptions\/(sub_\d+)/)[1];
+    const sub = subs.get(id);
+    if (url.endsWith('/cancel')) sub.status = 'cancelled';
+    return sub;
+  }, db, { RAZORPAY_COUPON_45_OFFER: 'offer_launch' }, couponFixtures);
+  const headers = couponHeaders('TESTSAVE45', 'yearly');
+  assert.equal((await call('coupon', 'learner', '', '', 'live', headers)).amount, 43945);
+  assert.equal((await call('coupon', 'learner', '', '', 'live', couponHeaders('TESTSAVE45'))).amount, 5445);
+  const checkout = await call('yearly', 'learner', '', '', 'live', headers);
+  assert.equal(checkout.state, 'checkout');
+  assert.equal(checkout.firstAmount, 43945);
+  assert.equal((await call('yearly', 'other', '', '', 'live', headers)).status, 400);
+  assert.equal((await call('grammar', 'learner')).status, 403);
+  assert.equal((await call('cancel', 'learner', '', checkout.reference)).state, 'free');
+  assert.equal((await call('coupon', 'other', '', '', 'live', headers)).status, 200);
+  const second = await call('yearly', 'other', '', '', 'live', headers);
+  const sub = subs.get(second.subscriptionId);
+  assert.equal(sub.total_count, 2);
+  sub.status = 'active';
+  sub.paid_count = 1;
+  sub.current_end = Math.floor(Date.now()/1000) + 3600;
+  assert.equal((await call('status', 'other')).state, 'active');
+  assert.equal((await call('status', 'other')).firstAmount, undefined);
+  assert.equal((await call('coupon', 'another', '', '', 'live', headers)).status, 400);
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM live_coupons WHERE redeemed IS NOT NULL').get().n, 1);
+  omitOffer = true;
+  const missing = await call('monthly', 'learner', '', '', 'live', couponHeaders('TESTSECOND'));
+  assert.equal(missing.state, 'pending');
+  assert.equal(missing.url, undefined);
+  assert.equal((await call('cancel', 'learner', '', missing.reference)).state, 'free');
 });
