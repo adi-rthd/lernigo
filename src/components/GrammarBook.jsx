@@ -4,6 +4,7 @@ import { speakGerman } from '../germanSpeech.js';
 import { AskLink, ChapterExamples, Community } from './Community.jsx';
 import Berlin from './Berlin.jsx';
 import ChapterPractice from './ChapterPractice.jsx';
+import { practiceQuestionCount } from '../chapterPractice.js';
 import '../grammar.css';
 
 const outlines = {
@@ -131,6 +132,7 @@ function Roadmap({ level, book, progress, view, data }) {
       <div className="chapter-list">
         {matches.map(item => {
           const record = progress[item.id];
+          const questionCount = practiceQuestionCount(item);
           const [term, meaning] = item.title.split(' — ');
           const active = resume === item && !done(item);
           return <a className="chapter-link" key={item.id} href={link(item.id)} aria-current={active ? 'step' : undefined}>
@@ -138,7 +140,7 @@ function Roadmap({ level, book, progress, view, data }) {
             <span>{meaning || term}{meaning && <small lang="de">{term}</small>}
               {saved && record.note?.trim() && <small className="chapter-note">{record.note}</small>}
             </span>
-            <small>{done(item) ? record.best + '/15' : record?.answers?.length ? 'Resume' : '→'}</small>
+            <small>{done(item) ? Math.min(record.best, questionCount) + '/' + questionCount : record?.answers?.length ? 'Resume' : '→'}</small>
           </a>;
         })}
       </div>
@@ -201,7 +203,8 @@ function VerbList({ verbs }) {
 
 function Lesson({ chapter, level, entry, save, all }) {
   const { id, title, rule, pattern, note, usage, examples } = chapter;
-  const [tab, setTab] = useState(entry.answers?.length && entry.answers.length < 15 ? 'Practice' : 'Lesson');
+  const questionCount = practiceQuestionCount(chapter);
+  const [tab, setTab] = useState(entry.answers?.length && entry.answers.length < questionCount ? 'Practice' : 'Lesson');
   const [error, setError] = useState('');
   useEffect(() => {
     save({});
@@ -240,7 +243,7 @@ function Lesson({ chapter, level, entry, save, all }) {
       <h2>Watch out</h2><p>{note}</p>
       <h2>Try it in daily life</h2><p>{usage}</p>
       <button className="primary" onClick={() => { setTab('Practice'); window.scrollTo(0, 0); }}>
-        {entry.answers?.length ? 'Continue practice' : 'Practise · 15 questions'} →
+        {entry.answers?.length ? 'Continue practice' : 'Practise · ' + questionCount + ' questions'} →
       </button>
     </>}
     {tab === 'Practice' && <ChapterPractice {...{ chapter, entry, save }} next={link(all[id]?.id ?? level)} />}
