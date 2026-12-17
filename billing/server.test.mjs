@@ -76,9 +76,9 @@ async function fixture(t, provider, db = new DatabaseSync(':memory:')) {
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   t.after(() => { server.close(); db.close(); });
-  const call = async (action, uid = 'learner', token = 'action-1', reference = '', mode = 'live') => {
+  const call = async (action, uid = 'learner', token = 'action-1', reference = '', mode = 'live', headers = {}) => {
     const response = await fetch('http://127.0.0.1:' + server.address().port + '/api/billing/' + action, {
-      method: 'POST', headers: { Authorization: 'Bearer ' + uid, 'X-Usage-Id': token, 'X-Subscription': reference, 'X-Lernigo-Mode': mode },
+      method: 'POST', headers: { Authorization: 'Bearer ' + uid, 'X-Usage-Id': token, 'X-Subscription': reference, 'X-Lernigo-Mode': mode, ...headers },
     });
     return { status: response.status, ...await response.json() };
   };
@@ -112,6 +112,25 @@ test('Free quotas are per account, atomic, retry-safe and roll over at midnight 
   t.mock.method(Date, 'now', () => midnight);
   assert.equal((await call('game', 'learner', 'ABC234:4')).usage.game, 0);
   assert.equal((await call('practice', 'learner', 'new-answer')).usage.practice, 1);
+});
+
+test('checkout verification binds the signed payment to the stored subscription without granting access', async t => {
+  const call = await fixture(t, url => url.includes('/plans/')
+    ? { id: 'plan_monthly', period: 'monthly', interval: 1, item: { amount: 9900, currency: 'INR' } }
+    : { id: 'sub_first', status: 'created', plan_id: 'plan_monthly', quantity: 1, short_url: 'https://rzp.io/fixture' });
+  const checkout = await call('monthly');
+  assert.equal(checkout.keyId, live.RAZORPAY_KEY_ID);
+  assert.equal(checkout.subscriptionId, 'sub_first');
+  const signature = createHmac('sha256', live.RAZORPAY_KEY_SECRET).update('pay_one|sub_first').digest('hex');
+  const verify = (uid, id, payment = 'pay_one', mac = signature) => call('verify', uid, '', id, 'live', {
+    'X-Razorpay-Payment-Id': payment, 'X-Razorpay-Signature': mac,
+  });
+  assert.equal((await verify('other', 'sub_first')).status, 403);
+  assert.equal((await verify('learner', 'sub_second')).status, 403);
+  assert.equal((await verify('learner', 'sub_first', 'pay_two')).status, 403);
+  assert.equal((await verify('learner', 'sub_first', 'pay_one', 'bad')).status, 403);
+  assert.deepEqual(await verify('learner', 'sub_first'), { status: 200, subscriptionId: 'sub_first' });
+  assert.equal((await call('grammar')).status, 403);
 });
 
 test('live access ignores test rows, binds checkout to UID and retains paid time on scheduled cancellation', async t => {

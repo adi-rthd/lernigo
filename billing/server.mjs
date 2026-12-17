@@ -1,4 +1,5 @@
 import { createServer } from 'node:http';
+import { createHmac, timingSafeEqual } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { paymentEvents } from './webhooks.mjs';
 import { resources } from './content.mjs';
@@ -155,7 +156,7 @@ export function billingServer(env, database, request = fetch) {
       if (url.protocol !== 'https:' || !/^(rzp\.io|rzp\.to|([a-z0-9-]+\.)*razorpay\.com)$/i.test(url.hostname)) {
         throw new Error('Unexpected checkout host');
       }
-      return { ...details, state: 'checkout', url: url.href };
+      return { ...details, state: 'checkout', url: url.href, keyId: key, subscriptionId: sub.id };
     }
     return { ...details, state: 'pending', reason: sub.status, ending };
   }
@@ -166,8 +167,19 @@ export function billingServer(env, database, request = fetch) {
     const metered = Object.hasOwn(limits, action);
     const content = Object.hasOwn(resources, action);
     if (!canSubscribe && !metered && action !== 'status') return reply(403, {});
-    if (mode === 'live' && (action === 'cancel' || Object.hasOwn(plans, action)) && headers['x-lernigo-mode'] !== 'live') {
+    if (mode === 'live' && (action === 'cancel' || action === 'verify' || Object.hasOwn(plans, action)) && headers['x-lernigo-mode'] !== 'live') {
       return reply(409, {});
+    }
+    if (action === 'verify') {
+      const id = find.get(uid)?.id;
+      const payment = headers['x-razorpay-payment-id'];
+      const signature = headers['x-razorpay-signature'];
+      if (!id || id !== headers['x-subscription'] || !/^pay_[a-z0-9]+$/i.test(payment ?? '') ||
+          !/^[a-f0-9]{64}$/i.test(signature ?? '')) return reply(403, {});
+      const expected = createHmac('sha256', secret).update(payment + '|' + id).digest();
+      if (!timingSafeEqual(expected, Buffer.from(signature, 'hex'))) return reply(403, {});
+      // The signed checkout response authenticates the payment. Only subscription() grants access.
+      return reply(200, { subscriptionId: id });
     }
     const token = headers['x-usage-id'];
     if (metered && !/^[a-zA-Z0-9:_-]{6,100}$/.test(token ?? '')) return reply(400, {});
@@ -203,7 +215,7 @@ export function billingServer(env, database, request = fetch) {
         return reply(500, {});
       }
     }
-    const action = req.url.match(/^\/api\/billing\/(monthly|yearly|status|cancel|practice|game|grammar|courses|tables|exam)$/)?.[1];
+    const action = req.url.match(/^\/api\/billing\/(monthly|yearly|status|verify|cancel|practice|game|grammar|courses|tables|exam)$/)?.[1];
     if (req.method !== 'POST' || !action) return reply(404, {});
     try {
       const uid = await identity(req.headers.authorization?.match(/^Bearer (\S+)$/)?.[1]);

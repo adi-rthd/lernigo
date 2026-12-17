@@ -72,6 +72,40 @@
 
 /* Membership */
 .plan-heading { margin: clamp(26px, 4vw, 54px) 0 24px; text-align: center; }
+.payment-return {
+  display: grid; justify-items: center; gap: 12px; margin: 16px auto 0;
+  color: var(--forest-deep); line-height: 1.5; text-wrap: balance;
+}
+.payment-return strong {
+  background: var(--tint); padding: 10px 18px; border-radius: 14px;
+  animation: pro-welcome .4s ease-out both;
+}
+.pro-confetti {
+  position: fixed; inset: 0; z-index: 100; overflow: hidden; pointer-events: none;
+}
+.pro-confetti i {
+  position: absolute; top: -18px; width: 8px; height: 14px; border-radius: 2px;
+  background: #efb641; animation: pro-shower linear both;
+}
+.pro-confetti i:nth-child(4n) { background: #54bc90; }
+.pro-confetti i:nth-child(4n + 1) { background: #f58a72; animation-name: pro-flutter; }
+.pro-confetti i:nth-child(4n + 2) { background: #86b7fe; }
+.pro-confetti i:nth-child(3n) { height: 8px; border-radius: 50%; }
+@keyframes pro-welcome {
+  from { opacity: 0; transform: translateY(8px) scale(.95); }
+}
+@keyframes pro-shower {
+  45% { transform: translate(var(--drift), 45vh) rotate(280deg) rotateX(190deg); }
+  to { transform: translate(0, 105vh) rotate(620deg) rotateX(500deg); opacity: .2; }
+}
+@keyframes pro-flutter {
+  55% { transform: translate(0, 48vh) rotate(-300deg) rotateY(200deg); }
+  to { transform: translate(var(--drift), 105vh) rotate(-650deg) rotateY(540deg); opacity: .2; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pro-confetti { display: none; }
+  .payment-return strong { animation: none; }
+}
 .plan-heading p { color: var(--muted); margin-top: 14px; }
 #plans { max-width: 930px; margin: 0 auto 48px; }
 #plans h1 { font-size: clamp(2.25rem, 4vw, 3.35rem); text-wrap: balance; }
