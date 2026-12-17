@@ -41,7 +41,7 @@ export function usePro(user) {
     return () => window.removeEventListener('hashchange', clearOnExit);
   }, [receipt]);
 
-  const check = useCallback(async (action = 'status', headers = {}) => {
+  const check = useCallback(async (action = 'status', headers = {}, onResult) => {
     const controller = session.current;
     const metered = action === 'practice' || action === 'game';
     if (!user || !controller || (!metered && running.current)) return false;
@@ -66,6 +66,7 @@ export function usePro(user) {
         location.hash = 'pro';
         window.scrollTo(0, 0);
       }
+      onResult?.(data);
       return response.ok;
     } catch (err) {
       if (!controller.signal.aborted) {
@@ -225,7 +226,7 @@ function loadCheckout() {
   return checkoutScript;
 }
 
-function CheckoutButton({ billing }) {
+function CheckoutButton({ billing, prepare, disabled = false }) {
   const { finishCheckout, pending } = useContext(Membership);
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -234,15 +235,20 @@ function CheckoutButton({ billing }) {
   async function openCheckout() {
     setLoading(true);
     try {
+      const checkoutPlan = prepare ? await prepare() : billing;
+      if (checkoutPlan?.state !== 'checkout') {
+        setLoading(false);
+        return;
+      }
       const Razorpay = await loadCheckout();
       if (!button.current) return;
       const checkout = new Razorpay({
-        key: billing.keyId,
-        subscription_id: billing.subscriptionId,
+        key: checkoutPlan.keyId,
+        subscription_id: checkoutPlan.subscriptionId,
         name: 'Lernigo',
-        description: 'Lernigo Pro · ' + billing.term,
+        description: 'Lernigo Pro · ' + checkoutPlan.term,
         theme: { color: '#244B40' },
-        handler: response => finishCheckout(response, billing.mode),
+        handler: response => finishCheckout(response, checkoutPlan.mode),
         modal: { ondismiss: () => setLoading(false) },
       });
       checkout.open();
@@ -252,11 +258,11 @@ function CheckoutButton({ billing }) {
     }
   }
 
-  if (failed || !billing.keyId || !billing.subscriptionId) return <>
+  if (!prepare && (failed || !billing.keyId || !billing.subscriptionId)) return <>
     <a className="primary" href={billing.url} target="_blank" rel="noopener noreferrer">Continue to Razorpay ↗</a>
     <p>Return to this tab after checkout to check your payment.</p>
   </>;
-  return <button className="primary" ref={button} disabled={pending || loading} onClick={openCheckout}>
+  return <button className="primary" ref={button} disabled={disabled || pending || loading} onClick={openCheckout}>
     {loading ? 'Opening Razorpay…' : 'Continue to Razorpay'}
   </button>;
 }
@@ -332,34 +338,70 @@ function Welcome() {
   </div>;
 }
 
-function ManagePlan({ billing }) {
-  const { check, pending, active } = useContext(Membership);
-  const [confirm, setConfirm] = useState(false);
+function ManagePlan({ billing, review, onReview, onBack }) {
+  const { user, check, pending, active, error, couponError } = useContext(Membership);
+  const [confirm, setConfirm] = useState('');
+  const [coupon, setCoupon] = useState(null);
+  const [couponBusy, setCouponBusy] = useState(false);
   const { state, term, ending, reference } = billing;
   const checkout = state === 'checkout';
+  const period = term === 'monthly' ? 'month' : 'year';
+  const lifetime = billing.lifetime || (review && coupon?.percent === 100);
+  const firstAmount = review ? coupon?.amount : billing.firstAmount;
   const action = active || state === 'reversed' ? 'Cancel renewal' : checkout ? 'Discard checkout' : 'Cancel subscription';
+
+  async function prepare() {
+    let plan;
+    await check(term, {
+      'X-Lernigo-Mode': billing.mode,
+      ...(coupon ? { 'X-Coupon-Code': coupon.code } : {}),
+    }, data => {
+      plan = data;
+      if (data.state !== 'free') onBack();
+    });
+    return plan;
+  }
+
   return <div className="plan-card manage-plan">
     <div className="session-line"><h2>Lernigo Pro</h2><PlanBadge /></div>
-    <p className="plan-price">{billing.source === 'coupon' ? '₹0' : billing.firstAmount != null ? formatAmount(billing.firstAmount) : prices[term]} <small>{billing.lifetime ? 'lifetime' : '/ ' + (term === 'monthly' ? 'month' : 'year')}</small></p>
+    <p className="plan-price">{review && coupon && <del className="coupon-original">{prices[term]}</del>} {billing.source === 'coupon' ? '₹0' : firstAmount != null ? formatAmount(firstAmount) : prices[term]} <small>{lifetime ? 'lifetime' : '/ ' + period}</small></p>
     {billing.source === 'coupon' && <p>100% coupon redeemed. {billing.lifetime ? 'Your lifetime Pro access is active. No payment or renewal required.' : 'Your free access ends automatically.'}</p>}
-    {billing.firstAmount != null && <p>45% off your first payment. Subsequent renewals are {prices[term]} per {term === 'monthly' ? 'month' : 'year'}.</p>}
+    {review && <>
+      <CouponEntry {...{ user, billing, term, pending }} onBusy={setCouponBusy} onApplied={setCoupon} />
+      {coupon && couponError && <p role="alert">{couponError}</p>}
+      <p>{lifetime ? 'Lifetime Pro access. No payment details or renewal required.' :
+        (coupon ? formatAmount(coupon.amount) + ' for the first payment, then ' : '') +
+        prices[term] + ' per ' + period + (term === 'monthly' ? ' (up to 12 payments total).' : ' (up to 2 payments total).') +
+        ' Cancel renewal anytime in Settings.'}</p>
+    </>}
+    {!review && billing.firstAmount != null && <p>45% off your first payment. Subsequent renewals are {prices[term]} per {period}.</p>}
     {active && <>
       {!billing.lifetime && <p role="status">{ending ? 'Your plan ends on ' : 'Current period ends on '}{dates.format(billing.until * 1000)}.</p>}
       <a className="primary" href="#learn">Go to Learn →</a>
     </>}
-    {checkout && <CheckoutButton billing={billing} />}
-    {state === 'reversed' && <p role="status">The payment for this period was reversed. Pro access is paused.</p>}
-    {state === 'pending' && <p role="status">Razorpay status is {billing.reason}. Pro unlocks once payment is confirmed.</p>}
-    <button className="outline" disabled={pending} onClick={() => check()}>{pending ? 'Checking…' : 'Refresh status'}</button>
-    {!ending && (confirm ? <div className="cancel-box">
-      <p>{active ? 'Stop renewal and keep access through the current period?' :
-        checkout ? 'Close this payment link?' : 'Stop future payments for this subscription?'}</p>
-      <button className="outline" disabled={pending} onClick={() => setConfirm(false)}>Go back</button>
-      <button className="text-button" disabled={pending} onClick={() => {
-        setConfirm(false);
-        void check('cancel', { 'X-Subscription': reference, 'X-Lernigo-Mode': billing.mode });
-      }}>Confirm cancellation</button>
-    </div> : <button className="text-button" disabled={pending} onClick={() => setConfirm(true)}>{action}</button>)}
+    {(review || checkout) && (review && lifetime ?
+      <button className="primary" disabled={pending || couponBusy || !!error} onClick={prepare}>Redeem lifetime Pro</button> :
+      <CheckoutButton billing={billing} prepare={review ? prepare : undefined} disabled={review && (couponBusy || !!error)} />)}
+    {review ? <button className="outline" disabled={pending || couponBusy} onClick={onBack}>Change plan</button> : <>
+      {state === 'reversed' && <p role="status">The payment for this period was reversed. Pro access is paused.</p>}
+      {state === 'pending' && <p role="status">Razorpay status is {billing.reason}. Pro unlocks once payment is confirmed.</p>}
+      <button className="outline" disabled={pending} onClick={() => check()}>{pending ? 'Checking…' : 'Refresh status'}</button>
+      {!ending && (confirm ? <div className="cancel-box">
+        <p>{confirm === 'coupon' ? 'Replace this unpaid checkout to apply a coupon?' : active ? 'Stop renewal and keep access through the current period?' :
+          checkout ? 'Close this payment link?' : 'Stop future payments for this subscription?'}</p>
+        <button className="outline" disabled={pending} onClick={() => setConfirm('')}>Go back</button>
+        <button className="text-button" disabled={pending} onClick={() => {
+          const addCoupon = confirm === 'coupon';
+          setConfirm('');
+          void check('cancel', { 'X-Subscription': reference, 'X-Lernigo-Mode': billing.mode }, data => {
+            if (addCoupon && data.state === 'free') onReview(term);
+          });
+        }}>{confirm === 'coupon' ? 'Continue to coupon' : 'Confirm cancellation'}</button>
+      </div> : <>
+        {checkout && billing.firstAmount == null && <button className="outline" disabled={pending} onClick={() => setConfirm('coupon')}>Add coupon code</button>}
+        <button className="text-button" disabled={pending} onClick={() => setConfirm('cancel')}>{action}</button>
+      </>)}
+    </>}
   </div>;
 }
 
@@ -416,19 +458,18 @@ function CouponEntry({ user, billing, term, pending, onApplied, onBusy }) {
 }
 
 export default function Pro({ signIn, feature }) {
-  const { user, billing, pending, check, error, active, receipt, couponError } = useContext(Membership);
+  const { user, billing, pending, check, error, active, receipt } = useContext(Membership);
   const [term, setTerm] = useState('monthly');
-  const [applied, setApplied] = useState(null);
-  const [couponBusy, setCouponBusy] = useState(false);
-  useEffect(() => { setCouponBusy(false); setApplied(null); }, [user?.uid]);
-  const coupon = applied?.uid === user?.uid && applied?.term === term ? applied : null;
-  function changeTerm(value) {
-    setApplied(null);
-    setCouponBusy(false);
+  const [selection, setSelection] = useState(null);
+  function choosePlan(value) {
     setTerm(value);
+    setSelection({ uid: user.uid, term: value });
+    window.scrollTo(0, 0);
   }
   const yearly = term === 'yearly';
-  const manage = billing?.term;
+  const review = billing?.state === 'free' && billing.canSubscribe && selection?.uid === user?.uid && Boolean(selection);
+  const displayed = review ? { ...billing, term: selection.term } : billing;
+  const manage = displayed?.term;
   const test = billing?.mode === 'test' && billing.canSubscribe;
   return <section id="plans">
     <header className="plan-heading">
@@ -447,11 +488,12 @@ export default function Pro({ signIn, feature }) {
         <h2>{active ? 'Ready for your next lesson?' : 'Your learning plan'}</h2>
         <p>Unlimited practice, games, grammar lessons and progress tracking.</p>
       </div></div>
-      <ManagePlan key={billing.reference} billing={billing} />
+      <ManagePlan key={user.uid + ':' + displayed.term} billing={displayed} review={review}
+        onReview={choosePlan} onBack={() => setSelection(null)} />
     </div> : <>
       <div className="term-switch" role="group" aria-label="Billing frequency">
-        <button aria-pressed={!yearly} disabled={pending || couponBusy} onClick={() => changeTerm('monthly')}>Monthly</button>
-        <button aria-pressed={yearly} disabled={pending || couponBusy} onClick={() => changeTerm('yearly')}>Yearly <span>Save ₹389</span></button>
+        <button aria-pressed={!yearly} disabled={pending} onClick={() => setTerm('monthly')}>Monthly</button>
+        <button aria-pressed={yearly} disabled={pending} onClick={() => setTerm('yearly')}>Yearly <span>Save ₹389</span></button>
       </div>
       <div className="plan-grid">
         <div className="plan-card">
@@ -463,22 +505,15 @@ export default function Pro({ signIn, feature }) {
         </div>
         <div className="plan-card featured">
           <h2>Lernigo Pro</h2>
-          <p className="plan-price">{coupon && <del className="coupon-original">{prices[term]}</del>} {coupon ? formatAmount(coupon.amount) : prices[term]} <small>{coupon?.percent === 100 ? 'lifetime' : '/ ' + (yearly ? 'year' : 'month')}</small></p>
+          <p className="plan-price">{prices[term]} <small>/ {yearly ? 'year' : 'month'}</small></p>
           <ul><li>Everything in Free, ad-free</li><li>Unlimited practice and games</li><li>A1–B1 grammar, lessons and exam prep</li><li>Cheat sheets and detailed progress</li></ul>
-          {user && billing?.canSubscribe && <CouponEntry key={user.uid + ':' + term} {...{ user, billing, term, pending }}
-            onBusy={setCouponBusy} onApplied={value => setApplied(value ? { ...value, uid: user.uid } : null)} />}
-          {coupon && couponError && <p role="alert">{couponError}</p>}
-          <p>{coupon?.percent === 100 ? 'Enjoy lifetime Pro access for free, with no payment or renewal.' :
-            coupon ? formatAmount(coupon.amount) + ' for the first payment, then ' + prices[term] + ' per ' +
-              (yearly ? 'year (up to 2 payments total).' : 'month (up to 12 payments total).') + ' Cancel renewal anytime in Settings.' :
-              (yearly ? '₹799 billed yearly for up to 2 payments.' : '₹99 billed monthly for up to 12 payments.') + ' Cancel renewal anytime in Settings.'}</p>
-          <button className="primary" disabled={pending || couponBusy || !!user && (!billing?.canSubscribe || !!error)}
-            onClick={() => user ? check(term, { 'X-Lernigo-Mode': billing.mode, ...(coupon ? { 'X-Coupon-Code': coupon.code } : {}) }) : signIn()}>
-            {pending ? 'Checking…' : !user ? 'Sign in to upgrade' : coupon?.percent === 100 ? 'Redeem lifetime Pro' :
-              'Choose ' + term + ' · ' + (coupon ? formatAmount(coupon.amount) : prices[term])}</button>
+          <p>{yearly ? '₹799 billed yearly for up to 2 payments.' : '₹99 billed monthly for up to 12 payments.'} Cancel renewal anytime in Settings.</p>
+          <button className="primary" disabled={pending || !!user && (!billing?.canSubscribe || !!error)}
+            onClick={() => user ? choosePlan(term) : signIn()}>
+            {pending ? 'Checking…' : !user ? 'Sign in to upgrade' : 'Choose ' + term + ' · ' + prices[term]}</button>
         </div>
       </div>
-      <p className="billing-note">{coupon?.percent === 100 ? 'No payment details required for lifetime Pro.' : 'Razorpay handles payment details. You’ll confirm the recurring payment at checkout.'}</p>
+      <p className="billing-note">Razorpay handles payment details. You’ll confirm the recurring payment at checkout.</p>
     </>}
     {feature && <a className="text-button" href="#home">← Back to home</a>}
   </section>;
