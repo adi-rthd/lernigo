@@ -148,6 +148,21 @@
 .cancel-box { background: var(--tint); border-radius: 12px; padding: 16px; display: grid; gap: 10px; }
 .allowance { width: fit-content; color: var(--forest-deep); font-size: .87rem; margin-block: 8px; flex-wrap: wrap; }
 .allowance a { text-decoration: underline; text-underline-offset: 3px; font-weight: 650; }
+.practice-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 16px; }
+.practice-meta > p { color: var(--muted); line-height: 1.5; }
+.practice-meta .allowance { margin: 0; }
+.practice-meta .plan-status { flex-basis: 100%; }
+#practice .deck-progress .session-line { flex-wrap: wrap; gap: 4px 12px; }
+.practice-progress-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; }
+.practice-progress-link {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 34px;
+  color: var(--forest-deep); font-weight: 700; text-decoration: underline; text-underline-offset: 3px;
+}
+.practice-progress-link .plan-badge { text-decoration: none; padding: 3px 6px; font-size: .68rem; }
+@media (max-width: 690px) {
+  #practice .practice-meta { width: 100%; }
+  .practice-progress-actions { column-gap: 8px; }
+}
 .plan-status { padding: 16px 0; justify-content: center; flex-wrap: wrap; }
 .limit { display: grid; gap: 10px; text-align: center; }
 .settings-grid aside, .plan-summary, .signed-out { display: grid; align-content: start; gap: 18px; }
@@ -209,7 +224,8 @@
   .reader-page, .discussion .community-feed { padding: clamp(20px, 3vw, 38px); }
   .reader nav button { padding: 17px; }
   .reader-page summary { font-size: 1.32rem; }
-  #practice .layout { grid-template-columns: minmax(240px, 28%) minmax(0, 1fr); align-items: start; gap: 20px; }
+  main[data-page="practice"] #practice > .intro { padding: 22px 0 0; margin-bottom: 16px; }
+  #practice .layout { grid-template-columns: clamp(220px, 26%, 280px) minmax(0, 1fr); align-items: start; gap: 18px; }
   #practice .settings-toggle { display: none; }
   #practice .settings-controls { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 18px; }
   #practice .study { min-width: 0; }
@@ -232,10 +248,15 @@
   .course-desk .journal-page .berlin { width: 68%; max-height: 164px; }
 }
 @media (min-width: 1160px) {
-  main:has(> .practice-banner-left) { width: min(1160px, calc(100% - 416px)); }
-  main:has(> .practice-banner-left) > #game { width: 100%; }
-  main .practice-banner-left { right: calc(100% + 24px); }
-  main .practice-banner-right { left: calc(100% + 24px); }
+  main:has(> .practice-banner-left) {
+    width: min(1528px, calc(100% - 48px));
+    display: grid; grid-template-columns: 160px minmax(0, 1fr) 160px;
+    column-gap: 24px; align-items: start; align-content: start;
+  }
+  main:has(> .practice-banner-left) > :not(.practice-banner) { grid-column: 2; min-width: 0; }
+  main > .practice-banner-left, main > .practice-banner-right { grid-row: 1; margin-top: 22px; width: 160px; }
+  main > .practice-banner-left { grid-column: 1; }
+  main > .practice-banner-right { grid-column: 3; }
 }
 @media (max-width: 759px) {
   .plan-grid .featured { grid-row: 1; }
