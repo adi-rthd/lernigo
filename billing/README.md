@@ -48,9 +48,9 @@ Run `bash billing/start.sh test` on a staging host. It uses `~/.config/lernigo/b
 
 ## Single-use launch coupons
 
-The launch batch includes 10 codes for 100% off and 99 codes for 45% off. Only SHA-256 digests are stored in Git. The private CSV contains the codes to distribute individually. The persistent billing volume records coupon reservations and redemptions, so restarting does not reset usage. Each Firebase account can redeem one launch coupon. A code can be used for either plan and has no expiration before redemption.
+The launch batch includes 10 codes for lifetime Pro (100% off) and 99 codes for 45% off. Only SHA-256 digests are stored in Git. The private CSV contains the codes to distribute individually. The persistent billing volume records coupon reservations and redemptions, so restarting does not reset usage. Each Firebase account can redeem one launch coupon. A code can be used for either plan and has no expiration before redemption.
 
-- 100%: one calendar month or year of complimentary Pro, no checkout or recurring mandate. Access expires automatically.
+- 100%: lifetime complimentary Pro, without any payment, recurring mandate or expiry. Redeeming one of these codes directly grants permanent access to that account.
 - 45%: ₹54.45 monthly or ₹439.45 yearly for the first payment, followed by the regular ₹99/month or ₹799/year renewal. The existing subscription cycle limits apply. The coupon is reserved on checkout creation and permanently consumed on a confirmed paid cycle. An unpaid checkout can be discarded to release the coupon.
 
 ### Configure the 45% offer (one time)

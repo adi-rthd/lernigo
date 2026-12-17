@@ -121,14 +121,15 @@ export function billingServer(env, database, request = fetch, couponSeeds) {
     if (!account?.disabled) return account?.localId;
   }
 
+  const hasLifetime = coupon => coupon?.percent === 100 && coupon.redeemed != null;
+  const lifetimePlan = term => ({ state: 'active', term, until: null, lifetime: true,
+    ending: true, source: 'coupon', discount: 100 });
+
   async function subscription(uid, action, expected, code) {
     const now = nowSeconds();
     const existingCoupon = discounts.forUser(uid);
     const row = find.get(uid);
-    if (existingCoupon?.percent === 100 && existingCoupon.until > now) {
-      return { state: 'active', term: existingCoupon.term, until: existingCoupon.until,
-        ending: true, source: 'coupon', discount: 100 };
-    }
+    if (!row && hasLifetime(existingCoupon)) return lifetimePlan(existingCoupon.term);
     if (row && !row.id) {
       // The provider may have accepted a timed-out request. Wait beyond the checkout expiry.
       if (now <= row.reserved + 1900) return { state: 'processing' };
@@ -146,8 +147,7 @@ export function billingServer(env, database, request = fetch, couponSeeds) {
         if (current.couponError || !discounts.claim(current.coupon, uid, term, null, now)) {
           return { couponError: 'This coupon is no longer available.' };
         }
-        return { state: 'active', term, until: discounts.forUser(uid).until,
-          ending: true, source: 'coupon', discount: 100 };
+        return lifetimePlan(term);
       });
     }
     let sub;
@@ -156,7 +156,7 @@ export function billingServer(env, database, request = fetch, couponSeeds) {
     } else {
       await validatePlan(term);
       const reservation = transaction(() => {
-        if (find.get(uid) || discounts.forUser(uid)?.until > now) return { state: 'processing' };
+        if (find.get(uid) || hasLifetime(discounts.forUser(uid))) return { state: 'processing' };
         if (code) {
           const current = quote(uid, term, code);
           if (current.couponError) return current;
@@ -275,7 +275,7 @@ export function billingServer(env, database, request = fetch, couponSeeds) {
       if (plan.conflict) return reply(409, {});
       if (plan.state === 'active') {
         if (verified.size >= 1000) verified.delete(verified.keys().next().value);
-        verified.set(uid, { plan, expires: Math.min(plan.until, nowSeconds() + 60) });
+        verified.set(uid, { plan, expires: Math.min(plan.until ?? Infinity, nowSeconds() + 60) });
       }
     }
     const paid = plan.state === 'active';

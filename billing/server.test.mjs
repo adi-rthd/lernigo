@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { billingServer } from './server.mjs';
-import { couponDigest, couponEnd } from './coupons.mjs';
+import { couponDigest } from './coupons.mjs';
 import seeds from './coupon-seeds.json' with { type: 'json' };
 
 const env = {
@@ -186,15 +186,13 @@ const couponFixtures = [
 ];
 const couponHeaders = (code, term = 'monthly') => ({ 'X-Coupon-Code': code, 'X-Coupon-Term': term });
 
-test('launch seed contains exactly 109 distinct digests and calendar expiry clamps month ends', () => {
+test('launch seed contains exactly 109 distinct digests', () => {
   assert.equal(seeds.filter(row => row.percent === 100).length, 10);
   assert.equal(seeds.filter(row => row.percent === 45).length, 99);
   assert.equal(new Set(seeds.map(row => row.digest)).size, 109);
-  const start = Date.parse('2027-01-31T12:00:00Z') / 1000;
-  assert.equal(couponEnd(start, 'monthly'), Date.parse('2027-02-28T12:00:00Z') / 1000);
 });
 
-test('complimentary code redeems atomically, unlocks resources, expires and cannot be reused', async t => {
+test('complimentary code redeems atomically, unlocks resources for life and cannot be reused', async t => {
   const db = new DatabaseSync(':memory:');
   const now = Date.parse('2027-01-31T12:00:00Z');
   t.mock.method(Date, 'now', () => now);
@@ -208,14 +206,16 @@ test('complimentary code redeems atomically, unlocks resources, expires and cann
   assert.equal(results.filter(row => row.status === 400).length, 1);
   const uid = results[0].state === 'active' ? 'learner' : 'other';
   const plan = await call('status', uid);
-  assert.equal(plan.until, couponEnd(now/1000, 'monthly'));
+  assert.equal(plan.until, null);
+  assert.equal(plan.lifetime, true);
   assert.equal(plan.source, 'coupon');
   assert.equal((await call('grammar', uid)).status, 200);
   assert.equal((await call('coupon', 'third', '', '', 'live', headers)).status, 400);
-  t.mock.method(Date, 'now', () => plan.until * 1000 + 1000);
-  assert.equal((await call('status', uid)).state, 'free');
-  assert.equal((await call('grammar', uid)).status, 403);
-  assert.equal((await call('monthly', uid, '', '', 'live', headers)).status, 400);
+  t.mock.method(Date, 'now', () => Date.parse('2097-01-31T12:00:00Z'));
+  assert.equal((await call('status', uid)).lifetime, true);
+  assert.equal((await call('grammar', uid)).status, 200);
+  assert.equal((await call('monthly', uid, '', '', 'live', headers)).lifetime, true);
+  assert.equal((await call('cancel', uid)).lifetime, true);
   assert.equal(db.prepare('SELECT COUNT(*) n FROM live_coupons WHERE redeemed IS NOT NULL').get().n, 1);
 });
 

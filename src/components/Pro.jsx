@@ -114,7 +114,7 @@ export function usePro(user) {
   }, [billing, check]);
 
   const consume = useCallback((kind, id) => check(kind, { 'X-Usage-Id': id }), [check]);
-  const active = billing?.state === 'active' && billing.until * 1000 > Date.now();
+  const active = billing?.state === 'active' && (billing.lifetime === true || billing.until * 1000 > Date.now());
   const full = kind => Boolean(billing && !active && billing.usage[kind] >= billing.limits[kind]);
   const label = active ? 'Pro' : user && !billing ? (error ? 'Offline' : '…') : 'Free';
   return { user, billing, active, check, pending, error, couponError, consume, full, label, finishCheckout,
@@ -160,8 +160,10 @@ export function PlanSummary() {
   return <section className="plan-summary panel">
     <div className="session-line"><h2>Membership</h2><PlanBadge /></div>
     {user && (!billing || error) ? <CheckStatus /> : active ? <>
-      <p>{billing.source === 'coupon' ? 'Complimentary Pro' : prices[billing.term]} · {billing.term}</p>
-      <p>{billing.ending ? 'Access ends' : 'Current period ends'} {dates.format(billing.until * 1000)}</p>
+      {billing.lifetime ? <><p>Lifetime Pro · ₹0</p><p>No expiry or renewal.</p></> : <>
+        <p>{billing.source === 'coupon' ? 'Complimentary Pro' : prices[billing.term]} · {billing.term}</p>
+        <p>{billing.ending ? 'Access ends' : 'Current period ends'} {dates.format(billing.until * 1000)}</p>
+      </>}
     </> : <>
       {billing && ['practice', 'game'].map(kind => <div key={kind} className="usage-row">
         <div className="session-line"><span>{kind === 'game' ? 'Games' : 'Practice answers'}</span>
@@ -338,11 +340,11 @@ function ManagePlan({ billing }) {
   const action = active || state === 'reversed' ? 'Cancel renewal' : checkout ? 'Discard checkout' : 'Cancel subscription';
   return <div className="plan-card manage-plan">
     <div className="session-line"><h2>Lernigo Pro</h2><PlanBadge /></div>
-    <p className="plan-price">{billing.source === 'coupon' ? '₹0' : billing.firstAmount != null ? formatAmount(billing.firstAmount) : prices[term]} <small>/ {term === 'monthly' ? 'month' : 'year'}</small></p>
-    {billing.source === 'coupon' && <p>100% coupon redeemed. Your free access ends automatically, with no payment or renewal.</p>}
+    <p className="plan-price">{billing.source === 'coupon' ? '₹0' : billing.firstAmount != null ? formatAmount(billing.firstAmount) : prices[term]} <small>{billing.lifetime ? 'lifetime' : '/ ' + (term === 'monthly' ? 'month' : 'year')}</small></p>
+    {billing.source === 'coupon' && <p>100% coupon redeemed. {billing.lifetime ? 'Your lifetime Pro access is active. No payment or renewal required.' : 'Your free access ends automatically.'}</p>}
     {billing.firstAmount != null && <p>45% off your first payment. Subsequent renewals are {prices[term]} per {term === 'monthly' ? 'month' : 'year'}.</p>}
     {active && <>
-      <p role="status">{ending ? 'Your plan ends on ' : 'Current period ends on '}{dates.format(billing.until * 1000)}.</p>
+      {!billing.lifetime && <p role="status">{ending ? 'Your plan ends on ' : 'Current period ends on '}{dates.format(billing.until * 1000)}.</p>}
       <a className="primary" href="#learn">Go to Learn →</a>
     </>}
     {checkout && <CheckoutButton billing={billing} />}
@@ -409,7 +411,7 @@ function CouponEntry({ user, billing, term, pending, onApplied, onBusy }) {
       </div>
     </form>
     {message && <p role="alert">{message}</p>}
-    {quote && <p className="coupon-applied" role="status">{quote.percent}% off applied · {formatAmount(quote.amount)} for the first {term === 'monthly' ? 'month' : 'year'}.</p>}
+    {quote && <p className="coupon-applied" role="status">{quote.percent}% off applied · {quote.percent === 100 ? 'Lifetime Pro for free.' : formatAmount(quote.amount) + ' for the first ' + (term === 'monthly' ? 'month' : 'year') + '.'}</p>}
   </div>;
 }
 
@@ -461,22 +463,22 @@ export default function Pro({ signIn, feature }) {
         </div>
         <div className="plan-card featured">
           <h2>Lernigo Pro</h2>
-          <p className="plan-price">{coupon && <del className="coupon-original">{prices[term]}</del>} {coupon ? formatAmount(coupon.amount) : prices[term]} <small>/ {yearly ? 'year' : 'month'}</small></p>
+          <p className="plan-price">{coupon && <del className="coupon-original">{prices[term]}</del>} {coupon ? formatAmount(coupon.amount) : prices[term]} <small>{coupon?.percent === 100 ? 'lifetime' : '/ ' + (yearly ? 'year' : 'month')}</small></p>
           <ul><li>Everything in Free, ad-free</li><li>Unlimited practice and games</li><li>A1–B1 grammar, lessons and exam prep</li><li>Cheat sheets and detailed progress</li></ul>
           {user && billing?.canSubscribe && <CouponEntry key={user.uid + ':' + term} {...{ user, billing, term, pending }}
             onBusy={setCouponBusy} onApplied={value => setApplied(value ? { ...value, uid: user.uid } : null)} />}
           {coupon && couponError && <p role="alert">{couponError}</p>}
-          <p>{coupon?.percent === 100 ? 'Enjoy one free billing period. Access expires automatically without any payment or renewal.' :
+          <p>{coupon?.percent === 100 ? 'Enjoy lifetime Pro access for free, with no payment or renewal.' :
             coupon ? formatAmount(coupon.amount) + ' for the first payment, then ' + prices[term] + ' per ' +
               (yearly ? 'year (up to 2 payments total).' : 'month (up to 12 payments total).') + ' Cancel renewal anytime in Settings.' :
               (yearly ? '₹799 billed yearly for up to 2 payments.' : '₹99 billed monthly for up to 12 payments.') + ' Cancel renewal anytime in Settings.'}</p>
           <button className="primary" disabled={pending || couponBusy || !!user && (!billing?.canSubscribe || !!error)}
             onClick={() => user ? check(term, { 'X-Lernigo-Mode': billing.mode, ...(coupon ? { 'X-Coupon-Code': coupon.code } : {}) }) : signIn()}>
-            {pending ? 'Checking…' : !user ? 'Sign in to upgrade' : coupon?.percent === 100 ? 'Redeem free Pro' :
+            {pending ? 'Checking…' : !user ? 'Sign in to upgrade' : coupon?.percent === 100 ? 'Redeem lifetime Pro' :
               'Choose ' + term + ' · ' + (coupon ? formatAmount(coupon.amount) : prices[term])}</button>
         </div>
       </div>
-      <p className="billing-note">{coupon?.percent === 100 ? 'No payment details required for this free period.' : 'Razorpay handles payment details. You’ll confirm the recurring payment at checkout.'}</p>
+      <p className="billing-note">{coupon?.percent === 100 ? 'No payment details required for lifetime Pro.' : 'Razorpay handles payment details. You’ll confirm the recurring payment at checkout.'}</p>
     </>}
     {feature && <a className="text-button" href="#home">← Back to home</a>}
   </section>;
