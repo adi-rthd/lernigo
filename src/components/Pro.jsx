@@ -15,11 +15,30 @@ async function request(user, action, headers, signal) {
 
 export function usePro(user) {
   const [result, setResult] = useState(null);
+  const [receipt, setReceipt] = useState(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
   const running = useRef(false);
   const session = useRef(null);
   const billing = user && result?.uid === user.uid ? result : null;
+
+  // The checkout may have started on a gated lesson that disappears on activation.
+  function finishCheckout(response, mode) {
+    if (session.current?.signal.aborted || !user) return;
+    setReceipt({ uid: user.uid, mode, response });
+    location.hash = 'pro';
+    window.scrollTo(0, 0);
+  }
+
+  useEffect(() => {
+    if (!receipt) return;
+    function clearOnExit() {
+      if (location.hash !== '#pro') setReceipt(null);
+    }
+    window.addEventListener('hashchange', clearOnExit);
+    return () => window.removeEventListener('hashchange', clearOnExit);
+  }, [receipt]);
+
   const check = useCallback(async (action = 'status', headers = {}) => {
     const controller = session.current;
     const metered = action === 'practice' || action === 'game';
@@ -56,6 +75,7 @@ export function usePro(user) {
     running.current = false;
     setPending(false);
     setResult(null);
+    setReceipt(null);
     setError('');
     if (!user) return;
     const refresh = () => { if (!document.hidden) void check(); };
@@ -85,7 +105,8 @@ export function usePro(user) {
   const active = billing?.state === 'active' && billing.until * 1000 > Date.now();
   const full = kind => Boolean(billing && !active && billing.usage[kind] >= billing.limits[kind]);
   const label = active ? 'Pro' : user && !billing ? (error ? 'Offline' : '…') : 'Free';
-  return { user, billing, active, check, pending, error, consume, full, label };
+  return { user, billing, active, check, pending, error, consume, full, label, finishCheckout,
+    receipt: receipt?.uid === user?.uid ? receipt : null, clearReceipt: () => setReceipt(null) };
 }
 
 export function PlanBadge() {
@@ -164,6 +185,139 @@ export function Resource({ name, children }) {
   return <p className="plan-status" role="status">Opening your study materials…</p>;
 }
 
+let checkoutScript;
+function loadCheckout() {
+  if (window.Razorpay) return Promise.resolve(window.Razorpay);
+  if (!checkoutScript) {
+    checkoutScript = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      const fail = () => {
+        clearTimeout(timeout);
+        script.remove();
+        checkoutScript = null;
+        reject(new Error('Razorpay unavailable'));
+      };
+      const timeout = setTimeout(fail, 15000);
+      script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+      script.onload = () => {
+        clearTimeout(timeout);
+        if (window.Razorpay) resolve(window.Razorpay);
+        else fail();
+      };
+      script.onerror = fail;
+      document.head.append(script);
+    });
+  }
+  return checkoutScript;
+}
+
+function CheckoutButton({ billing }) {
+  const { finishCheckout, pending } = useContext(Membership);
+  const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const button = useRef(null);
+
+  async function openCheckout() {
+    setLoading(true);
+    try {
+      const Razorpay = await loadCheckout();
+      if (!button.current) return;
+      const checkout = new Razorpay({
+        key: billing.keyId,
+        subscription_id: billing.subscriptionId,
+        name: 'Lernigo',
+        description: 'Lernigo Pro · ' + billing.term,
+        theme: { color: '#244B40' },
+        handler: response => finishCheckout(response, billing.mode),
+        modal: { ondismiss: () => setLoading(false) },
+      });
+      checkout.open();
+    } catch {
+      setFailed(true);
+      setLoading(false);
+    }
+  }
+
+  if (failed || !billing.keyId || !billing.subscriptionId) return <>
+    <a className="primary" href={billing.url} target="_blank" rel="noopener noreferrer">Continue to Razorpay ↗</a>
+    <p>Return to this tab after checkout to check your payment.</p>
+  </>;
+  return <button className="primary" ref={button} disabled={pending || loading} onClick={openCheckout}>
+    {loading ? 'Opening Razorpay…' : 'Continue to Razorpay'}
+  </button>;
+}
+
+function PaymentReturn({ receipt }) {
+  const { user, billing, active, check, clearReceipt } = useContext(Membership);
+  const [verified, setVerified] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const { razorpay_payment_id: payment, razorpay_subscription_id: id, razorpay_signature: signature } = receipt.response;
+  const paid = verified && active && billing.mode === receipt.mode && billing.reference?.split(':')[0] === id;
+
+  useEffect(() => {
+    if (verified) return;
+    const controller = new AbortController();
+    async function verify() {
+      try {
+        const response = await request(user, 'verify', {
+          'X-Razorpay-Payment-Id': payment, 'X-Subscription': id, 'X-Razorpay-Signature': signature,
+          'X-Lernigo-Mode': receipt.mode,
+        }, controller.signal);
+        if (!response.ok || (await response.json()).subscriptionId !== id) throw new Error();
+        if (!controller.signal.aborted) setVerified(true);
+      } catch {
+        if (!controller.signal.aborted) setFailed(true);
+      }
+    }
+    void verify();
+    return () => controller.abort();
+  }, [user, payment, id, signature, receipt.mode, attempt, verified]);
+
+  useEffect(() => {
+    if (!verified || paid) return;
+    let stopped = false;
+    let timer;
+    const delays = [1000, 2000, 4000, 8000, 15000];
+    async function refresh() {
+      await check();
+      if (stopped) return;
+      if (delays.length) timer = setTimeout(refresh, delays.shift());
+      else setFailed(true);
+    }
+    void refresh();
+    return () => { stopped = true; clearTimeout(timer); };
+  }, [verified, paid, check, attempt]);
+
+  if (paid) return <Welcome />;
+  return <div className="payment-return" role="status">
+    {failed ? <>
+      We’re still waiting for payment confirmation.
+      <button type="button" className="outline" onClick={() => { setFailed(false); setAttempt(value => value + 1); }}>Check again</button>
+      <button type="button" className="text-button" onClick={clearReceipt}>View subscription status</button>
+    </> : 'Confirming your payment…'}
+  </div>;
+}
+
+function Welcome() {
+  const [celebrating, setCelebrating] = useState(true);
+  useEffect(() => {
+    const timer = setTimeout(() => setCelebrating(false), 3500);
+    return () => clearTimeout(timer);
+  }, []);
+  return <div className="payment-return" role="status">
+    <strong>Willkommen! You’re now a Lernigo Pro member.</strong>
+    {celebrating && <div className="pro-confetti" aria-hidden="true">
+      {Array.from({ length: 84 }, (_, i) => <i key={i} style={{
+        left: (i * 37 % 101) + '%',
+        animationDelay: (i * 83 % 750) + 'ms',
+        animationDuration: (1750 + i * 53 % 900) + 'ms',
+        '--drift': (i * 43 % 180 - 90) + 'px',
+      }} />)}
+    </div>}
+  </div>;
+}
+
 function ManagePlan({ billing }) {
   const { check, pending, active } = useContext(Membership);
   const [confirm, setConfirm] = useState(false);
@@ -177,10 +331,7 @@ function ManagePlan({ billing }) {
       <p role="status">{ending ? 'Your plan ends on ' : 'Current period ends on '}{dates.format(billing.until * 1000)}.</p>
       <a className="primary" href="#learn">Go to Learn →</a>
     </>}
-    {checkout && <>
-      <a className="primary" href={billing.url} target="_blank" rel="noopener noreferrer">Continue to Razorpay ↗</a>
-      <p>We’ll check your payment when you return. You can also refresh your status below.</p>
-    </>}
+    {checkout && <CheckoutButton billing={billing} />}
     {state === 'reversed' && <p role="status">The payment for this period was reversed. Pro access is paused.</p>}
     {state === 'pending' && <p role="status">Razorpay status is {billing.reason}. Pro unlocks once payment is confirmed.</p>}
     <button className="outline" disabled={pending} onClick={() => check()}>{pending ? 'Checking…' : 'Refresh status'}</button>
@@ -197,19 +348,20 @@ function ManagePlan({ billing }) {
 }
 
 export default function Pro({ signIn, feature }) {
-  const { user, billing, pending, check, error, active } = useContext(Membership);
+  const { user, billing, pending, check, error, active, receipt } = useContext(Membership);
   const [term, setTerm] = useState('monthly');
   const yearly = term === 'yearly';
   const manage = billing?.term;
   const test = billing?.mode === 'test' && billing.canSubscribe;
   return <section id="plans">
     <header className="plan-heading">
-      <h1>{manage ? 'Your subscription' : feature ? feature + ' is part of Pro' : 'Choose your plan'}</h1>
+      <h1>{manage || receipt ? 'Your subscription' : feature ? feature + ' is part of Pro' : 'Choose your plan'}</h1>
+      {receipt && !feature && <PaymentReturn receipt={receipt} />}
       {test && <p role="status">Razorpay test mode · Simulated payments only</p>}
       {billing && !billing.canSubscribe && <p>Subscriptions are currently unavailable.</p>}
     </header>
     {user && (!billing || error) && <CheckStatus />}
-    {billing?.state === 'processing' ? <div className="plan-status">
+    {receipt && !active ? null : billing?.state === 'processing' ? <div className="plan-status">
       Checking an earlier checkout request. Please wait before trying again.
       <button className="outline" disabled={pending} onClick={() => check()}>Refresh status</button>
     </div> : manage ? <div className="plan-grid">
