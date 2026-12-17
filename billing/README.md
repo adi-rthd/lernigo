@@ -45,3 +45,32 @@ The launcher checks both prices and periods on a temporary loopback port before 
 ## Sandbox
 
 Run `bash billing/start.sh test` on a staging host. It uses `~/.config/lernigo/billing.env` and the separate `lernigo-billing-test` volume. Only the configured Firebase UID can subscribe in this mode. Set `RAZORPAY_WEBHOOK_SECRET` in that file to test webhook deliveries. Use `node --test billing/*.test.mjs src/*.test.js` with Node 24 for local tests using provider fixtures.
+
+## Single-use launch coupons
+
+The launch batch includes 10 codes for 100% off and 99 codes for 45% off. Only SHA-256 digests are stored in Git. The private CSV contains the codes to distribute individually. The persistent billing volume records coupon reservations and redemptions, so restarting does not reset usage. Each Firebase account can redeem one launch coupon. A code can be used for either plan and has no expiration before redemption.
+
+- 100%: one calendar month or year of complimentary Pro, no checkout or recurring mandate. Access expires automatically.
+- 45%: ₹54.45 monthly or ₹439.45 yearly for the first payment, followed by the regular ₹99/month or ₹799/year renewal. The existing subscription cycle limits apply. The coupon is reserved on checkout creation and permanently consumed on a confirmed paid cycle. An unpaid checkout can be discarded to release the coupon.
+
+### Configure the 45% offer (one time)
+
+In Razorpay Live Mode, go to Subscriptions → Create New Offer → Offers on Subscriptions. Create a regular subscription offer with:
+- Redemption type: Single Use (first cycle), percentage discount 45%, no maximum discount cap below ₹359.55.
+- Applicable payment methods: all supported methods (card and UPI).
+- Do not enable generic or personalised coupon codes in Razorpay. Lernigo validates the private codes and attaches the offer itself.
+- Availability: set the campaign dates to cover the desired distribution period. On payment failure choose **Do not allow the payment to go through** so a coupon checkout cannot silently charge full price.
+- If the dashboard supports maximum uses, set 99. Keep the offer unavailable for unrelated checkouts.
+
+Copy its `offer_...` ID into `~/.config/lernigo/billing-live.env` as `RAZORPAY_COUPON_45_OFFER=offer_...`. If an offer is not configured, 45% codes are unavailable. The 100% codes work independently. Use a separate test-mode offer ID in the test configuration to test without charging real money.
+
+After merging:
+
+```bash
+cd ~/lernigo
+git pull --ff-only origin main &&
+  bash billing/start.sh live &&
+  bash build.sh
+```
+
+Check the selected first-payment amount on Razorpay Checkout before confirming the mandate. Coupons do not change existing subscriptions. Keep the coupon CSV private and preserve the persistent billing volume.

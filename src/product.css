@@ -363,3 +363,12 @@ html:has(.index-dialog[open]) { overflow: hidden; }
   .index-dialog { width: 100%; max-width: none; margin: auto 0 0; border-radius: 18px 18px 0 0; }
   .index-dialog .index-pages { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
 }
+
+.coupon-entry { display: grid; gap: 8px; padding: 14px; border: 1px solid var(--line); background: #ffffff0d; border-radius: 12px; }
+.coupon-entry label { display: block; font-weight: 650; margin-bottom: 8px; }
+.coupon-input { display: flex; gap: 8px; }
+.coupon-input input { min-width: 0; flex: 1; }
+.coupon-input button { flex-shrink: 0; }
+.coupon-entry p { margin: 0; overflow-wrap: anywhere; }
+.plan-card .coupon-applied { font-weight: 650; color: inherit; }
+.coupon-original { font: 500 1.15rem system-ui; color: var(--muted); letter-spacing: normal; }
