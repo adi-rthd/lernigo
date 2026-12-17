@@ -202,7 +202,7 @@ function VerbList({ verbs }) {
 }
 
 function Lesson({ chapter, level, entry, save, all }) {
-  const { id, title, rule, pattern, note, usage, examples } = chapter;
+  const { id, title, rule, pattern, note, usage, examples, worked = [], model } = chapter;
   const questionCount = practiceQuestionCount(chapter);
   const [tab, setTab] = useState(entry.answers?.length && entry.answers.length < questionCount ? 'Practice' : 'Lesson');
   const [error, setError] = useState('');
@@ -224,7 +224,8 @@ function Lesson({ chapter, level, entry, save, all }) {
       {tabs.map(name => <button key={name} aria-pressed={tab === name} onClick={() => setTab(name)}>{name}</button>)}
     </div>
     {tab === 'Lesson' && <div className="lesson-content">
-      <section className="lesson-explanation" aria-label="Explanation">
+      <section className="lesson-explanation" aria-labelledby="lesson-explanation-heading">
+        <h2 id="lesson-explanation-heading">Understanding the grammar</h2>
         <p>{rule}</p>
         <div className="book-pattern">
           <h2>{id === 3 ? 'Sound guide' : 'The pattern'}</h2>
@@ -237,8 +238,17 @@ function Lesson({ chapter, level, entry, save, all }) {
         </div>
       </section>
       <section className="lesson-examples" aria-labelledby="lesson-examples-heading">
-        <h2 id="lesson-examples-heading">Five examples</h2>
+        <h2 id="lesson-examples-heading">{worked.length ? 'Grammar in real life' : 'Five examples'}</h2>
         {error && <p role="alert">{error}</p>}
+        {worked.map(([de, en, why]) => <div className="book-example lesson-worked-example" key={de}>
+          <div>
+            <strong lang="de">{de}</strong>
+            <p>{en}</p>
+            <p className="lesson-example-reason">{why}</p>
+          </div>
+          <button className="outline" aria-label={'Listen to ' + de} onClick={() => speakGerman(de, setError)}>Listen</button>
+        </div>)}
+        {worked.length > 0 && <h2 className="lesson-drill-heading">Five practice examples</h2>}
         {examples.map(([de, en]) => <div className="book-example" key={de}>
           <div><strong lang="de">{de}</strong><p>{en}</p></div>
           <button className="outline" aria-label={'Listen to ' + de} onClick={() => speakGerman(de, setError)}>Listen</button>
@@ -246,7 +256,7 @@ function Lesson({ chapter, level, entry, save, all }) {
       </section>
       <section className="lesson-guidance" aria-label="Using this grammar">
         <div><h2>Watch out</h2><p>{note}</p></div>
-        <div><h2>Try it in daily life</h2><p>{usage}</p></div>
+        <div><h2>Try it yourself</h2><p>{usage}</p>{model && <p className="lesson-model"><strong>Model answer</strong><br />{model}</p>}</div>
       </section>
       <div className="lesson-actions">
         <button className="primary" onClick={() => { setTab('Practice'); window.scrollTo(0, 0); }}>

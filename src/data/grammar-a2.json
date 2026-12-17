@@ -1,37 +1,1507 @@
 [
-  {"id": 41, "title": "Hauptsatz und Nebensatz — Main and subordinate clauses", "rule": "A main clause can stand alone. A subordinate clause depends on another clause and commonly begins with a subordinating conjunction.", "pattern": "Main clause: V2. Subordinate: conjunction + subject + middle field + finite verb. If subordinate clause comes first, main-clause finite verb follows the comma.", "examples": [["Ich lerne, weil ich eine Prüfung habe.", "I study because I have an exam."], ["Ich weiß, dass du heute kommst.", "I know that you are coming today."], ["Wenn es regnet, bleibe ich zu Hause.", "If it rains, I stay home."], ["Er sagt, dass er arbeiten muss.", "He says that he has to work."], ["Weil ich krank bin, gehe ich zum Arzt.", "Because I am sick, I go to the doctor."]], "note": "Coordinating connectors do not create verb-final clauses. Some advanced verb clusters have special ordering (see chapter 93).", "usage": "Explain reasons, report information and connect your thoughts in conversation."},
-  {"id": 42, "title": "Weil — Giving reasons", "rule": "weil introduces a subordinate clause explaining why something happens.", "pattern": "Main clause + comma + weil + subject + rest + finite verb. Or Weil-clause + comma + finite verb + subject.", "examples": [["Ich lerne Deutsch, weil ich in Deutschland studieren möchte.", "I learn German because I want to study in Germany."], ["Ich bleibe zu Hause, weil ich krank bin.", "I stay home because I am ill."], ["Sie ist müde, weil sie wenig geschlafen hat.", "She is tired because she slept little."], ["Weil es regnet, nehme ich den Bus.", "Because it is raining, I take the bus."], ["Er kommt später, weil er noch arbeiten muss.", "He will arrive later because he still has to work."]], "note": "Colloquial speech sometimes uses V2 after weil, but use verb-final order in standard writing and exams. denn gives reasons with main-clause order.", "usage": "Explain absences, decisions, preferences and plans."},
-  {"id": 43, "title": "Dass — Reporting thoughts and facts", "rule": "dass introduces a content clause: what someone thinks, knows, says, hopes or believes.", "pattern": "Reporting clause + comma + dass + subject + rest + finite verb.", "examples": [["Ich denke, dass er recht hat.", "I think that he is right."], ["Sie sagt, dass sie heute arbeitet.", "She says that she is working today."], ["Ich hoffe, dass du kommst.", "I hope that you come."], ["Wir wissen, dass der Kurs teuer ist.", "We know that the course is expensive."], ["Er glaubt, dass er die Prüfung bestanden hat.", "He believes that he passed the exam."]], "note": "Do not confuse dass with das (article or pronoun). Some reporting verbs permit a clause without dass: Ich denke, er hat recht.", "usage": "Share opinions, report conversations and express expectations."},
-  {"id": 44, "title": "Wenn — Conditions and repeated events", "rule": "wenn can mean if or when. It introduces a condition or recurring event, and can describe present or future occasions.", "pattern": "Wenn + subject + rest + finite verb, finite verb + subject + rest. Or main clause + wenn-clause.", "examples": [["Wenn ich Zeit habe, komme ich.", "If I have time, I will come."], ["Ich gehe spazieren, wenn das Wetter schön ist.", "I walk when the weather is nice."], ["Wenn du willst, helfe ich dir.", "If you want, I will help you."], ["Wenn ich früher Ferien hatte, besuchte ich meine Oma.", "Whenever I had holidays in the past, I visited my grandma."], ["Ruf mich an, wenn du ankommst.", "Call me when you arrive."]], "note": "Use als for one past occasion or period, not wenn (chapter 81). wann is a question word, not a conditional connector.", "usage": "Make plans, discuss habits and set conditions."},
-  {"id": 45, "title": "Deshalb, darum, deswegen — Consequences", "rule": "These connector adverbs link a reason to its result. Unlike weil, they introduce a main clause.", "pattern": "Reason clause. Deshalb/darum/deswegen + finite verb + subject + rest.", "examples": [["Ich bin krank. Deshalb bleibe ich zu Hause.", "I am sick. Therefore I stay home."], ["Der Bus ist voll. Darum gehe ich zu Fuß.", "The bus is full. That is why I walk."], ["Es regnet. Deswegen nehme ich einen Schirm.", "It is raining. Therefore I take an umbrella."], ["Ich habe morgen eine Prüfung. Deshalb lerne ich heute.", "I have an exam tomorrow. That is why I study today."], ["Sie hat wenig Zeit. Darum kommt sie später.", "She has little time. Therefore she will come later."]], "note": "These adverbs can occur inside a main clause too: Ich bleibe deshalb hier. Do not put the finite verb at the end simply because of deshalb.", "usage": "Explain decisions and connect cause with effect in messages and essays."},
-  {"id": 46, "title": "Trotzdem — Contrast despite a reason", "rule": "trotzdem signals that a result happens despite a fact that would normally prevent it.", "pattern": "Fact. Trotzdem + finite verb + subject + rest.", "examples": [["Es regnet. Trotzdem gehe ich spazieren.", "It is raining. Nevertheless I go for a walk."], ["Ich bin müde. Trotzdem lerne ich.", "I am tired. Nevertheless I study."], ["Das Ticket ist teuer. Trotzdem kaufe ich es.", "The ticket is expensive. Nevertheless I buy it."], ["Sie ist krank. Trotzdem arbeitet sie.", "She is ill. Nevertheless she works."], ["Er hat wenig Zeit. Trotzdem hilft er mir.", "He has little time. Nevertheless he helps me."]], "note": "obwohl introduces a subordinate clause (verb-final); trotzdem is an adverb and retains V2. It may also occur in the middle field.", "usage": "Describe obstacles and actions taken despite them."},
-  {"id": 47, "title": "Satzverbindungen — Linking ideas", "rule": "German connectors express addition, contrast, cause, result and alternatives. The connector type determines clause order.", "pattern": "Coordinating: und/aber/denn + V2. Subordinating: weil/dass + verb-final. Adverbial: deshalb/trotzdem in slot one + finite verb.", "examples": [["Ich koche und du deckst den Tisch.", "I cook and you set the table."], ["Ich mag Tee, aber er mag Kaffee.", "I like tea, but he likes coffee."], ["Ich bleibe hier, weil ich auf dich warte.", "I stay here because I am waiting for you."], ["Es ist spät. Deshalb gehen wir.", "It is late. Therefore we leave."], ["Ich komme, wenn ich Zeit habe.", "I will come if I have time."]], "note": "Some connectors can join words rather than whole clauses; punctuation depends on structure. A connector adverb is not a coordinating conjunction.", "usage": "Write longer emails, explain situations and tell connected stories."},
-  {"id": 48, "title": "Reihenfolge — Sequencing events", "rule": "Sequencing adverbs organize events logically or chronologically. They often occupy the first position in main clauses.", "pattern": "zuerst / dann / danach / schließlich / am Ende + finite verb + subject + rest. erstens/zweitens enumerate points.", "examples": [["Zuerst frühstücke ich.", "First I eat breakfast."], ["Dann fahre ich zur Arbeit.", "Then I go to work."], ["Danach kaufe ich ein.", "After that I go shopping."], ["Schließlich koche ich das Abendessen.", "Finally I cook dinner."], ["Am Ende bin ich sehr müde.", "In the end I am very tired."]], "note": "erstens means firstly in a list of arguments; zuerst is more natural for chronological actions. dann and danach can also occur inside a clause.", "usage": "Tell what you did last weekend, explain a process and structure presentations."},
-  {"id": 49, "title": "TeKaMoLo — Order of adverbials", "rule": "A useful neutral order for multiple adverbials is time, cause, manner, place. It is a guideline rather than a strict law.", "pattern": "Temporal + Kausal + Modal + Lokal, usually in the middle field. Subject and object pronouns have their own ordering rules.", "examples": [["Ich fahre morgen mit dem Zug nach Berlin.", "Tomorrow I travel to Berlin by train."], ["Wir bleiben heute wegen des Regens zu Hause.", "Today we stay home because of the rain."], ["Sie arbeitet heute konzentriert im Büro.", "Today she works attentively in the office."], ["Er fährt morgen wegen eines Termins mit dem Bus in die Stadt.", "Tomorrow he goes into town by bus because of an appointment."], ["Ich lerne abends gern zu Hause.", "I like studying at home in the evenings."]], "note": "Focus, pronouns and fixed complements can override this tendency. Do not treat TeKaMoLo as an absolute order for every word.", "usage": "Make longer descriptions of travel, routines and appointments sound natural."},
-  {"id": 50, "title": "Akkusativ vs. Dativ — Choosing the case", "rule": "Case depends on a verb's argument pattern or the preposition governing a phrase, not simply on English word order.", "pattern": "Identify preposition first; otherwise identify verb and subject. Many direct objects are accusative; recipients and certain verb objects are dative.", "examples": [["Ich sehe ihn.", "I see him (accusative)."], ["Ich helfe ihm.", "I help him (dative)."], ["Ich gebe ihm einen Stift.", "I give him a pen (dative + accusative)."], ["Ich gehe mit meiner Freundin ins Kino.", "I go to the cinema with my friend."], ["Das Handy liegt auf dem Tisch.", "The phone lies on the table."]], "note": "Some verbs have a non-obvious case: danken, gefallen, folgen take dative. Fixed prepositional objects must be learned with their case.", "usage": "Avoid mir/mich and einen/einem errors when speaking or writing."},
-  {"id": 51, "title": "Verben mit Akkusativ", "rule": "Many verbs require an accusative object. Learn the question and a sample noun or pronoun along with the verb.", "pattern": "Subject + accusative-governing verb + Wen?/Was? object. Examples: sehen, brauchen, besuchen, kennen, mögen.", "examples": [["Ich kenne den Mann.", "I know the man."], ["Sie braucht einen Computer.", "She needs a computer."], ["Er besucht seine Schwester.", "He visits his sister."], ["Wir mögen diesen Film.", "We like this film."], ["Kannst du mich hören?", "Can you hear me?"]], "note": "Not all verbs with English direct objects take accusative in German. Some have different meanings or argument patterns depending on use.", "usage": "Talk about people you know, objects you need and things you like."},
-  {"id": 52, "title": "Verben mit Dativ", "rule": "Certain verbs select a dative object, often involving assistance, response, ownership or experience.", "pattern": "Subject + dative-governing verb + Wem? object. helfen, danken, antworten, gefallen, gehören, folgen.", "examples": [["Ich helfe meiner Schwester.", "I help my sister."], ["Wir danken Ihnen.", "We thank you (formal)."], ["Das Auto gehört meinem Vater.", "The car belongs to my father."], ["Der Film gefällt mir.", "I like the film."], ["Sie antwortet dem Lehrer.", "She answers the teacher."]], "note": "With gefallen, the liked thing is the subject: Die Bücher gefallen mir. English translation often rearranges the roles.", "usage": "Offer help, thank people, describe ownership and express likes."},
-  {"id": 53, "title": "Verben mit Dativ und Akkusativ", "rule": "Some verbs take a recipient and a thing transferred or communicated. The recipient is typically dative, the thing accusative.", "pattern": "Subject + verb + dative recipient + accusative thing (neutral with two nouns). geben, schenken, schicken, zeigen, erklären.", "examples": [["Ich gebe dem Kind einen Apfel.", "I give the child an apple."], ["Sie schenkt ihrer Mutter Blumen.", "She gives her mother flowers."], ["Er schickt mir eine E-Mail.", "He sends me an email."], ["Wir zeigen dem Gast die Wohnung.", "We show the guest the apartment."], ["Kannst du mir die Regel erklären?", "Can you explain the rule to me?"]], "note": "Not every two-object verb follows this pattern; some have prepositional complements or two accusatives. Pronouns affect order (chapter 54).", "usage": "Give gifts, send messages, explain instructions and show people things."},
-  {"id": 54, "title": "Objektstellung — Ordering objects", "rule": "German middle-field order depends on whether objects are nouns or pronouns and what is being emphasized.", "pattern": "Neutral: two nouns → dative before accusative; one pronoun → pronoun before noun; two personal pronouns → accusative before dative.", "examples": [["Ich gebe dem Mann das Buch.", "I give the man the book."], ["Ich gebe ihm das Buch.", "I give him the book."], ["Ich gebe es dem Mann.", "I give it to the man."], ["Ich gebe es ihm.", "I give it to him."], ["Sie schickt mir den Brief.", "She sends me the letter."]], "note": "Information structure and emphasis can change ordering, especially with full noun phrases. These are reliable neutral defaults, not universal rules.", "usage": "Speak naturally about giving, sending and explaining without repeatedly naming objects."},
-  {"id": 55, "title": "Possessivartikel und Possessivpronomen", "rule": "Possessive determiners accompany nouns; independent possessive pronouns replace nouns and take appropriate endings.", "pattern": "Determiner: mein Buch, meine Tasche. Independent: meins (neuter nominative/accusative), meiner (masculine nominative), meine (feminine/plural). Decline by role.", "examples": [["Das ist mein Stift.", "That is my pen."], ["Dieser Stift ist meiner.", "This pen is mine."], ["Ist das deine Tasche?", "Is that your bag?"], ["Nein, das ist ihre.", "No, that is hers."], ["Ich nehme meinen Laptop und du nimmst deinen.", "I take my laptop and you take yours."]], "note": "Independent forms can also be meiner/meines etc. depending on case and gender; colloquial meins corresponds to meines. euer often becomes eur- before endings.", "usage": "Identify belongings and avoid repeating nouns when comparing items."},
-  {"id": 56, "title": "Reflexive Verben — Reflexive verbs", "rule": "Reflexive verbs use a pronoun referring back to the subject. Some require it; others use it only for actions directed at oneself.", "pattern": "Subject + verb + reflexive pronoun + rest. e.g. sich freuen auf + Akk, sich interessieren für + Akk, sich treffen mit + Dat.", "examples": [["Ich freue mich auf den Urlaub.", "I look forward to the holiday."], ["Sie interessiert sich für Musik.", "She is interested in music."], ["Wir treffen uns um acht.", "We meet at eight."], ["Er erinnert sich an den Termin.", "He remembers the appointment."], ["Ich wasche mich jeden Morgen.", "I wash myself every morning."]], "note": "Some verbs are only reflexive in certain meanings: Ich wasche das Auto vs. Ich wasche mich. The reflexive pronoun can be dative in some constructions.", "usage": "Talk about hobbies, emotions, meetings and personal routines."},
-  {"id": 57, "title": "Reflexivpronomen — Reflexive pronouns", "rule": "Reflexive pronouns agree with the subject and take accusative or dative according to the construction.", "pattern": "Akk: mich, dich, sich, uns, euch, sich. Dat: mir, dir, sich, uns, euch, sich. With a separate accusative body-part object, dative is often used.", "examples": [["Ich wasche mich.", "I wash myself."], ["Ich wasche mir die Hände.", "I wash my hands."], ["Du ziehst dich an.", "You get dressed."], ["Du putzt dir die Zähne.", "You brush your teeth."], ["Wir setzen uns auf das Sofa.", "We sit down on the sofa."]], "note": "Not every reflexive dative is explained by a body part: sich etwas vorstellen also uses dative. Learn fixed verb patterns.", "usage": "Describe personal hygiene, getting dressed and daily actions."},
-  {"id": 58, "title": "Indefinitpronomen — Indefinite pronouns", "rule": "Indefinite pronouns refer to unspecified people, things or quantities, rather than a named noun.", "pattern": "man + third-person singular; jemand/niemand for persons; etwas/nichts for things; jeder, alles, einige with appropriate agreement.", "examples": [["Hier spricht man Deutsch.", "People speak German here."], ["Jemand wartet vor der Tür.", "Someone is waiting outside the door."], ["Niemand kennt die Antwort.", "Nobody knows the answer."], ["Ich möchte etwas essen.", "I would like something to eat."], ["Alles ist fertig.", "Everything is ready."]], "note": "man has accusative einen and dative einem in corresponding uses. jemand/niemand may take case endings: jemanden, jemandem.", "usage": "Make general statements, ask for something and describe unknown people."},
-  {"id": 59, "title": "Adjektivdeklination I — After definite articles", "rule": "Attributive adjectives before nouns take endings. After a definite article, the article already signals most grammatical information, so weak adjective endings are used.", "pattern": "Nom m/f/n: -e; nom plural: -en. Akk m: -en, f/n: -e, plural: -en. Dat and Gen: -en for all genders and numbers.", "examples": [["Der kleine Hund schläft.", "The small dog sleeps."], ["Ich sehe den kleinen Hund.", "I see the small dog."], ["Die neue Tasche ist schön.", "The new bag is pretty."], ["Wir wohnen in dem alten Haus.", "We live in the old house."], ["Die roten Schuhe sind teuer.", "The red shoes are expensive."]], "note": "Predicative adjectives after sein/werden/bleiben have no adjective ending: Die Schuhe sind rot.", "usage": "Describe clothes, objects, homes and people precisely."},
-  {"id": 60, "title": "Adjektivdeklination II — After ein-type determiners", "rule": "After ein, kein or possessives, mixed adjective endings fill in the gender/case signal where the determiner has no ending.", "pattern": "Nom m -er, f -e, n -es; Akk m -en, f -e, n -es; Dat/Gen all -en; plural after kein/possessive generally -en.", "examples": [["Ein kleiner Hund spielt.", "A small dog plays."], ["Ich kaufe einen neuen Laptop.", "I buy a new laptop."], ["Sie trägt ein rotes Kleid.", "She wears a red dress."], ["Wir wohnen in einer kleinen Wohnung.", "We live in a small apartment."], ["Meine guten Freunde kommen heute.", "My good friends are coming today."]], "note": "There is no plural ein. With no determiner, strong endings apply (chapter 61).", "usage": "Describe new purchases, family, possessions and places."},
-  {"id": 61, "title": "Adjektivdeklination III — Without articles", "rule": "Without an article carrying case and gender information, attributive adjectives usually take strong endings.", "pattern": "Nom m/f/n/pl: -er/-e/-es/-e; Akk -en/-e/-es/-e; Dat -em/-er/-em/-en; Gen m/n -en, f/pl -er.", "examples": [["Frischer Kaffee schmeckt gut.", "Fresh coffee tastes good."], ["Ich trinke kaltes Wasser.", "I drink cold water."], ["Sie kauft frische Äpfel.", "She buys fresh apples."], ["Er fährt mit großer Freude.", "He travels with great joy."], ["Wir helfen alten Menschen.", "We help elderly people."]], "note": "Genitive masculine and neuter strong adjectives generally end -en, not -es. Some quantity words and fixed phrases affect the pattern.", "usage": "Describe food, materials and general groups without articles."},
-  {"id": 62, "title": "Komparativ — Comparative adjectives", "rule": "The comparative compares two people, objects or situations. Usually add -er to the adjective.", "pattern": "adjective + -er; X ist comparative + als + Y. Attributive comparatives also take normal adjective endings.", "examples": [["Mein Laptop ist schneller als deiner.", "My laptop is faster than yours."], ["Dieses Zimmer ist größer als das andere.", "This room is bigger than the other one."], ["Der Bus ist billiger als der Zug.", "The bus is cheaper than the train."], ["Heute geht es mir besser.", "I feel better today."], ["Ich brauche einen wärmeren Mantel.", "I need a warmer coat."]], "note": "gut → besser; viel → mehr; gern → lieber; hoch → höher; some short adjectives gain umlaut, not all.", "usage": "Compare prices, products, cities and personal preferences."},
-  {"id": 63, "title": "Superlativ — Highest degree", "rule": "The superlative identifies the highest degree within a comparison group.", "pattern": "Predicative/adverbial: am + adjective + -sten/-esten; attributive: definite article + superlative stem + adjective ending.", "examples": [["Dieses Buch ist am billigsten.", "This book is the cheapest."], ["Sie läuft am schnellsten.", "She runs the fastest."], ["Das ist der größte Raum.", "That is the biggest room."], ["Dieser Film gefällt mir am besten.", "I like this film best."], ["Wir nehmen den kürzesten Weg.", "We take the shortest route."]], "note": "gut → am besten; viel → am meisten; gern → am liebsten; some adjectives require -est- (am ältesten).", "usage": "Choose the best option, recommend places and compare offers."},
-  {"id": 64, "title": "Vergleiche — Als and wie", "rule": "als introduces unequal comparisons; wie introduces equal comparisons. The adjective takes the appropriate degree.", "pattern": "Comparative + als; so/genauso + positive adjective + wie. Match the comparison logically.", "examples": [["Ich bin größer als mein Bruder.", "I am taller than my brother."], ["Sie ist so alt wie ich.", "She is as old as I am."], ["Der Zug ist schneller als der Bus.", "The train is faster than the bus."], ["Dieses Handy ist genauso teuer wie deins.", "This phone is just as expensive as yours."], ["Er spricht besser Deutsch als ich.", "He speaks German better than I do."]], "note": "Do not use wie after a standard comparative in formal standard German. Case in a comparison depends on the implied clause.", "usage": "Compare your options, describe similarities and discuss progress."},
-  {"id": 65, "title": "Wechselpräpositionen — Location vs. destination", "rule": "For the nine two-way prepositions, the case reflects spatial relationship: an existing location or a directed change into a relationship.", "pattern": "Wo? → dative; Wohin? → accusative. an, auf, hinter, in, neben, über, unter, vor, zwischen.", "examples": [["Die Katze sitzt unter dem Tisch.", "The cat sits under the table."], ["Die Katze läuft unter den Tisch.", "The cat runs under the table (to that spot)."], ["Ich hänge das Bild an die Wand.", "I hang the picture on the wall."], ["Das Bild hängt an der Wand.", "The picture hangs on the wall."], ["Wir laufen im Park.", "We run in the park."]], "note": "Motion inside a location still uses dative. Fixed uses such as denken an + Akk do not follow a literal location test.", "usage": "Explain directions, furniture placement and where objects are."},
-  {"id": 66, "title": "Positionsverben — Position and placement", "rule": "Pairs distinguish a state from the act of putting something into that state. Position verbs often pair with dative location; placement verbs with accusative destination.", "pattern": "stehen/stellen, liegen/legen, sitzen/setzen; hängen can describe state or placement. Subject + placement verb + Akk object + destination.", "examples": [["Die Flasche steht auf dem Tisch.", "The bottle stands on the table."], ["Ich stelle die Flasche auf den Tisch.", "I put the bottle on the table."], ["Das Handy liegt im Bett.", "The phone lies in the bed."], ["Er legt das Handy aufs Bett.", "He puts the phone onto the bed."], ["Ich setze mich neben meine Freundin.", "I sit down next to my friend."]], "note": "hängen has strong forms for the state (hat gehangen) and weak forms for transitive placement (hat gehängt). Regional Perfekt auxiliaries for position verbs vary.", "usage": "Describe rooms, unpack luggage and explain where to put things."},
-  {"id": 67, "title": "Temporale Präpositionen — Time relationships", "rule": "Time prepositions specify a starting point, duration, endpoint or period. They require different cases.", "pattern": "seit/vor/ab + usually Dat; für + Akk; bis + often articleless endpoint; während + normally Gen in standard writing.", "examples": [["Ich lerne seit zwei Monaten Deutsch.", "I have been learning German for two months."], ["Vor einer Woche war ich krank.", "I was sick a week ago."], ["Ab Montag arbeite ich wieder.", "Starting Monday I work again."], ["Ich bleibe für drei Tage in Berlin.", "I stay in Berlin for three days."], ["Der Laden ist bis acht Uhr geöffnet.", "The shop is open until eight."]], "note": "seit with an ongoing action usually uses German present tense. bis zu uses dative; während also occurs with dative colloquially.", "usage": "Talk about study duration, opening hours, trips and schedules."},
-  {"id": 68, "title": "Lokale Präpositionen — Place and direction", "rule": "Different prepositions identify where someone is, where they are going and where they come from. Learn typical noun categories and case.", "pattern": "nach for articleless cities/countries and Hause; zu + Dat for people/services; in + Akk for entry; aus/von + Dat for origin.", "examples": [["Ich fahre nach Deutschland.", "I travel to Germany."], ["Wir gehen zur Bank.", "We go to the bank."], ["Sie geht in die Schweiz.", "She goes to Switzerland."], ["Er kommt aus dem Büro.", "He comes out of the office."], ["Ich bin bei meiner Freundin.", "I am at my friend's place."]], "note": "Countries with articles use in + Akk for destination, in + Dat for location. nach Hause vs. zu Hause is a fixed distinction.", "usage": "Navigate cities, describe travel and explain where you are."},
-  {"id": 69, "title": "Verben mit Präpositionen — Fixed combinations", "rule": "Many verbs require a specific preposition for an intended meaning. The case is part of that combination.", "pattern": "Verb + fixed preposition + case: warten auf Akk, denken an Akk, sprechen mit Dat/über Akk, sich freuen auf Akk.", "examples": [["Ich warte auf den Bus.", "I wait for the bus."], ["Sie denkt an ihre Familie.", "She thinks of her family."], ["Wir sprechen mit dem Lehrer.", "We talk to the teacher."], ["Er spricht über seine Arbeit.", "He talks about his work."], ["Ich freue mich auf den Urlaub.", "I look forward to the holiday."]], "note": "One verb may have several combinations with different meanings: sich freuen auf (future), über (reaction to a fact).", "usage": "Discuss plans, feelings, topics and people accurately."},
-  {"id": 70, "title": "Präteritum der Modalverben — Past modals", "rule": "The simple past of modal verbs is common in spoken German. It expresses past ability, permission, obligation or intention.", "pattern": "konnte, musste, durfte, sollte, wollte, mochte + infinitive. Endings generally -/st/-/n/t/n after past stem with final e.", "examples": [["Ich konnte gestern nicht kommen.", "I could not come yesterday."], ["Du musstest früh aufstehen.", "You had to get up early."], ["Sie durfte hier parken.", "She was allowed to park here."], ["Wir sollten den Text lesen.", "We were supposed to read the text."], ["Er wollte in Berlin studieren.", "He wanted to study in Berlin."]], "note": "mögen → mochte expresses past liking. Perfekt with a modal plus infinitive uses double infinitive: Ich habe arbeiten müssen.", "usage": "Explain why you missed an event, what you had to do and former plans."},
-  {"id": 71, "title": "Werden — Becoming and future", "rule": "werden is used as a full verb meaning become, as the auxiliary for Futur I and as the auxiliary for process passive.", "pattern": "ich werde, du wirst, er wird, wir werden, ihr werdet, sie werden. Becoming: werden + adjective/nominative; future: werden + infinitive.", "examples": [["Ich werde müde.", "I am getting tired."], ["Sie wird Ärztin.", "She is becoming a doctor."], ["Es wird kalt.", "It is getting cold."], ["Wir werden morgen lernen.", "We will study tomorrow."], ["Wann wirst du zurückkommen?", "When will you come back?"]], "note": "Full verb Perfekt: ist geworden. Process passive Perfekt uses worden (without ge). Future events often use present with a time expression.", "usage": "Talk about changes, professions, weather and future intentions."},
-  {"id": 72, "title": "Konjunktiv II — Polite requests and wishes", "rule": "Konjunktiv II expresses politeness, hypothetical situations and wishes. Common A2 forms include könnte, hätte, wäre and würde.", "pattern": "hätte/wäre/könnte + rest; würde + infinitive. Polite questions: Könnten Sie ...? Hätten Sie ...?", "examples": [["Ich hätte gern einen Kaffee.", "I would like a coffee."], ["Könnten Sie mir helfen?", "Could you help me?"], ["Wären Sie morgen frei?", "Would you be free tomorrow?"], ["Ich würde gern in Deutschland studieren.", "I would like to study in Germany."], ["Du solltest mehr schlafen.", "You should sleep more."]], "note": "würde is not normally preferred with sein/haben and common modals where simple forms are natural. möchte is also Konjunktiv II.", "usage": "Make polite requests, ask for help and give gentle advice."},
-  {"id": 73, "title": "Indirekte Fragen — Indirect questions", "rule": "Indirect questions embed a question inside a statement or another question. The finite verb is normally final.", "pattern": "Main clause + comma + W-word/ob + subject + rest + finite verb. ob introduces yes/no content.", "examples": [["Weißt du, wo der Bahnhof ist?", "Do you know where the station is?"], ["Ich möchte wissen, wann der Kurs beginnt.", "I would like to know when the course starts."], ["Kannst du mir sagen, wie viel das kostet?", "Can you tell me how much that costs?"], ["Ich weiß nicht, ob er kommt.", "I do not know whether he is coming."], ["Sie fragt, warum ich Deutsch lerne.", "She asks why I learn German."]], "note": "Question mark depends on the overall sentence: direct question ends with ?, statement with a period.", "usage": "Ask for information politely and report questions."},
-  {"id": 74, "title": "Relativsätze — Introduction", "rule": "Relative clauses add information about a noun without starting a separate sentence. The relative pronoun agrees in gender/number with its antecedent, and case comes from the relative clause.", "pattern": "Noun + comma + relative pronoun + rest + finite verb. Nom: der/die/das/die; Akk: den/die/das/die.", "examples": [["Das ist der Mann, der hier wohnt.", "That is the man who lives here."], ["Ich kenne die Frau, die dort arbeitet.", "I know the woman who works there."], ["Das ist das Buch, das ich lese.", "That is the book I am reading."], ["Die Schuhe, die ich kaufe, sind billig.", "The shoes I am buying are cheap."], ["Der Film, den du siehst, ist lustig.", "The film you are watching is funny."]], "note": "German relative clauses require commas. Relative pronoun case is not necessarily the case of the noun in the main clause.", "usage": "Describe people, objects and places more precisely."},
-  {"id": 75, "title": "Passiv Präsens und Finalsätze — Passive and purpose", "rule": "Process passive focuses on an action rather than its agent. Purpose clauses explain an intended goal. These are two distinct constructions introduced here.", "pattern": "Passive: werden (finite) + Partizip II. Purpose: um + rest + zu + infinitive (same subject); damit + subject + verb-final (same or different subject).", "examples": [["Die Tür wird geöffnet.", "The door is being opened."], ["Das Essen wird gekocht.", "The food is being cooked."], ["Ich lerne Deutsch, um in Deutschland zu studieren.", "I learn German in order to study in Germany."], ["Ich spreche langsam, damit du mich verstehst.", "I speak slowly so that you understand me."], ["Die Rechnung wird morgen bezahlt.", "The bill will be paid tomorrow."]], "note": "Passive is not the same as sein + participle (state). With a separable verb, zu goes inside: um einzukaufen. Some courses teach these topics mainly at B1.", "usage": "Understand notices and processes; explain the goals behind your actions."}
+  {
+    "id": 41,
+    "title": "Hauptsatz und Nebensatz — Main and subordinate clauses",
+    "rule": "A main clause is a complete message, such as Ich bleibe zu Hause. A subordinate clause depends on another clause and adds a reason, condition or reported thought. Begin it with a connector such as weil, wenn or dass and send the conjugated verb to the end.\n\nIf there are two verb parts, the conjugated part usually follows the other part. Separate the clauses with a comma. When the subordinate clause comes first, it occupies the first slot of the main clause, so the main verb follows immediately after the comma.",
+    "pattern": "Main clause: V2. Subordinate: conjunction + subject + middle field + finite verb. If subordinate clause comes first, main-clause finite verb follows the comma.",
+    "examples": [
+      [
+        "Ich lerne, weil ich eine Prüfung habe.",
+        "I study because I have an exam."
+      ],
+      [
+        "Ich weiß, dass du heute kommst.",
+        "I know that you are coming today."
+      ],
+      [
+        "Wenn es regnet, bleibe ich zu Hause.",
+        "If it rains, I stay home."
+      ],
+      [
+        "Er sagt, dass er arbeiten muss.",
+        "He says that he has to work."
+      ],
+      [
+        "Weil ich krank bin, gehe ich zum Arzt.",
+        "Because I am sick, I go to the doctor."
+      ]
+    ],
+    "note": "Coordinating connectors do not create verb-final clauses. Some advanced verb clusters have special ordering (see chapter 93).",
+    "usage": "Join Ich bin müde and Ich gehe schlafen using weil.",
+    "worked": [
+      [
+        "Ich bleibe zu Hause, weil ich krank bin.",
+        "I stay home because I am ill.",
+        "The main verb bleibe is second. Bin is last in the weil clause."
+      ],
+      [
+        "Wenn ich wieder gesund bin, gehe ich zur Arbeit.",
+        "When I am well again, I go to work.",
+        "The whole condition occupies slot one, so gehe comes directly after the comma."
+      ]
+    ],
+    "model": "Ich gehe schlafen, weil ich müde bin."
+  },
+  {
+    "id": 42,
+    "title": "Weil — Giving reasons",
+    "rule": "Use weil to answer Warum? (why?). Start with the action or situation and add a comma followed by weil and the reason. Move the conjugated verb to the end of the reason clause.\n\nWith a modal, put the infinitive before the modal. With the perfect tense, put the participle before haben or sein. You can place the reason first, in which case the main verb comes immediately after the comma.",
+    "pattern": "Main clause + comma + weil + subject + rest + finite verb. Or Weil-clause + comma + finite verb + subject.",
+    "examples": [
+      [
+        "Ich lerne Deutsch, weil ich in Deutschland studieren möchte.",
+        "I learn German because I want to study in Germany."
+      ],
+      [
+        "Ich bleibe zu Hause, weil ich krank bin.",
+        "I stay home because I am ill."
+      ],
+      [
+        "Sie ist müde, weil sie wenig geschlafen hat.",
+        "She is tired because she slept little."
+      ],
+      [
+        "Weil es regnet, nehme ich den Bus.",
+        "Because it is raining, I take the bus."
+      ],
+      [
+        "Er kommt später, weil er noch arbeiten muss.",
+        "He will arrive later because he still has to work."
+      ]
+    ],
+    "note": "Colloquial speech sometimes uses V2 after weil, but use verb-final order in standard writing and exams. denn gives reasons with main-clause order.",
+    "usage": "Explain why you are studying German.",
+    "worked": [
+      [
+        "Ich kann nicht kommen, weil ich arbeiten muss.",
+        "I cannot come because I have to work.",
+        "Muss is the conjugated modal, so it follows arbeiten at the end of the weil clause."
+      ],
+      [
+        "Weil der Zug zu spät angekommen ist, nehme ich ein Taxi.",
+        "Because the train arrived late, I am taking a taxi.",
+        "Angekommen precedes ist; nehme follows the introductory reason clause."
+      ]
+    ],
+    "model": "Ich lerne Deutsch, weil ich in Deutschland studieren möchte."
+  },
+  {
+    "id": 43,
+    "title": "Dass — Reporting thoughts and facts",
+    "rule": "Dass means that when you report an idea, fact, hope or statement. First give the expression that introduces the information (ich denke, sie sagt, ich hoffe, ich weiß).\n\nAdd a comma and dass, then write the information with its conjugated verb at the end. English often omits that, but German commonly keeps dass. Distinguish dass from das, which can be an article or a referring word.",
+    "pattern": "Reporting clause + comma + dass + subject + rest + finite verb.",
+    "examples": [
+      [
+        "Ich denke, dass er recht hat.",
+        "I think that he is right."
+      ],
+      [
+        "Sie sagt, dass sie heute arbeitet.",
+        "She says that she is working today."
+      ],
+      [
+        "Ich hoffe, dass du kommst.",
+        "I hope that you come."
+      ],
+      [
+        "Wir wissen, dass der Kurs teuer ist.",
+        "We know that the course is expensive."
+      ],
+      [
+        "Er glaubt, dass er die Prüfung bestanden hat.",
+        "He believes that he passed the exam."
+      ]
+    ],
+    "note": "Do not confuse dass with das (article or pronoun). Some reporting verbs permit a clause without dass: Ich denke, er hat recht.",
+    "usage": "Report a friend's statement Ich habe morgen Zeit.",
+    "worked": [
+      [
+        "Der Arzt sagt: „Sie brauchen Ruhe.“",
+        "The doctor says, “You need rest.”",
+        "This is a direct quotation with ordinary statement order."
+      ],
+      [
+        "Der Arzt sagt, dass ich Ruhe brauche.",
+        "The doctor says that I need rest.",
+        "In reported content, brauche moves to the end and the speaker changes Sie to ich."
+      ]
+    ],
+    "model": "Meine Freundin sagt, dass sie morgen Zeit hat."
+  },
+  {
+    "id": 44,
+    "title": "Wenn — Conditions and repeated events",
+    "rule": "Wenn introduces a condition (if), a repeated event (whenever), or a time in the present or future (when). Put the conjugated verb last inside the wenn clause.\n\nThe other clause tells what happens when the condition is met. You can put either clause first. When describing one particular event in the past, German usually uses als instead of wenn.",
+    "pattern": "Wenn + subject + rest + finite verb, finite verb + subject + rest. Or main clause + wenn-clause.",
+    "examples": [
+      [
+        "Wenn ich Zeit habe, komme ich.",
+        "If I have time, I will come."
+      ],
+      [
+        "Ich gehe spazieren, wenn das Wetter schön ist.",
+        "I walk when the weather is nice."
+      ],
+      [
+        "Wenn du willst, helfe ich dir.",
+        "If you want, I will help you."
+      ],
+      [
+        "Wenn ich früher Ferien hatte, besuchte ich meine Oma.",
+        "Whenever I had holidays in the past, I visited my grandma."
+      ],
+      [
+        "Ruf mich an, wenn du ankommst.",
+        "Call me when you arrive."
+      ]
+    ],
+    "note": "Use als for one past occasion or period, not wenn (chapter 81). wann is a question word, not a conditional connector.",
+    "usage": "Make a plan if it rains.",
+    "worked": [
+      [
+        "Wenn ich morgen frei habe, besuche ich dich.",
+        "If I am free tomorrow, I will visit you.",
+        "The visit depends on having time. Habe ends the condition and besuche begins the main clause."
+      ],
+      [
+        "Wenn ich Feierabend habe, gehe ich meistens spazieren.",
+        "When I finish work, I usually go for a walk.",
+        "Wenn describes a repeated situation, reinforced by meistens."
+      ]
+    ],
+    "model": "Wenn es regnet, bleiben wir zu Hause."
+  },
+  {
+    "id": 45,
+    "title": "Deshalb, darum, deswegen — Consequences",
+    "rule": "Deshalb, darum and deswegen mean therefore or for that reason. Give a cause first, then use one of these words to introduce the result. They occupy the first slot of a main clause, so the conjugated verb follows immediately, then the subject.\n\nCompare weil, which introduces the cause and moves its verb to the end. Both constructions describe the same logical relationship from different directions.",
+    "pattern": "Reason clause. Deshalb/darum/deswegen + finite verb + subject + rest.",
+    "examples": [
+      [
+        "Ich bin krank. Deshalb bleibe ich zu Hause.",
+        "I am sick. Therefore I stay home."
+      ],
+      [
+        "Der Bus ist voll. Darum gehe ich zu Fuß.",
+        "The bus is full. That is why I walk."
+      ],
+      [
+        "Es regnet. Deswegen nehme ich einen Schirm.",
+        "It is raining. Therefore I take an umbrella."
+      ],
+      [
+        "Ich habe morgen eine Prüfung. Deshalb lerne ich heute.",
+        "I have an exam tomorrow. That is why I study today."
+      ],
+      [
+        "Sie hat wenig Zeit. Darum kommt sie später.",
+        "She has little time. Therefore she will come later."
+      ]
+    ],
+    "note": "These adverbs can occur inside a main clause too: Ich bleibe deshalb hier. Do not put the finite verb at the end simply because of deshalb.",
+    "usage": "Connect Ich habe morgen eine Prüfung and Ich lerne heute.",
+    "worked": [
+      [
+        "Der Bus fällt aus. Deshalb nehme ich die Bahn.",
+        "The bus is cancelled. Therefore I take the train.",
+        "Deshalb points back to the cause, and nehme comes second."
+      ],
+      [
+        "Ich nehme die Bahn, weil der Bus ausfällt.",
+        "I take the train because the bus is cancelled.",
+        "Weil introduces the reason; ausfällt goes last and stays attached."
+      ]
+    ],
+    "model": "Ich habe morgen eine Prüfung. Deshalb lerne ich heute."
+  },
+  {
+    "id": 46,
+    "title": "Trotzdem — Contrast despite a reason",
+    "rule": "Trotzdem means nevertheless or despite that. Use it when something happens even though a previous fact might make you expect a different result.\n\nState the obstacle first, then use trotzdem in slot one of a new main clause, followed by its conjugated verb. Compare deshalb, which shows an expected result, and obwohl, which puts the obstacle in a subordinate clause.",
+    "pattern": "Fact. Trotzdem + finite verb + subject + rest.",
+    "examples": [
+      [
+        "Es regnet. Trotzdem gehe ich spazieren.",
+        "It is raining. Nevertheless I go for a walk."
+      ],
+      [
+        "Ich bin müde. Trotzdem lerne ich.",
+        "I am tired. Nevertheless I study."
+      ],
+      [
+        "Das Ticket ist teuer. Trotzdem kaufe ich es.",
+        "The ticket is expensive. Nevertheless I buy it."
+      ],
+      [
+        "Sie ist krank. Trotzdem arbeitet sie.",
+        "She is ill. Nevertheless she works."
+      ],
+      [
+        "Er hat wenig Zeit. Trotzdem hilft er mir.",
+        "He has little time. Nevertheless he helps me."
+      ]
+    ],
+    "note": "obwohl introduces a subordinate clause (verb-final); trotzdem is an adverb and retains V2. It may also occur in the middle field.",
+    "usage": "You are tired but still study.",
+    "worked": [
+      [
+        "Es regnet. Deshalb bleiben wir zu Hause.",
+        "It is raining. Therefore we stay at home.",
+        "This is the expected result of the rain."
+      ],
+      [
+        "Es regnet. Trotzdem gehen wir spazieren.",
+        "It is raining. Nevertheless we go for a walk.",
+        "The walk happens despite the rain. Gehen follows trotzdem."
+      ]
+    ],
+    "model": "Ich bin müde. Trotzdem lerne ich Deutsch."
+  },
+  {
+    "id": 47,
+    "title": "Satzverbindungen — Linking ideas",
+    "rule": "Choose connectors by meaning and word order. Und adds, aber contrasts, and denn gives a reason while leaving the next main clause in ordinary order. Weil, dass and wenn introduce dependent clauses with their conjugated verb last.\n\nDeshalb and trotzdem act as first-position adverbs in a new main clause, so the verb comes directly after them. Decide whether you need to add information, explain a reason, describe a condition or show a result.",
+    "pattern": "Coordinating: und/aber/denn + V2. Subordinating: weil/dass + verb-final. Adverbial: deshalb/trotzdem in slot one + finite verb.",
+    "examples": [
+      [
+        "Ich koche und du deckst den Tisch.",
+        "I cook and you set the table."
+      ],
+      [
+        "Ich mag Tee, aber er mag Kaffee.",
+        "I like tea, but he likes coffee."
+      ],
+      [
+        "Ich bleibe hier, weil ich auf dich warte.",
+        "I stay here because I am waiting for you."
+      ],
+      [
+        "Es ist spät. Deshalb gehen wir.",
+        "It is late. Therefore we leave."
+      ],
+      [
+        "Ich komme, wenn ich Zeit habe.",
+        "I will come if I have time."
+      ]
+    ],
+    "note": "Some connectors can join words rather than whole clauses; punctuation depends on structure. A connector adverb is not a coordinating conjunction.",
+    "usage": "Rewrite Ich gehe nach Hause, denn ich bin müde with weil.",
+    "worked": [
+      [
+        "Ich gehe nach Hause, denn ich bin müde.",
+        "I go home because I am tired.",
+        "Denn keeps the following ich bin order."
+      ],
+      [
+        "Ich bin müde. Deshalb gehe ich nach Hause.",
+        "I am tired. Therefore I go home.",
+        "Deshalb comes before gehe because it occupies the first slot."
+      ]
+    ],
+    "model": "Ich gehe nach Hause, weil ich müde bin."
+  },
+  {
+    "id": 48,
+    "title": "Reihenfolge — Sequencing events",
+    "rule": "Use sequencing words to tell a story or explain a process in order. Zuerst means first, dann then, danach after that, schließlich finally, and am Ende in the end.\n\nWhen one begins a main clause, put the conjugated verb second and the subject after it. Erstens and zweitens are more useful for listing arguments or points than narrating events.",
+    "pattern": "zuerst / dann / danach / schließlich / am Ende + finite verb + subject + rest. erstens/zweitens enumerate points.",
+    "examples": [
+      [
+        "Zuerst frühstücke ich.",
+        "First I eat breakfast."
+      ],
+      [
+        "Dann fahre ich zur Arbeit.",
+        "Then I go to work."
+      ],
+      [
+        "Danach kaufe ich ein.",
+        "After that I go shopping."
+      ],
+      [
+        "Schließlich koche ich das Abendessen.",
+        "Finally I cook dinner."
+      ],
+      [
+        "Am Ende bin ich sehr müde.",
+        "In the end I am very tired."
+      ]
+    ],
+    "note": "erstens means firstly in a list of arguments; zuerst is more natural for chronological actions. dann and danach can also occur inside a clause.",
+    "usage": "Describe three steps of making breakfast.",
+    "worked": [
+      [
+        "Zuerst kaufe ich die Fahrkarte. Danach steige ich in den Zug ein.",
+        "First I buy the ticket. Afterwards I board the train.",
+        "The order words place the two actions in time, and kaufe/steige immediately follow them."
+      ],
+      [
+        "Dann fahre ich nach Köln. Am Ende besuche ich meine Tante.",
+        "Then I travel to Cologne. In the end I visit my aunt.",
+        "Am Ende is a single first-slot phrase, followed by besuche."
+      ]
+    ],
+    "model": "Zuerst koche ich Wasser. Dann mache ich Tee. Danach esse ich Brot."
+  },
+  {
+    "id": 49,
+    "title": "TeKaMoLo — Order of adverbials",
+    "rule": "TeKaMoLo is a helpful default for arranging extra information in the middle of a German sentence. Te means temporal (when), Ka causal (why), Mo modal (how or by what means), Lo local (where or where to).\n\nStart with the verb's required objects and then add relevant details; short pronouns and emphasis may affect the arrangement. Use the rule as a natural starting order, not an obligation to include all four details.",
+    "pattern": "Temporal + Kausal + Modal + Lokal, usually in the middle field. Subject and object pronouns have their own ordering rules.",
+    "examples": [
+      [
+        "Ich fahre morgen mit dem Zug nach Berlin.",
+        "Tomorrow I travel to Berlin by train."
+      ],
+      [
+        "Wir bleiben heute wegen des Regens zu Hause.",
+        "Today we stay home because of the rain."
+      ],
+      [
+        "Sie arbeitet heute konzentriert im Büro.",
+        "Today she works attentively in the office."
+      ],
+      [
+        "Er fährt morgen wegen eines Termins mit dem Bus in die Stadt.",
+        "Tomorrow he goes into town by bus because of an appointment."
+      ],
+      [
+        "Ich lerne abends gern zu Hause.",
+        "I like studying at home in the evenings."
+      ]
+    ],
+    "note": "Focus, pronouns and fixed complements can override this tendency. Do not treat TeKaMoLo as an absolute order for every word.",
+    "usage": "Arrange heute, mit dem Bus, zur Schule with fahren.",
+    "worked": [
+      [
+        "Ich fahre morgen wegen eines Termins mit dem Zug nach Berlin.",
+        "I travel to Berlin tomorrow by train because of an appointment.",
+        "Morgen = time; wegen eines Termins = reason; mit dem Zug = means; nach Berlin = destination."
+      ],
+      [
+        "Morgen fahre ich mit dem Zug nach Berlin.",
+        "Tomorrow I travel to Berlin by train.",
+        "Move the time to the first slot for emphasis; fahre stays second."
+      ]
+    ],
+    "model": "Ich fahre heute mit dem Bus zur Schule."
+  },
+  {
+    "id": 50,
+    "title": "Akkusativ vs. Dativ — Choosing the case",
+    "rule": "Choose case by examining the construction. First check a preposition: mit demands dative, für demands accusative, and spatial two-way prepositions depend on location or destination. Without a preposition, identify the subject.\n\nAsk what or whom the action directly affects for common accusative verbs, or who receives something for two-object verbs. Learn special dative verbs individually, including helfen. A person can be accusative, so being a person does not automatically mean dative.",
+    "pattern": "Identify preposition first; otherwise identify verb and subject. Many direct objects are accusative; recipients and certain verb objects are dative.",
+    "examples": [
+      [
+        "Ich sehe ihn.",
+        "I see him (accusative)."
+      ],
+      [
+        "Ich helfe ihm.",
+        "I help him (dative)."
+      ],
+      [
+        "Ich gebe ihm einen Stift.",
+        "I give him a pen (dative + accusative)."
+      ],
+      [
+        "Ich gehe mit meiner Freundin ins Kino.",
+        "I go to the cinema with my friend."
+      ],
+      [
+        "Das Handy liegt auf dem Tisch.",
+        "The phone lies on the table."
+      ]
+    ],
+    "note": "Some verbs have a non-obvious case: danken, gefallen, folgen take dative. Fixed prepositional objects must be learned with their case.",
+    "usage": "Choose mich or mir in Kannst du ___ hören? and Kannst du ___ helfen?",
+    "worked": [
+      [
+        "Ich sehe meinen Nachbarn. Ich helfe meinem Nachbarn.",
+        "I see my neighbor. I help my neighbor.",
+        "Sehen requires accusative meinen; helfen requires dative meinem."
+      ],
+      [
+        "Ich bringe meinem Nachbarn einen Kuchen.",
+        "I bring my neighbor a cake.",
+        "The neighbor receives the cake (dative), and the cake is the transferred thing (accusative)."
+      ]
+    ],
+    "model": "mich, mir."
+  },
+  {
+    "id": 51,
+    "title": "Verben mit Akkusativ",
+    "rule": "Many verbs require an accusative object. Ask Wen? for a person or Was? for a thing. Common examples are sehen, hören, kennen, besuchen, brauchen, finden and kaufen.\n\nChoose the accusative article or pronoun even when the object is a person. Masculine der/ein becomes den/einen; ich, du and er become mich, dich and ihn. Learn verbs with a sample object so the case becomes familiar.",
+    "pattern": "Subject + accusative-governing verb + Wen?/Was? object. Examples: sehen, brauchen, besuchen, kennen, mögen.",
+    "examples": [
+      [
+        "Ich kenne den Mann.",
+        "I know the man."
+      ],
+      [
+        "Sie braucht einen Computer.",
+        "She needs a computer."
+      ],
+      [
+        "Er besucht seine Schwester.",
+        "He visits his sister."
+      ],
+      [
+        "Wir mögen diesen Film.",
+        "We like this film."
+      ],
+      [
+        "Kannst du mich hören?",
+        "Can you hear me?"
+      ]
+    ],
+    "note": "Not all verbs with English direct objects take accusative in German. Some have different meanings or argument patterns depending on use.",
+    "usage": "Say you need a computer and ask if someone can hear you.",
+    "worked": [
+      [
+        "Ich besuche meinen Freund morgen.",
+        "I visit my friend tomorrow.",
+        "Besuchen requires accusative; meinen Freund is the person visited."
+      ],
+      [
+        "Kennst du ihn?",
+        "Do you know him?",
+        "Kennen requires accusative, so use ihn for a masculine person."
+      ]
+    ],
+    "model": "Ich brauche einen Computer. Kannst du mich hören?"
+  },
+  {
+    "id": 52,
+    "title": "Verben mit Dativ",
+    "rule": "Some verbs always take a dative object in their common meanings, even if English uses a direct object. Helfen (help), danken (thank), antworten (reply), folgen (follow), gehören (belong to) and gefallen (appeal to) are important examples.\n\nChoose dem/der/dem/den or pronouns such as mir and dir. In Das gefällt mir, the thing you like is the subject and you are the dative experiencer.",
+    "pattern": "Subject + dative-governing verb + Wem? object. helfen, danken, antworten, gefallen, gehören, folgen.",
+    "examples": [
+      [
+        "Ich helfe meiner Schwester.",
+        "I help my sister."
+      ],
+      [
+        "Wir danken Ihnen.",
+        "We thank you (formal)."
+      ],
+      [
+        "Das Auto gehört meinem Vater.",
+        "The car belongs to my father."
+      ],
+      [
+        "Der Film gefällt mir.",
+        "I like the film."
+      ],
+      [
+        "Sie antwortet dem Lehrer.",
+        "She answers the teacher."
+      ]
+    ],
+    "note": "With gefallen, the liked thing is the subject: Die Bücher gefallen mir. English translation often rearranges the roles.",
+    "usage": "Thank your teacher and say a song appeals to you.",
+    "worked": [
+      [
+        "Kannst du mir bei der Aufgabe helfen?",
+        "Can you help me with the task?",
+        "Helfen demands dative mir."
+      ],
+      [
+        "Das Kleid gefällt mir, aber es gehört meiner Schwester.",
+        "I like the dress, but it belongs to my sister.",
+        "The dress is the subject of gefällt and gehört; mir and meiner Schwester are dative."
+      ]
+    ],
+    "model": "Ich danke meinem Lehrer. Das Lied gefällt mir."
+  },
+  {
+    "id": 53,
+    "title": "Verben mit Dativ und Akkusativ",
+    "rule": "Some verbs involve both a recipient and something transferred or communicated. With geben, schenken, schicken, zeigen and erklären, ask Wem? for the recipient (dative) and Was? for the thing or message (accusative).\n\nWhen both objects are nouns, the recipient normally comes before the thing. If you replace one with a pronoun, the order can change. The two cases let you keep track of who receives what.",
+    "pattern": "Subject + verb + dative recipient + accusative thing (neutral with two nouns). geben, schenken, schicken, zeigen, erklären.",
+    "examples": [
+      [
+        "Ich gebe dem Kind einen Apfel.",
+        "I give the child an apple."
+      ],
+      [
+        "Sie schenkt ihrer Mutter Blumen.",
+        "She gives her mother flowers."
+      ],
+      [
+        "Er schickt mir eine E-Mail.",
+        "He sends me an email."
+      ],
+      [
+        "Wir zeigen dem Gast die Wohnung.",
+        "We show the guest the apartment."
+      ],
+      [
+        "Kannst du mir die Regel erklären?",
+        "Can you explain the rule to me?"
+      ]
+    ],
+    "note": "Not every two-object verb follows this pattern; some have prepositional complements or two accusatives. Pronouns affect order (chapter 54).",
+    "usage": "You give a friend a key.",
+    "worked": [
+      [
+        "Ich schicke meiner Mutter ein Foto.",
+        "I send my mother a photo.",
+        "Meiner Mutter receives it, and ein Foto is the thing sent."
+      ],
+      [
+        "Der Lehrer erklärt den Schülern die Regel.",
+        "The teacher explains the rule to the students.",
+        "Den Schülern is dative plural; die Regel is accusative."
+      ]
+    ],
+    "model": "Ich gebe meinem Freund einen Schlüssel."
+  },
+  {
+    "id": 54,
+    "title": "Objektstellung — Ordering objects",
+    "rule": "The order of two objects depends on whether they are nouns or personal pronouns. With two nouns, the neutral order is dative before accusative. With one personal pronoun and one noun, put the pronoun first in a neutral sentence.\n\nWith two personal pronouns, put the accusative pronoun before the dative pronoun. Case endings keep the meaning clear even as the order changes.",
+    "pattern": "Neutral: two nouns → dative before accusative; one pronoun → pronoun before noun; two personal pronouns → accusative before dative.",
+    "examples": [
+      [
+        "Ich gebe dem Mann das Buch.",
+        "I give the man the book."
+      ],
+      [
+        "Ich gebe ihm das Buch.",
+        "I give him the book."
+      ],
+      [
+        "Ich gebe es dem Mann.",
+        "I give it to the man."
+      ],
+      [
+        "Ich gebe es ihm.",
+        "I give it to him."
+      ],
+      [
+        "Sie schickt mir den Brief.",
+        "She sends me the letter."
+      ]
+    ],
+    "note": "Information structure and emphasis can change ordering, especially with full noun phrases. These are reliable neutral defaults, not universal rules.",
+    "usage": "Replace both objects in Ich zeige dem Kind das Bild.",
+    "worked": [
+      [
+        "Ich gebe der Kundin die Rechnung. Ich gebe ihr die Rechnung.",
+        "I give the customer the bill. I give her the bill.",
+        "The dative noun or pronoun comes before the accusative noun."
+      ],
+      [
+        "Ich gebe sie der Kundin. Ich gebe sie ihr.",
+        "I give it to the customer. I give it to her.",
+        "The accusative pronoun sie comes first, including when both objects are pronouns."
+      ]
+    ],
+    "model": "Ich zeige es ihm."
+  },
+  {
+    "id": 55,
+    "title": "Possessivartikel und Possessivpronomen",
+    "rule": "A possessive determiner appears before a noun: mein Schlüssel, deine Tasche. A possessive pronoun replaces the entire noun phrase once we know what is being discussed.\n\nIts ending shows the missing noun's gender and case, as in meiner for a masculine nominative noun and meins for a neuter nominative or accusative noun. The stem still shows the owner. These short forms are especially useful when comparing belongings.",
+    "pattern": "Determiner: mein Buch, meine Tasche. Independent: meins (neuter nominative/accusative), meiner (masculine nominative), meine (feminine/plural). Decline by role.",
+    "examples": [
+      [
+        "Das ist mein Stift.",
+        "That is my pen."
+      ],
+      [
+        "Dieser Stift ist meiner.",
+        "This pen is mine."
+      ],
+      [
+        "Ist das deine Tasche?",
+        "Is that your bag?"
+      ],
+      [
+        "Nein, das ist ihre.",
+        "No, that is hers."
+      ],
+      [
+        "Ich nehme meinen Laptop und du nimmst deinen.",
+        "I take my laptop and you take yours."
+      ]
+    ],
+    "note": "Independent forms can also be meiner/meines etc. depending on case and gender; colloquial meins corresponds to meines. euer often becomes eur- before endings.",
+    "usage": "At the station, identify a suitcase.",
+    "worked": [
+      [
+        "Ist das dein Schlüssel? – Ja, das ist meiner.",
+        "Is that your key? – Yes, that is mine.",
+        "Dein modifies Schlüssel; meiner replaces mein Schlüssel."
+      ],
+      [
+        "Ist das deine Jacke? – Nein, das ist ihre.",
+        "Is that your jacket? – No, that is hers.",
+        "Ihre replaces ihre Jacke because Jacke is feminine."
+      ]
+    ],
+    "model": "Ist das dein Koffer? Nein, das ist seiner."
+  },
+  {
+    "id": 56,
+    "title": "Reflexive Verben — Reflexive verbs",
+    "rule": "Reflexive verbs contain a pronoun that refers back to the subject. Think of actions like washing yourself, and fixed German expressions like sich freuen (look forward/be pleased), sich interessieren für (be interested in) and sich erinnern an (remember).\n\nChoose the pronoun to match the subject: ich freue mich, du freust dich, er freut sich, wir freuen uns. Learn fixed prepositions with the verb. With many reflexive verbs, translating each word separately sounds unnatural in English.",
+    "pattern": "Subject + verb + reflexive pronoun + rest. e.g. sich freuen auf + Akk, sich interessieren für + Akk, sich treffen mit + Dat.",
+    "examples": [
+      [
+        "Ich freue mich auf den Urlaub.",
+        "I look forward to the holiday."
+      ],
+      [
+        "Sie interessiert sich für Musik.",
+        "She is interested in music."
+      ],
+      [
+        "Wir treffen uns um acht.",
+        "We meet at eight."
+      ],
+      [
+        "Er erinnert sich an den Termin.",
+        "He remembers the appointment."
+      ],
+      [
+        "Ich wasche mich jeden Morgen.",
+        "I wash myself every morning."
+      ]
+    ],
+    "note": "Some verbs are only reflexive in certain meanings: Ich wasche das Auto vs. Ich wasche mich. The reflexive pronoun can be dative in some constructions.",
+    "usage": "Talk about something you look forward to.",
+    "worked": [
+      [
+        "Ich interessiere mich für Musik.",
+        "I am interested in music.",
+        "Sich interessieren needs the reflexive mich and für plus accusative."
+      ],
+      [
+        "Wir treffen uns heute im Café.",
+        "We are meeting today at the café.",
+        "Uns refers back to wir; the people are meeting each other."
+      ]
+    ],
+    "model": "Ich freue mich auf das Wochenende."
+  },
+  {
+    "id": 57,
+    "title": "Reflexivpronomen — Reflexive pronouns",
+    "rule": "Reflexive pronouns usually take accusative when the subject acts directly on itself. If the sentence includes a separate accusative object such as die Hände, the reflexive pronoun often takes dative and shows whose body part or object is affected.\n\nOnly first and second person singular visibly differ: mich/mir and dich/dir. In other persons, sich, uns and euch have the same form in both cases.",
+    "pattern": "Akk: mich, dich, sich, uns, euch, sich. Dat: mir, dir, sich, uns, euch, sich. With a separate accusative body-part object, dative is often used.",
+    "examples": [
+      [
+        "Ich wasche mich.",
+        "I wash myself."
+      ],
+      [
+        "Ich wasche mir die Hände.",
+        "I wash my hands."
+      ],
+      [
+        "Du ziehst dich an.",
+        "You get dressed."
+      ],
+      [
+        "Du putzt dir die Zähne.",
+        "You brush your teeth."
+      ],
+      [
+        "Wir setzen uns auf das Sofa.",
+        "We sit down on the sofa."
+      ]
+    ],
+    "note": "Not every reflexive dative is explained by a body part: sich etwas vorstellen also uses dative. Learn fixed verb patterns.",
+    "usage": "Complete Du putzt ___ die Zähne and Du wäschst ___.",
+    "worked": [
+      [
+        "Ich wasche mich.",
+        "I wash myself.",
+        "Mich is the direct object: what do I wash? Myself."
+      ],
+      [
+        "Ich wasche mir die Hände.",
+        "I wash my hands.",
+        "Die Hände is the direct object, mir shows whose hands."
+      ]
+    ],
+    "model": "dir, dich."
+  },
+  {
+    "id": 58,
+    "title": "Indefinitpronomen — Indefinite pronouns",
+    "rule": "Use indefinite pronouns when you do not identify a specific person or thing. Man means people in general or one and takes a singular third-person verb.\n\nJemand means someone and niemand means no one; their case forms can include jemanden/jemandem and niemanden/niemandem. Etwas means something, nichts nothing, and alles everything. Jeder means every individual and changes according to gender and case.",
+    "pattern": "man + third-person singular; jemand/niemand for persons; etwas/nichts for things; jeder, alles, einige with appropriate agreement.",
+    "examples": [
+      [
+        "Hier spricht man Deutsch.",
+        "People speak German here."
+      ],
+      [
+        "Jemand wartet vor der Tür.",
+        "Someone is waiting outside the door."
+      ],
+      [
+        "Niemand kennt die Antwort.",
+        "Nobody knows the answer."
+      ],
+      [
+        "Ich möchte etwas essen.",
+        "I would like something to eat."
+      ],
+      [
+        "Alles ist fertig.",
+        "Everything is ready."
+      ]
+    ],
+    "note": "man has accusative einen and dative einem in corresponding uses. jemand/niemand may take case endings: jemanden, jemandem.",
+    "usage": "Ask for something to drink and say you know nobody here.",
+    "worked": [
+      [
+        "Hier darf man nicht rauchen.",
+        "People are not allowed to smoke here.",
+        "Man refers to everyone generally and darf is singular."
+      ],
+      [
+        "Jemand hat meinen Schlüssel gefunden, aber niemand weiß, wem er gehört.",
+        "Someone found my key, but no one knows who it belongs to.",
+        "Jemand and niemand refer to unspecified people."
+      ]
+    ],
+    "model": "Ich möchte etwas trinken. Ich kenne hier niemanden."
+  },
+  {
+    "id": 59,
+    "title": "Adjektivdeklination I — After definite articles",
+    "rule": "When an adjective comes directly before a noun, it needs an ending. After a definite article, the article already shows most of the case and gender information, so the adjective normally uses -e or -en.\n\nIn nominative singular all three genders use -e. In accusative masculine use -en; feminine and neuter use -e. In plural and after dative or genitive articles use -en. Adjectives after sein do not take these endings.",
+    "pattern": "Nom m/f/n: -e; nom plural: -en. Akk m: -en, f/n: -e, plural: -en. Dat and Gen: -en for all genders and numbers.",
+    "examples": [
+      [
+        "Der kleine Hund schläft.",
+        "The small dog sleeps."
+      ],
+      [
+        "Ich sehe den kleinen Hund.",
+        "I see the small dog."
+      ],
+      [
+        "Die neue Tasche ist schön.",
+        "The new bag is pretty."
+      ],
+      [
+        "Wir wohnen in dem alten Haus.",
+        "We live in the old house."
+      ],
+      [
+        "Die roten Schuhe sind teuer.",
+        "The red shoes are expensive."
+      ]
+    ],
+    "note": "Predicative adjectives after sein/werden/bleiben have no adjective ending: Die Schuhe sind rot.",
+    "usage": "Complete die ___ Schuhe and mit dem ___ Mantel using neu.",
+    "worked": [
+      [
+        "Der rote Mantel ist warm.",
+        "The red coat is warm.",
+        "Der already shows masculine nominative; rote uses -e and warm after ist has no ending."
+      ],
+      [
+        "Ich kaufe den roten Mantel.",
+        "I buy the red coat.",
+        "Den marks masculine accusative, so roten ends in -en."
+      ]
+    ],
+    "model": "die neuen Schuhe, mit dem neuen Mantel."
+  },
+  {
+    "id": 60,
+    "title": "Adjektivdeklination II — After ein-type determiners",
+    "rule": "After ein, kein and possessive words, adjective endings sometimes need to supply missing gender or case information. Ein has no visible masculine ending or neuter ending in nominative, so use ein guter Mann and ein gutes Buch.\n\nFor feminine use eine gute Frau. In masculine accusative use einen guten Mann. Dative and genitive adjectives after these determiners use -en, and plural with kein or a possessive also normally uses -en.",
+    "pattern": "Nom m -er, f -e, n -es; Akk m -en, f -e, n -es; Dat/Gen all -en; plural after kein/possessive generally -en.",
+    "examples": [
+      [
+        "Ein kleiner Hund spielt.",
+        "A small dog plays."
+      ],
+      [
+        "Ich kaufe einen neuen Laptop.",
+        "I buy a new laptop."
+      ],
+      [
+        "Sie trägt ein rotes Kleid.",
+        "She wears a red dress."
+      ],
+      [
+        "Wir wohnen in einer kleinen Wohnung.",
+        "We live in a small apartment."
+      ],
+      [
+        "Meine guten Freunde kommen heute.",
+        "My good friends are coming today."
+      ]
+    ],
+    "note": "There is no plural ein. With no determiner, strong endings apply (chapter 61).",
+    "usage": "Describe a new laptop as a subject and object.",
+    "worked": [
+      [
+        "Ich suche eine günstige Wohnung.",
+        "I am looking for an inexpensive apartment.",
+        "Eine already carries feminine marking; günstige takes -e."
+      ],
+      [
+        "Ich wohne in einem kleinen Zimmer.",
+        "I live in a small room.",
+        "In marks location and requires dative; einem and kleinen show the case."
+      ]
+    ],
+    "model": "Ein neuer Laptop ist teuer. Ich kaufe einen neuen Laptop."
+  },
+  {
+    "id": 61,
+    "title": "Adjektivdeklination III — Without articles",
+    "rule": "When an adjective stands before a noun without an article, it must often carry the ending that a definite article would otherwise show. Masculine nominative uses -er, feminine -e, neuter -es, and plural -e.\n\nMasculine accusative uses -en. Dative uses -em, -er, -em and plural -en. Genitive masculine and neuter commonly use -en because the noun usually marks the case. Learn the table and recognize common phrases with mass nouns and plurals.",
+    "pattern": "Nom m/f/n/pl: -er/-e/-es/-e; Akk -en/-e/-es/-e; Dat -em/-er/-em/-en; Gen m/n -en, f/pl -er.",
+    "examples": [
+      [
+        "Frischer Kaffee schmeckt gut.",
+        "Fresh coffee tastes good."
+      ],
+      [
+        "Ich trinke kaltes Wasser.",
+        "I drink cold water."
+      ],
+      [
+        "Sie kauft frische Äpfel.",
+        "She buys fresh apples."
+      ],
+      [
+        "Er fährt mit großer Freude.",
+        "He travels with great joy."
+      ],
+      [
+        "Wir helfen alten Menschen.",
+        "We help elderly people."
+      ]
+    ],
+    "note": "Genitive masculine and neuter strong adjectives generally end -en, not -es. Some quantity words and fixed phrases affect the pattern.",
+    "usage": "Complete ___ Wasser and mit ___ Wasser using kalt.",
+    "worked": [
+      [
+        "Ich trinke heißen Tee.",
+        "I drink hot tea.",
+        "Tee is masculine accusative and has no article, so heißen marks the case."
+      ],
+      [
+        "Mit heißem Tee wird mir warm.",
+        "Hot tea warms me up.",
+        "Mit requires dative, so heißem carries the -em ending."
+      ]
+    ],
+    "model": "kaltes Wasser; mit kaltem Wasser."
+  },
+  {
+    "id": 62,
+    "title": "Komparativ — Comparative adjectives",
+    "rule": "Use the comparative when one person or thing has more of a quality than another. Add -er to the adjective: schnell → schneller. Many short adjectives change a vowel, such as groß → größer and alt → älter.\n\nGut becomes besser and viel becomes mehr. Use als to introduce the second item in an unequal comparison. If the comparative describes a noun directly, also add the normal adjective ending.",
+    "pattern": "adjective + -er; X ist comparative + als + Y. Attributive comparatives also take normal adjective endings.",
+    "examples": [
+      [
+        "Mein Laptop ist schneller als deiner.",
+        "My laptop is faster than yours."
+      ],
+      [
+        "Dieses Zimmer ist größer als das andere.",
+        "This room is bigger than the other one."
+      ],
+      [
+        "Der Bus ist billiger als der Zug.",
+        "The bus is cheaper than the train."
+      ],
+      [
+        "Heute geht es mir besser.",
+        "I feel better today."
+      ],
+      [
+        "Ich brauche einen wärmeren Mantel.",
+        "I need a warmer coat."
+      ]
+    ],
+    "note": "gut → besser; viel → mehr; gern → lieber; hoch → höher; some short adjectives gain umlaut, not all.",
+    "usage": "Compare two apartments with groß and teuer.",
+    "worked": [
+      [
+        "Der Zug ist schneller als der Bus.",
+        "The train is faster than the bus.",
+        "Schneller is the comparative of schnell, and als introduces the bus."
+      ],
+      [
+        "Ich brauche einen günstigeren Zug.",
+        "I need a cheaper train.",
+        "Günstiger is the comparative and -en marks the masculine accusative adjective."
+      ]
+    ],
+    "model": "Diese Wohnung ist größer, aber sie ist teurer."
+  },
+  {
+    "id": 63,
+    "title": "Superlativ — Highest degree",
+    "rule": "The superlative identifies the highest or lowest degree among a group. After a verb, use am plus adjective ending -sten or -esten, as in am schnellsten.\n\nBefore a noun, use the superlative stem with the appropriate adjective ending, often with a definite article: der schnellste Zug. Learn irregular forms gut → am besten, viel → am meisten, groß → am größten. Some short adjectives add an umlaut.",
+    "pattern": "Predicative/adverbial: am + adjective + -sten/-esten; attributive: definite article + superlative stem + adjective ending.",
+    "examples": [
+      [
+        "Dieses Buch ist am billigsten.",
+        "This book is the cheapest."
+      ],
+      [
+        "Sie läuft am schnellsten.",
+        "She runs the fastest."
+      ],
+      [
+        "Das ist der größte Raum.",
+        "That is the biggest room."
+      ],
+      [
+        "Dieser Film gefällt mir am besten.",
+        "I like this film best."
+      ],
+      [
+        "Wir nehmen den kürzesten Weg.",
+        "We take the shortest route."
+      ]
+    ],
+    "note": "gut → am besten; viel → am meisten; gern → am liebsten; some adjectives require -est- (am ältesten).",
+    "usage": "Choose the cheapest ticket.",
+    "worked": [
+      [
+        "Welcher Zug fährt am schnellsten?",
+        "Which train travels fastest?",
+        "Am schnellsten describes how the train travels."
+      ],
+      [
+        "Wir nehmen den schnellsten Zug.",
+        "We take the fastest train.",
+        "Schnellst- describes the noun and takes -en after den."
+      ]
+    ],
+    "model": "Dieses Ticket ist am billigsten. Ich nehme das billigste Ticket."
+  },
+  {
+    "id": 64,
+    "title": "Vergleiche — Als and wie",
+    "rule": "Use als when comparing unequal qualities, and so or genauso ... wie when saying two things are equal. Build an unequal comparison with the comparative form, like kleiner als.\n\nBuild an equal comparison with the ordinary adjective, like so klein wie. The thing after als or wie uses the case its role would have in a full comparison clause. Comparing two subjects normally uses nominative.",
+    "pattern": "Comparative + als; so/genauso + positive adjective + wie. Match the comparison logically.",
+    "examples": [
+      [
+        "Ich bin größer als mein Bruder.",
+        "I am taller than my brother."
+      ],
+      [
+        "Sie ist so alt wie ich.",
+        "She is as old as I am."
+      ],
+      [
+        "Der Zug ist schneller als der Bus.",
+        "The train is faster than the bus."
+      ],
+      [
+        "Dieses Handy ist genauso teuer wie deins.",
+        "This phone is just as expensive as yours."
+      ],
+      [
+        "Er spricht besser Deutsch als ich.",
+        "He speaks German better than I do."
+      ]
+    ],
+    "note": "Do not use wie after a standard comparative in formal standard German. Case in a comparison depends on the implied clause.",
+    "usage": "Compare your age with a friend.",
+    "worked": [
+      [
+        "Meine Wohnung ist größer als deine.",
+        "My apartment is bigger than yours.",
+        "Größer plus als expresses an unequal size."
+      ],
+      [
+        "Meine Wohnung ist genauso groß wie deine.",
+        "My apartment is exactly as big as yours.",
+        "Genau so plus the ordinary adjective and wie expresses equal size."
+      ]
+    ],
+    "model": "Ich bin älter als du. Or: Ich bin so alt wie du."
+  },
+  {
+    "id": 65,
+    "title": "Wechselpräpositionen — Location vs. destination",
+    "rule": "Use location versus destination to decide case after an, auf, hinter, in, neben, über, unter, vor and zwischen in spatial meanings. Wo? asks where an action occurs and uses dative. Wohin? asks where something ends up and uses accusative.\n\nMovement inside an already established place uses dative, while crossing into a new spatial relationship uses accusative. Test the intended outcome, not whether a movement verb appears.",
+    "pattern": "Wo? → dative; Wohin? → accusative. an, auf, hinter, in, neben, über, unter, vor, zwischen.",
+    "examples": [
+      [
+        "Die Katze sitzt unter dem Tisch.",
+        "The cat sits under the table."
+      ],
+      [
+        "Die Katze läuft unter den Tisch.",
+        "The cat runs under the table (to that spot)."
+      ],
+      [
+        "Ich hänge das Bild an die Wand.",
+        "I hang the picture on the wall."
+      ],
+      [
+        "Das Bild hängt an der Wand.",
+        "The picture hangs on the wall."
+      ],
+      [
+        "Wir laufen im Park.",
+        "We run in the park."
+      ]
+    ],
+    "note": "Motion inside a location still uses dative. Fixed uses such as denken an + Akk do not follow a literal location test.",
+    "usage": "Place a bag beside a chair, then describe its position.",
+    "worked": [
+      [
+        "Die Kinder laufen im Garten.",
+        "The children are running in the garden.",
+        "They are already in the garden, so im (in dem) is dative."
+      ],
+      [
+        "Die Kinder laufen in den Garten.",
+        "The children run into the garden.",
+        "They move into the garden as a destination, so den is accusative."
+      ]
+    ],
+    "model": "Ich stelle die Tasche neben den Stuhl. Sie steht neben dem Stuhl."
+  },
+  {
+    "id": 66,
+    "title": "Positionsverben — Position and placement",
+    "rule": "German uses different verbs to describe a position and the action that creates it. Stehen describes something upright and stellen places it upright. Liegen describes something lying and legen puts it down.\n\nSitzen describes sitting and setzen puts someone in a sitting position. Hängen can describe both. With a two-way preposition, the position uses dative and placement toward a destination uses accusative. A placement verb often takes an accusative object as well.",
+    "pattern": "stehen/stellen, liegen/legen, sitzen/setzen; hängen can describe state or placement. Subject + placement verb + Akk object + destination.",
+    "examples": [
+      [
+        "Die Flasche steht auf dem Tisch.",
+        "The bottle stands on the table."
+      ],
+      [
+        "Ich stelle die Flasche auf den Tisch.",
+        "I put the bottle on the table."
+      ],
+      [
+        "Das Handy liegt im Bett.",
+        "The phone lies in the bed."
+      ],
+      [
+        "Er legt das Handy aufs Bett.",
+        "He puts the phone onto the bed."
+      ],
+      [
+        "Ich setze mich neben meine Freundin.",
+        "I sit down next to my friend."
+      ]
+    ],
+    "note": "hängen has strong forms for the state (hat gehangen) and weak forms for transitive placement (hat gehängt). Regional Perfekt auxiliaries for position verbs vary.",
+    "usage": "Put a bottle into the fridge and say where it stands.",
+    "worked": [
+      [
+        "Ich lege den Schlüssel auf den Tisch.",
+        "I put the key on the table.",
+        "Legen describes the act of placing. Den Tisch is the destination."
+      ],
+      [
+        "Der Schlüssel liegt auf dem Tisch.",
+        "The key lies on the table.",
+        "Liegen describes its resulting location, so dem Tisch is dative."
+      ]
+    ],
+    "model": "Ich stelle die Flasche in den Kühlschrank. Sie steht im Kühlschrank."
+  },
+  {
+    "id": 67,
+    "title": "Temporale Präpositionen — Time relationships",
+    "rule": "Pick a time preposition according to the relationship. Seit indicates something that began in the past and continues now; German normally uses present tense for the ongoing event.\n\nVor counts backwards from now, ab gives a starting point, für gives a planned duration, bis an endpoint, and während means during. Seit, vor and ab usually take dative, für accusative, and während generally genitive in standard writing. Use bis with an articleless clock time or another preposition.",
+    "pattern": "seit/vor/ab + usually Dat; für + Akk; bis + often articleless endpoint; während + normally Gen in standard writing.",
+    "examples": [
+      [
+        "Ich lerne seit zwei Monaten Deutsch.",
+        "I have been learning German for two months."
+      ],
+      [
+        "Vor einer Woche war ich krank.",
+        "I was sick a week ago."
+      ],
+      [
+        "Ab Montag arbeite ich wieder.",
+        "Starting Monday I work again."
+      ],
+      [
+        "Ich bleibe für drei Tage in Berlin.",
+        "I stay in Berlin for three days."
+      ],
+      [
+        "Der Laden ist bis acht Uhr geöffnet.",
+        "The shop is open until eight."
+      ]
+    ],
+    "note": "seit with an ongoing action usually uses German present tense. bis zu uses dative; während also occurs with dative colloquially.",
+    "usage": "Say you are in Berlin for three days and leave on Friday.",
+    "worked": [
+      [
+        "Ich wohne seit zwei Jahren in Bonn.",
+        "I have lived in Bonn for two years.",
+        "Seit describes an ongoing situation and uses the present tense."
+      ],
+      [
+        "Vor zwei Jahren bin ich nach Bonn gezogen.",
+        "Two years ago I moved to Bonn.",
+        "Vor locates a completed event in the past."
+      ]
+    ],
+    "model": "Ich bleibe für drei Tage in Berlin. Am Freitag fahre ich zurück."
+  },
+  {
+    "id": 68,
+    "title": "Lokale Präpositionen — Place and direction",
+    "rule": "German has different words for to, at and from. Use nach for most cities and countries without articles, and nach Hause for going home. Use zu plus dative for people or destinations such as a doctor or bank.\n\nUse in plus accusative for entering a place or a country with an article, such as die Schweiz. Bei marks being at someone's place; aus shows coming out of a place, and von often shows coming from a person or point.",
+    "pattern": "nach for articleless cities/countries and Hause; zu + Dat for people/services; in + Akk for entry; aus/von + Dat for origin.",
+    "examples": [
+      [
+        "Ich fahre nach Deutschland.",
+        "I travel to Germany."
+      ],
+      [
+        "Wir gehen zur Bank.",
+        "We go to the bank."
+      ],
+      [
+        "Sie geht in die Schweiz.",
+        "She goes to Switzerland."
+      ],
+      [
+        "Er kommt aus dem Büro.",
+        "He comes out of the office."
+      ],
+      [
+        "Ich bin bei meiner Freundin.",
+        "I am at my friend's place."
+      ]
+    ],
+    "note": "Countries with articles use in + Akk for destination, in + Dat for location. nach Hause vs. zu Hause is a fixed distinction.",
+    "usage": "Say you go to a friend's, are at their place and return from there.",
+    "worked": [
+      [
+        "Ich gehe zum Arzt. Danach bin ich beim Arzt.",
+        "I go to the doctor. Then I am at the doctor's.",
+        "Zum gives the destination and beim gives the location, both dative."
+      ],
+      [
+        "Ich fahre nach Frankreich, aber meine Freundin fährt in die Schweiz.",
+        "I travel to France, but my friend travels to Switzerland.",
+        "France has no article; die Schweiz requires in plus accusative for a destination."
+      ]
+    ],
+    "model": "Ich gehe zu meinem Freund. Ich bin bei ihm. Ich komme von ihm."
+  },
+  {
+    "id": 69,
+    "title": "Verben mit Präpositionen — Fixed combinations",
+    "rule": "Many verbs have a fixed preposition that is part of their meaning. Learn the verb, preposition and case as one expression: warten auf + accusative, denken an + accusative, sich interessieren für + accusative, sprechen mit + dative (person) and sprechen über + accusative (topic).\n\nThese combinations often differ from English. The case remains fixed for that sense even if the preposition can have other spatial meanings.",
+    "pattern": "Verb + fixed preposition + case: warten auf Akk, denken an Akk, sprechen mit Dat/über Akk, sich freuen auf Akk.",
+    "examples": [
+      [
+        "Ich warte auf den Bus.",
+        "I wait for the bus."
+      ],
+      [
+        "Sie denkt an ihre Familie.",
+        "She thinks of her family."
+      ],
+      [
+        "Wir sprechen mit dem Lehrer.",
+        "We talk to the teacher."
+      ],
+      [
+        "Er spricht über seine Arbeit.",
+        "He talks about his work."
+      ],
+      [
+        "Ich freue mich auf den Urlaub.",
+        "I look forward to the holiday."
+      ]
+    ],
+    "note": "One verb may have several combinations with different meanings: sich freuen auf (future), über (reaction to a fact).",
+    "usage": "Say you are interested in music and looking forward to a holiday.",
+    "worked": [
+      [
+        "Ich warte auf meinen Freund.",
+        "I am waiting for my friend.",
+        "Warten auf requires accusative, so meinen Freund appears."
+      ],
+      [
+        "Ich spreche mit meinem Freund über die Prüfung.",
+        "I talk with my friend about the exam.",
+        "Mit identifies the discussion partner in dative; über identifies the topic in accusative."
+      ]
+    ],
+    "model": "Ich interessiere mich für Musik. Ich freue mich auf den Urlaub."
+  },
+  {
+    "id": 70,
+    "title": "Präteritum der Modalverben — Past modals",
+    "rule": "Past modals explain what someone could, had to, was allowed to, was supposed to or wanted to do. They are very common in spoken German. Learn konnte, musste, durfte, sollte, wollte and mochte, then attach the appropriate person ending.\n\nPut the main action at the end as an infinitive. Notice that können, müssen and dürfen lose their umlauts in simple past. Mocht(e) describes liking in the past.",
+    "pattern": "konnte, musste, durfte, sollte, wollte, mochte + infinitive. Endings generally -/st/-/n/t/n after past stem with final e.",
+    "examples": [
+      [
+        "Ich konnte gestern nicht kommen.",
+        "I could not come yesterday."
+      ],
+      [
+        "Du musstest früh aufstehen.",
+        "You had to get up early."
+      ],
+      [
+        "Sie durfte hier parken.",
+        "She was allowed to park here."
+      ],
+      [
+        "Wir sollten den Text lesen.",
+        "We were supposed to read the text."
+      ],
+      [
+        "Er wollte in Berlin studieren.",
+        "He wanted to study in Berlin."
+      ]
+    ],
+    "note": "mögen → mochte expresses past liking. Perfekt with a modal plus infinitive uses double infinitive: Ich habe arbeiten müssen.",
+    "usage": "Say why you could not attend class yesterday.",
+    "worked": [
+      [
+        "Heute kann ich kommen. Gestern konnte ich nicht kommen.",
+        "Today I can come. Yesterday I could not come.",
+        "Kann becomes konnte, while kommen remains the infinitive."
+      ],
+      [
+        "Ich musste arbeiten, aber mein Bruder durfte nach Hause gehen.",
+        "I had to work, but my brother was allowed to go home.",
+        "Musste expresses past necessity; durfte past permission."
+      ]
+    ],
+    "model": "Ich konnte gestern nicht kommen, weil ich arbeiten musste."
+  },
+  {
+    "id": 71,
+    "title": "Werden — Becoming and future",
+    "rule": "Werden has two common uses. With an adjective or noun, it describes a change: ich werde müde means I am getting tired. With another verb in the infinitive, it forms the future: ich werde lernen means I will study.\n\nLearn the present forms werde, wirst, wird, werden, werdet, werden. For ordinary arrangements, present tense with a future time expression is also common. Later werden also forms the process passive with a participle.",
+    "pattern": "ich werde, du wirst, er wird, wir werden, ihr werdet, sie werden. Becoming: werden + adjective/nominative; future: werden + infinitive.",
+    "examples": [
+      [
+        "Ich werde müde.",
+        "I am getting tired."
+      ],
+      [
+        "Sie wird Ärztin.",
+        "She is becoming a doctor."
+      ],
+      [
+        "Es wird kalt.",
+        "It is getting cold."
+      ],
+      [
+        "Wir werden morgen lernen.",
+        "We will study tomorrow."
+      ],
+      [
+        "Wann wirst du zurückkommen?",
+        "When will you come back?"
+      ]
+    ],
+    "note": "Full verb Perfekt: ist geworden. Process passive Perfekt uses worden (without ge). Future events often use present with a time expression.",
+    "usage": "Talk about your future profession and plan.",
+    "worked": [
+      [
+        "Es ist kalt. Es wird kalt.",
+        "It is cold. It is getting cold.",
+        "Ist describes a state; wird describes a developing change."
+      ],
+      [
+        "Ich werde morgen einen Termin vereinbaren.",
+        "I will arrange an appointment tomorrow.",
+        "Werden plus final infinitive expresses a future action."
+      ]
+    ],
+    "model": "Ich werde Ingenieur. Ich werde nächstes Jahr studieren."
+  },
+  {
+    "id": 72,
+    "title": "Konjunktiv II — Polite requests and wishes",
+    "rule": "Konjunktiv II helps you sound polite and describe wishes. Use hätte (would have), wäre (would be), könnte (could) and würde plus infinitive. These forms make a request less direct.\n\nIn a polite yes/no question, put the form first: Könnten Sie ...? Use würde gern for an action you would like to do. Sollte can introduce gentle advice. Learn these expressions as useful conversation chunks.",
+    "pattern": "hätte/wäre/könnte + rest; würde + infinitive. Polite questions: Könnten Sie ...? Hätten Sie ...?",
+    "examples": [
+      [
+        "Ich hätte gern einen Kaffee.",
+        "I would like a coffee."
+      ],
+      [
+        "Könnten Sie mir helfen?",
+        "Could you help me?"
+      ],
+      [
+        "Wären Sie morgen frei?",
+        "Would you be free tomorrow?"
+      ],
+      [
+        "Ich würde gern in Deutschland studieren.",
+        "I would like to study in Germany."
+      ],
+      [
+        "Du solltest mehr schlafen.",
+        "You should sleep more."
+      ]
+    ],
+    "note": "würde is not normally preferred with sein/haben and common modals where simple forms are natural. möchte is also Konjunktiv II.",
+    "usage": "Politely ask someone for an appointment.",
+    "worked": [
+      [
+        "Können Sie mir helfen? Könnten Sie mir helfen?",
+        "Can you help me? Could you help me?",
+        "Both are polite with Sie; könnten makes the request more tentative."
+      ],
+      [
+        "Ich hätte gern einen Kaffee.",
+        "I would like a coffee.",
+        "Hätte gern expresses a polite wish in a shop or café."
+      ]
+    ],
+    "model": "Hätten Sie morgen Zeit? Könnten Sie mir einen Termin geben?"
+  },
+  {
+    "id": 73,
+    "title": "Indirekte Fragen — Indirect questions",
+    "rule": "An indirect question embeds a question inside another sentence. Begin with an expression like Können Sie mir sagen or Ich möchte wissen, add a comma, then use the original question word.\n\nInside the question, put the conjugated verb last. For yes/no questions use ob (whether). The punctuation at the end depends on whether the whole sentence is a question or a statement.",
+    "pattern": "Main clause + comma + W-word/ob + subject + rest + finite verb. ob introduces yes/no content.",
+    "examples": [
+      [
+        "Weißt du, wo der Bahnhof ist?",
+        "Do you know where the station is?"
+      ],
+      [
+        "Ich möchte wissen, wann der Kurs beginnt.",
+        "I would like to know when the course starts."
+      ],
+      [
+        "Kannst du mir sagen, wie viel das kostet?",
+        "Can you tell me how much that costs?"
+      ],
+      [
+        "Ich weiß nicht, ob er kommt.",
+        "I do not know whether he is coming."
+      ],
+      [
+        "Sie fragt, warum ich Deutsch lerne.",
+        "She asks why I learn German."
+      ]
+    ],
+    "note": "Question mark depends on the overall sentence: direct question ends with ?, statement with a period.",
+    "usage": "Ask politely how much something costs.",
+    "worked": [
+      [
+        "Wo ist der Bahnhof? Können Sie mir sagen, wo der Bahnhof ist?",
+        "Where is the station? Can you tell me where the station is?",
+        "The embedded question moves ist to the end."
+      ],
+      [
+        "Kommt der Zug pünktlich? Ich weiß nicht, ob der Zug pünktlich kommt.",
+        "Does the train arrive on time? I don't know whether the train arrives on time.",
+        "Ob introduces the indirect yes/no question."
+      ]
+    ],
+    "model": "Können Sie mir sagen, wie viel das kostet?"
+  },
+  {
+    "id": 74,
+    "title": "Relativsätze — Introduction",
+    "rule": "A relative clause adds information about a noun without starting a new sentence. Choose a relative pronoun based on the noun's gender and number, then its role inside the new clause.\n\nFor a masculine subject use der, for a masculine accusative object use den. Feminine die, neuter das and plural die cover both these cases. Set off the clause with commas and place its conjugated verb at the end.",
+    "pattern": "Noun + comma + relative pronoun + rest + finite verb. Nom: der/die/das/die; Akk: den/die/das/die.",
+    "examples": [
+      [
+        "Das ist der Mann, der hier wohnt.",
+        "That is the man who lives here."
+      ],
+      [
+        "Ich kenne die Frau, die dort arbeitet.",
+        "I know the woman who works there."
+      ],
+      [
+        "Das ist das Buch, das ich lese.",
+        "That is the book I am reading."
+      ],
+      [
+        "Die Schuhe, die ich kaufe, sind billig.",
+        "The shoes I am buying are cheap."
+      ],
+      [
+        "Der Film, den du siehst, ist lustig.",
+        "The film you are watching is funny."
+      ]
+    ],
+    "note": "German relative clauses require commas. Relative pronoun case is not necessarily the case of the noun in the main clause.",
+    "usage": "Join Ich kaufe ein Buch and Das Buch ist günstig.",
+    "worked": [
+      [
+        "Das ist der Mann, der neben mir wohnt.",
+        "That is the man who lives next to me.",
+        "Der is masculine and is the subject of wohnt."
+      ],
+      [
+        "Das ist der Mann, den ich gestern gesehen habe.",
+        "That is the man whom I saw yesterday.",
+        "Den is masculine accusative because ich is the subject and the man is seen."
+      ]
+    ],
+    "model": "Das Buch, das ich kaufe, ist günstig."
+  },
+  {
+    "id": 75,
+    "title": "Passiv Präsens und Finalsätze — Passive and purpose",
+    "rule": "Use process passive when you want to focus on what happens to something, without emphasizing who performs the action. Build it with conjugated werden and the past participle.\n\nFor purpose, explain a goal with um ... zu if the same person performs both actions, or damit followed by a subordinate clause if another person must achieve the goal. Damit also works with the same subject. Both patterns are common in public signs, instructions and explanations.",
+    "pattern": "Passive: werden (finite) + Partizip II. Purpose: um + rest + zu + infinitive (same subject); damit + subject + verb-final (same or different subject).",
+    "examples": [
+      [
+        "Die Tür wird geöffnet.",
+        "The door is being opened."
+      ],
+      [
+        "Das Essen wird gekocht.",
+        "The food is being cooked."
+      ],
+      [
+        "Ich lerne Deutsch, um in Deutschland zu studieren.",
+        "I learn German in order to study in Germany."
+      ],
+      [
+        "Ich spreche langsam, damit du mich verstehst.",
+        "I speak slowly so that you understand me."
+      ],
+      [
+        "Die Rechnung wird morgen bezahlt.",
+        "The bill will be paid tomorrow."
+      ]
+    ],
+    "note": "Passive is not the same as sein + participle (state). With a separable verb, zu goes inside: um einzukaufen. Some courses teach these topics mainly at B1.",
+    "usage": "Say why you learn German using um … zu, then describe a bill being paid in the passive.",
+    "worked": [
+      [
+        "Die Pakete werden morgen geliefert.",
+        "The parcels will be delivered tomorrow.",
+        "The parcels receive the action; werden and geliefert form the process passive."
+      ],
+      [
+        "Ich spreche langsam, damit die Kundin mich versteht.",
+        "I speak slowly so that the customer understands me.",
+        "Different subjects (ich and die Kundin) make damit useful; versteht goes last."
+      ]
+    ],
+    "model": "Ich lerne Deutsch, um in Deutschland zu studieren. Die Rechnung wird bezahlt."
+  }
 ]

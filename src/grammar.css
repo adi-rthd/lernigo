@@ -55,11 +55,11 @@
 .course-sections a { padding: 0 4px; border-bottom: 3px solid transparent; }
 .course-sections a:last-child, .unit-links a[rel="next"] { margin-left: auto; }
 .course-sections [aria-current], .course-sections a:hover { color: var(--forest-deep); border-color: currentColor; }
-.course-desk > h2, .unit-heading h2, .lesson-examples > h2, .lesson-guidance h2, .lesson-community > h2 {
+.course-desk > h2, .unit-heading h2, .lesson-explanation > h2, .lesson-examples > h2, .lesson-guidance h2, .lesson-community > h2 {
   font: 500 1.55rem/1.2 Georgia, serif;
   color: var(--forest-deep);
 }
-.lesson-examples > h2, .lesson-guidance h2, .lesson-community > h2 { margin-bottom: 12px; }
+.lesson-explanation > h2, .lesson-examples > h2, .lesson-guidance h2, .lesson-community > h2 { margin-bottom: 12px; }
 .unit-heading { gap: 10px; }
 .unit-heading small { color: var(--muted); font-weight: 600; }
 .unit-heading label { position: relative; flex-shrink: 0; }
@@ -130,6 +130,12 @@
 .book-example { padding: 14px 0; border-top: 1px solid var(--line); }
 .book-example p { font-size: .94rem; color: var(--muted); }
 .book-example button { flex-shrink: 0; }
+.lesson-explanation > p, .book-quiz-response > p { white-space: pre-line; }
+.lesson-explanation > p { max-width: 70ch; }
+.lesson-worked-example { align-items: flex-start; }
+.book-example .lesson-example-reason { color: var(--ink); margin-top: 10px; line-height: 1.55; }
+.lesson-examples > .lesson-drill-heading { margin-top: 24px; }
+.lesson-model { margin-top: 12px; padding: 12px; border-radius: 8px; background: var(--tint); }
 .book-quiz, .book-quiz-content, .book-quiz-prompt, .book-quiz-response, .book-quiz form {
   display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr);
 }
