@@ -25,6 +25,7 @@ function Options({ label, value, items, onChange, disabled }) {
 }
 
 export default function Practice({ active, level, cards, records, quizCandidates, track, sound, review, onExitReview, ready, guestRemaining, saving, setSaving, progress }) {
+  const { active: pro } = useContext(Membership);
   const [savedIds, setSavedIds] = useState(() => new Set());
   const [optionsOpen, setOptionsOpen] = useState(false);
   const [mode, setMode] = useState('mcq');
@@ -77,11 +78,13 @@ export default function Practice({ active, level, cards, records, quizCandidates
       <div className="intro">
         <p className="kicker">German vocabulary <span className="intro-level">{level}</span></p>
         <h1>Vocabulary practice</h1>
-        <p>{guestRemaining === null
-          ? level === 'A1' ? 'Nouns and verbs from chapters 1–12.' : 'Nouns and verbs · ' + cards.length + ' words.'
-          : 'Guest practice · ' + guestRemaining + (guestRemaining === 1 ? ' answer left' : ' answers left')}
-        </p>
-        <Allowance kind="practice" />
+        <div className="practice-meta">
+          <p>{guestRemaining === null
+            ? level === 'A1' ? 'Nouns and verbs from chapters 1–12.' : 'Nouns and verbs · ' + cards.length + ' words.'
+            : 'Guest practice · ' + guestRemaining + (guestRemaining === 1 ? ' answer left' : ' answers left')}
+          </p>
+          <Allowance kind="practice" />
+        </div>
       </div>
       <div className="layout">
         <aside className="settings">
@@ -129,7 +132,10 @@ export default function Practice({ active, level, cards, records, quizCandidates
             <div className="deck-progress">
               <div className="session-line">
                 <strong>{level} progress</strong>
-                <span>{completedIds.size} / {cards.length} studied</span>
+                <div className="practice-progress-actions">
+                  <span>{completedIds.size} / {cards.length} studied</span>
+                  <a className="practice-progress-link" href="#progress">View progress {!pro && <span className="plan-badge" data-pro="true">Pro</span>} <span aria-hidden="true">→</span></a>
+                </div>
               </div>
               <progress value={completedIds.size} max={cards.length || 1} aria-label={level + ' vocabulary studied'} />
             </div>
