@@ -6,17 +6,14 @@ export function speakGerman(text, reportError) {
   }
 
   const voices = synthesis.getVoices();
-  const germanVoice = voices.find(voice => voice.lang.toLowerCase() === 'de-de')
-    ?? voices.find(voice => /^de(?:-|$)/i.test(voice.lang));
-  if (voices.length && !germanVoice) {
-    reportError('A German voice is needed for audio on this device.');
-    return;
-  }
+  const germanVoice = voices.find(voice => /^de[-_]DE$/i.test(voice.lang))
+    ?? voices.find(voice => /^de(?:[-_]|$)/i.test(voice.lang));
 
   reportError('');
-  synthesis.cancel();
+  if (synthesis.speaking || synthesis.pending) synthesis.cancel();
   const utterance = new window.SpeechSynthesisUtterance(text);
-  utterance.lang = germanVoice?.lang ?? 'de-DE';
+  // Some browsers can speak German even when their voice list omits it.
+  utterance.lang = germanVoice?.lang.replace('_', '-') ?? 'de-DE';
   if (germanVoice) utterance.voice = germanVoice;
   utterance.rate = .85;
   utterance.onerror = event => {
