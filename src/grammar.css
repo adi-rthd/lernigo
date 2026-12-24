@@ -196,3 +196,13 @@
   .book-tabs button { font-size: .85rem; }
   .chapter-link { padding: 12px 8px; gap: 10px; }
 }
+
+
+.grammar-search { max-width: 520px; margin-bottom: 20px; }
+.lesson-references { display: grid; gap: 14px; margin-top: 20px; min-width: 0; }
+.lesson-references > .grammar-table { min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 10px; }
+.lesson-references h2 { font-size: 1.1rem; margin-bottom: 10px; color: var(--forest-deep); }
+.lesson-references table { width: 100%; table-layout: fixed; }
+.lesson-references :is(th, td) { overflow-wrap: anywhere; text-align: left; }
+.lesson-guidance > .grammar-rule { padding: 14px; border: 1px solid var(--line); border-radius: 10px; }
+.grammar-table[data-wide=false] :is(th, td) { overflow-wrap: anywhere; }
