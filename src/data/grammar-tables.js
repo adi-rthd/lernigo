@@ -1,7 +1,9 @@
+import { lessonTables } from './grammar-lesson-tables.js';
+
 const genders = ['Fall', 'Maskulin', 'Feminin', 'Neutrum', 'Plural'];
 const persons = ['Person', 'ich', 'du', 'er / sie / es', 'wir', 'ihr', 'sie / Sie'];
 
-export const grammarTables = {
+const originalTables = {
   A1: [
     ['Bestimmte Artikel · Definite articles', genders, [
       ['Nominativ', 'der', 'die', 'das', 'die'],
@@ -18,10 +20,10 @@ export const grammarTables = {
       ['Akkusativ', 'keinen / meinen', 'keine / meine', 'kein / mein', 'keine / meine'],
       ['Dativ', 'keinem / meinem', 'keiner / meiner', 'keinem / meinem', 'keinen / meinen'],
     ]],
-    ['Personal pronouns', ['Nominativ', 'Akkusativ', 'Dativ'], [
-      ['ich', 'mich', 'mir'], ['du', 'dich', 'dir'], ['er', 'ihn', 'ihm'],
-      ['sie', 'sie', 'ihr'], ['es', 'es', 'ihm'], ['wir', 'uns', 'uns'],
-      ['ihr', 'euch', 'euch'], ['sie', 'sie', 'ihnen'], ['Sie', 'Sie', 'Ihnen'],
+    ['Personal pronouns', ['Nominativ', 'Akkusativ', 'Dativ', 'English subject'], [
+      ['ich', 'mich', 'mir', 'I'], ['du', 'dich', 'dir', 'you (informal singular)'], ['er', 'ihn', 'ihm', 'he'],
+      ['sie', 'sie', 'ihr', 'she'], ['es', 'es', 'ihm', 'it'], ['wir', 'uns', 'uns', 'we'],
+      ['ihr', 'euch', 'euch', 'you (informal plural)'], ['sie', 'sie', 'ihnen', 'they'], ['Sie', 'Sie', 'Ihnen', 'you (formal)'],
     ]],
     ['Präsens · Present tense', persons, [
       ['machen', 'mache', 'machst', 'macht', 'machen', 'macht', 'machen'],
@@ -89,3 +91,30 @@ export const grammarTables = {
     ]],
   ],
 };
+
+const chapterIds = {
+  'Bestimmte Artikel · Definite articles': [13, 17, 18, 19, 50],
+  'Unbestimmte Artikel · Indefinite articles': [14, 17, 18, 19],
+  'Kein and possessives (mein)': [21, 22, 55],
+  'Personal pronouns': [20, 54],
+  'Präsens · Present tense': [5, 6, 7],
+  'Modal verbs in the present': [24, 25, 26],
+  'Common prepositions by case': [31, 32, 50],
+  'Adjective endings': [59, 60, 61, 102],
+  'Wechselpräpositionen · Two-way prepositions': [33, 65, 66],
+  'Reflexive pronouns': [56, 57, 98],
+  'Comparison': [62, 63, 64],
+  'Perfekt and Präteritum · Common verbs': [37, 38, 76, 77, 78],
+  'Präteritum · Sein, haben and modals': [39, 70, 76],
+};
+
+const allTables = [
+  ...Object.values(originalTables).flat().map(table => [...table, chapterIds[table[0]]]),
+  ...Object.values(lessonTables).flat(),
+];
+const uniqueTables = [...new Map(allTables.map(table => [table[0], table])).values()];
+export const grammarTables = Object.fromEntries([
+  ['A1', 1, 40], ['A2', 41, 75], ['B1', 76, 110],
+].map(([level, first, last]) => [
+  level, uniqueTables.filter(([, , , ids]) => ids.some(id => id >= first && id <= last)),
+]));

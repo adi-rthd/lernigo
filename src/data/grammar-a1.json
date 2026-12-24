@@ -131,8 +131,8 @@
   {
     "id": 4,
     "title": "Personalpronomen — Subject pronouns",
-    "rule": "Subject pronouns are short words that stand in for names and nouns. Ich means I, du means informal singular you, er means he, sie means she, es means it, wir means we, ihr means informal plural you, and sie means they.\n\nUse capital Sie for formal you with one or several people, for example in a shop or office. The subject pronoun tells you which verb ending to choose. For objects, pick er, sie or es according to the grammatical gender of the noun, even when English uses it.",
-    "pattern": "ich / du / er, sie, es / wir / ihr / sie / Sie + matching finite verb.",
+    "rule": "Subject pronouns are short words that stand in for names and nouns. Use the table to match each German pronoun to its English meaning.\n\nUse capital Sie for formal you with one or several people, for example in a shop or office. The subject pronoun tells you which verb ending to choose. For objects, pick er, sie or es according to the grammatical gender of the noun, even when English uses it.",
+    "pattern": "Subject pronoun + matching conjugated verb.",
     "examples": [
       [
         "Ich bin müde.",
@@ -346,7 +346,7 @@
   {
     "id": 9,
     "title": "W-Fragen — Question words",
-    "rule": "German information questions usually start with a word beginning with W. Wer asks who, was what, wo where someone is, wohin where someone is going, woher where someone comes from, wann when, warum why, wie how, and wie viel how much.\n\nPut the conjugated verb immediately after the question word or phrase, then the subject. If wer itself is the subject, no extra subject is needed.",
+    "rule": "German information questions usually start with a word beginning with W. Choose the question word according to what you want to find out. For places, distinguish a location (wo), a destination (wohin), and an origin (woher). Study the table with English meanings and real questions.\n\nPut the conjugated verb immediately after the question word or phrase, then the subject. If wer itself is the subject, no extra subject is needed.",
     "pattern": "W-word + finite verb + subject + rest? When the question word is the subject, it replaces the subject: Wer kommt?",
     "examples": [
       [
@@ -820,7 +820,7 @@
     "id": 20,
     "title": "Personalpronomen in drei Fällen",
     "rule": "Pronouns change depending on the job they perform. Ich and du name the subject. Mich and dich replace accusative objects; mir and dir replace dative objects. For er, the object forms are ihn and ihm.\n\nLearn all three forms together and use the case demanded by the verb or preposition. If you know helfen needs dative, you will choose mir or dir without translating word for word.",
-    "pattern": "Nom/Akk/Dat: ich/mich/mir; du/dich/dir; er/ihn/ihm; sie/sie/ihr; es/es/ihm; wir/uns/uns; ihr/euch/euch; sie/sie/ihnen; Sie/Sie/Ihnen.",
+    "pattern": "Choose the pronoun from the nominative, accusative or dative column in the table, depending on the role it plays in the sentence.",
     "examples": [
       [
         "Ich sehe dich.",

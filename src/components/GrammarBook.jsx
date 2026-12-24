@@ -4,6 +4,7 @@ import { speakGerman } from '../germanSpeech.js';
 import { AskLink, ChapterExamples, Community } from './Community.jsx';
 import Berlin from './Berlin.jsx';
 import ChapterPractice from './ChapterPractice.jsx';
+import { GrammarTable, GrammarNote } from './GrammarReference.jsx';
 import { practiceQuestionCount } from '../chapterPractice.js';
 import '../grammar.css';
 
@@ -68,7 +69,7 @@ export default function GrammarBook({ section, learner, ready, data }) {
   return <section className="book">
     {failed && <p role="alert">Your browser couldn’t save this change. Copy any notes before leaving.</p>}
     {section === 'reference' || view === 'reference' ? <Reference level={level} reference={reference} />
-      : chapter ? <Lesson {...{ chapter, entry, level, save, all }} />
+      : chapter ? <Lesson {...{ chapter, entry, level, save, all }} tables={data.grammarTables?.[level]} notes={data.notes?.[level]} />
       : <Roadmap {...{ level, book, progress, view, data }} />}
   </section>;
 }
@@ -201,8 +202,10 @@ function VerbList({ verbs }) {
   </div>;
 }
 
-function Lesson({ chapter, level, entry, save, all }) {
+function Lesson({ chapter, level, entry, save, all, tables = [], notes = [] }) {
   const { id, title, rule, pattern, note, usage, examples, worked = [], model } = chapter;
+  const chapterTables = tables.filter(([, , , ids]) => ids.includes(id));
+  const chapterNotes = notes.filter(([, , , ids]) => ids.includes(id));
   const questionCount = practiceQuestionCount(chapter);
   const [tab, setTab] = useState(entry.answers?.length && entry.answers.length < questionCount ? 'Practice' : 'Lesson');
   const [error, setError] = useState('');
@@ -226,10 +229,13 @@ function Lesson({ chapter, level, entry, save, all }) {
     {tab === 'Lesson' && <div className="lesson-content">
       <section className="lesson-explanation" aria-labelledby="lesson-explanation-heading">
         <h2 id="lesson-explanation-heading">Understanding the grammar</h2>
-        <p>{rule}</p>
+        <p>{rule.replaceAll('->', '→')}</p>
+        {chapterTables.length > 0 && <div className="lesson-references" aria-label="Grammar tables to remember">
+          {chapterTables.map(table => <GrammarTable key={table[0]} table={table} />)}
+        </div>}
         <div className="book-pattern">
           <h2>{id === 3 ? 'Sound guide' : 'The pattern'}</h2>
-          <p>{pattern}</p>
+          <p>{pattern.replaceAll('->', '→')}</p>
           {breakdowns[id] && <dl className="book-parts">
             {breakdowns[id].map(([label, value]) => <div key={label}>
               <dt>{label}</dt><dd lang="de">{value}</dd>
@@ -255,7 +261,8 @@ function Lesson({ chapter, level, entry, save, all }) {
         </div>)}
       </section>
       <section className="lesson-guidance" aria-label="Using this grammar">
-        <div><h2>Watch out</h2><p>{note}</p></div>
+        {chapterNotes.map(note => <GrammarNote key={note[0]} note={note} />)}
+        <div><h2>Watch out</h2><p>{note.replaceAll('->', '→')}</p></div>
         <div><h2>Try it yourself</h2><p>{usage}</p>{model && <p className="lesson-model"><strong>Model answer</strong><br />{model}</p>}</div>
       </section>
       <div className="lesson-actions">

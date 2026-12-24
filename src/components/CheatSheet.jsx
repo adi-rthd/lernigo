@@ -1,7 +1,12 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { GrammarTable, GrammarNote } from './GrammarReference.jsx';
 
 export default function CheatSheet({ level, data: { grammarTables, reference } }) {
   const board = useRef(null);
+  const [query, setQuery] = useState('');
+  const matches = item => item.slice(0, 3).flat(Infinity).join(' ').toLowerCase().includes(query.trim().toLowerCase());
+  const visibleTables = (grammarTables[level] ?? []).filter(matches);
+  const visibleNotes = (reference[level] ?? []).filter(matches);
 
   // Each card spans only its rendered height plus the gap, even after a font or width change.
   useLayoutEffect(() => {
@@ -16,34 +21,18 @@ export default function CheatSheet({ level, data: { grammarTables, reference } }
     });
     for (const card of grid.children) observer.observe(card);
     return () => observer.disconnect();
-  }, [level, grammarTables, reference]);
+  }, [level, grammarTables, reference, query]);
 
   return (
     <section id="cheat-sheet">
       <div className="intro"><p className="kicker">German grammar</p><h1>Cheat sheet</h1><p>Review {level} grammar rules and examples.</p></div>
-      <div className="grammar-board" ref={board} key={level}>
-        {grammarTables[level].map(([title, headers, rows]) => (
-          <article key={title} className="panel grammar-table" data-wide={headers.length > 3}>
-            <h2>{title}</h2>
-            <div className="table-scroll" tabIndex={0} role="region" aria-label={title}>
-              <table aria-label={title} lang="de" data-columns={headers.length}>
-                <thead><tr>{headers.map(header => <th key={header} scope="col">{header}</th>)}</tr></thead>
-                <tbody>{rows.map(([label, ...values], index) => (
-                  <tr key={index}><th scope="row">{label}</th>{values.map((value, column) => (
-                    <td key={headers[column + 1]} data-label={headers[column + 1]}>{value}</td>
-                  ))}</tr>
-                ))}</tbody>
-              </table>
-            </div>
-          </article>
-        ))}
-        {reference[level].map(([title, rule, example]) => (
-          <article key={title} className="panel grammar-rule">
-            <h2>{title}</h2>
-            <p>{rule}</p>
-            <p lang="de">{example}</p>
-          </article>
-        ))}
+      <label className="field grammar-search">Find a grammar topic
+        <input type="search" placeholder="Question words, pronouns, past tense…" value={query} onChange={event => setQuery(event.target.value)} />
+      </label>
+      <div className="grammar-board" ref={board} key={level + query}>
+        {visibleTables.map(table => <GrammarTable key={table[0]} table={table} />)}
+        {visibleNotes.map(note => <GrammarNote key={note[0]} note={note} />)}
+        {!visibleTables.length && !visibleNotes.length && <p role="status">No matching grammar references.</p>}
       </div>
     </section>
   );
