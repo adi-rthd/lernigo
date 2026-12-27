@@ -1,3 +1,5 @@
+import prompts from '../content/writing.json';
+import Reader from './Reader.jsx';
 import { AskLink } from './Community.jsx';
 import { studyDay } from '../challenges.js';
 import { german } from '../study.js';
@@ -158,6 +160,24 @@ export default function LearnCourse({ lessonId, learner, courseLevel, data }) {
     heading.current?.focus({ preventScroll: true });
   }, [lessonId]);
 
+  if (lessonId === 'reading' || lessonId === 'writing') {
+    const reading = lessonId === 'reading';
+    const ids = reading ? readingIds(course) : writingIds(course);
+    const next = ids.find(id => !Object.hasOwn(results, id)) ?? ids[0];
+    const tasks = prompts.filter(item => item.level === courseLevel && item.topic?.trim() && item.paragraph?.trim());
+    return <section className="a1-content">
+      <div className="intro">
+        <a className="course-back" href={route}>← {courseLevel} course</a>
+        <h1 ref={heading} tabIndex={-1}>{reading ? 'Reading' : 'Writing'} · {courseLevel}</h1>
+        {next && <a className="outline" href={route + '/' + next}>Continue course exercise →</a>}
+      </div>
+      {reading ? <Reader level={courseLevel} learner={learner} practice />
+        : tasks.length ? tasks.map((task, i) => <WritingPractice key={i} title={task.topic}
+          exercise={{ prompt: task.paragraph, model: task.model ? [task.model] : [] }} />)
+        : <p role="status">No extra writing prompts yet. Try a course exercise above.</p>}
+    </section>;
+  }
+
   function selectTopic(id) {
     setTopicsOpen(false);
     if (lesson?.id === id) heading.current?.focus();
@@ -293,14 +313,23 @@ export default function LearnCourse({ lessonId, learner, courseLevel, data }) {
   );
 }
 
+function readingIds({ activities }) {
+  return activities.filter(item => item.passage || ['review-reading', 'rental-ads-a1'].includes(item.id))
+    .map(item => item.id);
+}
+
+function writingIds({ topics }) {
+  return topics.find(topic => topic.title === 'Writing').lessons;
+}
+
 function SkillPicker({ course, results, level, vocabulary }) {
   const { topics, activities, route } = course;
   const idsFor = predicate => activities.filter(predicate).map(item => item.id);
   const grammar = topics.filter(topic => /^(Sentence|Verb|Cases|Comparisons)/.test(topic.title));
   const skills = [
     ['Grammar', 'M3 19 9 4l6 15M5 14h8m8-2v7m0-4a3 3 0 1 0 0 2', [...new Set(grammar.flatMap(topic => topic.lessons))]],
-    ['Reading', 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14', idsFor(item => item.passage || ['review-reading', 'rental-ads-a1'].includes(item.id))],
-    ['Writing', 'M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4M12 21h9', topics.find(topic => topic.title === 'Writing').lessons],
+    ['Reading', 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14', readingIds(course)],
+    ['Writing', 'M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4M12 21h9', writingIds(course)],
     ['Speaking', 'M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5 10v1a7 7 0 0 0 14 0v-1M12 18v4m-4 0h8', level === 'A1' ? ['introductions', 'review-speaking'] : ['work-and-study', 'a2-review-writing-speaking']],
     ['Listening', 'M3 16v-4a9 9 0 0 1 18 0v4M3 13h4v7H5a2 2 0 0 1-2-2zm18 0h-4v7h2a2 2 0 0 0 2-2z', idsFor(item => item.audio)],
     ['Vocabulary', 'M3 3h14v4M3 3v14h4M7 7h14v14H7zM11 12h6m-6 4h4', []],
@@ -317,8 +346,9 @@ function SkillPicker({ course, results, level, vocabulary }) {
         const deck = label === 'Vocabulary' ? vocabulary : null;
         const total = deck?.total ?? ids.length;
         const completed = deck?.studied ?? ids.filter(id => Object.hasOwn(results, id)).length;
+        const destination = label === 'Reading' || label === 'Writing' ? label.toLowerCase() : next;
         return <a className="skill-tile" key={label}
-          href={next ? route + '/' + next : level === 'A2' ? '#practice/a2' : '#practice'}>
+          href={destination ? route + '/' + destination : level === 'A2' ? '#practice/a2' : '#practice'}>
           <span className="skill-ring" aria-hidden="true"
             style={{ '--skill-progress': (total ? completed / total * 360 : 0) + 'deg' }}>
             <span><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor"
@@ -379,19 +409,19 @@ function GrammarTable({ notes }) {
   );
 }
 
-function WritingPractice({ exercise }) {
+function WritingPractice({ exercise, title = 'Write your own message' }) {
   return (
     <div className="panel a1-card a1-writing">
-      <h2>Write your own message</h2>
+      <h2>{title}</h2>
       <p>{exercise.prompt}</p>
       <label className="field">Your German message
         <textarea autoComplete="off" lang="de" rows={6} />
       </label>
-      <details>
-        <summary>Show model and checklist</summary>
+      {!!exercise.model.length && <details>
+        <summary>{exercise.checks ? 'Show model and checklist' : 'Show sample answer'}</summary>
         <p className="a1-model-message" lang="de">{exercise.model.join('\n')}</p>
-        <ul>{exercise.checks.map(check => <li key={check}>{check}</li>)}</ul>
-      </details>
+        {exercise.checks && <ul>{exercise.checks.map(check => <li key={check}>{check}</li>)}</ul>}
+      </details>}
     </div>
   );
 }

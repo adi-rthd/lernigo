@@ -1,0 +1,14 @@
+[
+  {
+    "level": "A1",
+    "topic": "Running late",
+    "paragraph": "Your bus is ten minutes late. Write a short message to your boss. Apologise, explain why and say when you will arrive.",
+    "model": "Guten Morgen Frau Weber,\nes tut mir leid, mein Bus hat Verspätung. Ich bin um 9:10 Uhr im Büro.\nViele Grüße\nMia"
+  },
+  {
+    "level": "A2",
+    "topic": "Reschedule an appointment",
+    "paragraph": "You have a doctor's appointment on Monday, but you have to work. Write an email to the practice. Explain the problem, suggest Wednesday morning and ask for confirmation.",
+    "model": "Sehr geehrtes Praxisteam,\nleider kann ich am Montag nicht kommen, weil ich arbeiten muss. Haben Sie am Mittwochvormittag einen Termin frei? Bitte bestätigen Sie mir den neuen Termin per E-Mail.\nMit freundlichen Grüßen\nJonas Weber"
+  }
+]
