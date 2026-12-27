@@ -92,7 +92,9 @@ function Drill({ skill, tasks }) {
   return (
     <div className="panel a1-card exam-task">
       <h2 ref={heading} tabIndex={-1}>{skills[skill]} · {index + 1} of {tasks.length}</h2>
+      {task.topic && <h3>{task.topic}</h3>}
       {skill === 'reading' && <p className="exam-passage" lang="de">{task.stimulus}</p>}
+      {skill === 'writing' && task.paragraph && <p className="exam-passage" lang="de">{task.paragraph}</p>}
       {skill === 'listening' && <>
         <button className="outline" type="button" onClick={() => speakGerman(task.stimulus, setAudioError)}>Play audio</button>
         {audioError && <p role="status">{audioError}</p>}

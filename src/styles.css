@@ -685,6 +685,7 @@ dialog::backdrop { background: var(--backdrop); }
 .exam-task .a1-choices, .exam-task .a1-actions, .exam-task > .field, .exam-fields { width: 100%; margin: 0; }
 .exam-passage { width: 100%; background: var(--tint); padding: 12px; border-radius: 8px; }
 .exam-passage h3 { margin: 0 0 8px; }
+.exam-passage[lang="de"] { white-space: pre-wrap; overflow-wrap: anywhere; }
 .exam-source { text-decoration: underline; }
 .exam-mock { width: 100%; }
 .exam-mock-audio { display: grid; gap: 6px; margin-top: 12px; }
