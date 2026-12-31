@@ -32,14 +32,8 @@ export function usePro(user) {
     window.scrollTo(0, 0);
   }
 
-  useEffect(() => {
-    if (!receipt) return;
-    function clearOnExit() {
-      if (location.hash !== '#pro') setReceipt(null);
-    }
-    window.addEventListener('hashchange', clearOnExit);
-    return () => window.removeEventListener('hashchange', clearOnExit);
-  }, [receipt]);
+  // Keep the submitted checkout receipt when navigating within this session.
+  // Only a confirmed payment or a change of account clears it.
 
   const check = useCallback(async (action = 'status', headers = {}, onResult) => {
     const controller = session.current;
@@ -309,13 +303,42 @@ function PaymentReturn({ receipt }) {
     return () => { stopped = true; clearTimeout(timer); };
   }, [verified, paid, check, attempt]);
 
-  if (paid) return <Welcome />;
-  return <div className="payment-return" role="status">
-    {failed ? <>
-      We’re still waiting for payment confirmation.
-      <button type="button" className="outline" onClick={() => { setFailed(false); setAttempt(value => value + 1); }}>Check again</button>
-      <button type="button" className="text-button" onClick={clearReceipt}>View subscription status</button>
-    </> : 'Confirming your payment…'}
+  const heading = paid ? 'Payment confirmed' : failed
+    ? verified ? 'Awaiting subscription activation' : 'Payment verification unavailable'
+    : verified ? 'Activating your subscription…' : 'Verifying your payment…';
+  return <div className="plan-grid">
+    <div className="journal-page"><Berlin /><div className="journal-lesson">
+      <p className="journal-unit">Lernigo Pro</p>
+      <h2>Make every lesson count.</h2>
+      <p>Unlimited practice, games, grammar lessons and progress tracking.</p>
+    </div></div>
+    <section className="plan-card manage-plan" aria-label="Payment status">
+      <div className="session-line">
+        <h2>Lernigo Pro</h2>
+        <span className="plan-badge" data-pro={paid}>{paid ? 'Active' : 'Pending'}</span>
+      </div>
+      <div className="cancel-box" role="status" aria-live="polite">
+        <h2>{heading}</h2>
+        {paid ? <p>Your Pro subscription is active.</p> : <p>{failed
+          ? verified
+            ? 'Your checkout was verified, but your Pro subscription is not active yet.'
+            : 'We couldn’t verify your payment right now. This does not mean the payment failed.'
+          : 'We’re checking your payment with Razorpay. Pro unlocks only after confirmation.'}</p>}
+      </div>
+      {paid ? <>
+        <Welcome />
+        <a className="primary" href="#learn" onClick={clearReceipt}>Start learning →</a>
+        <button type="button" className="outline" onClick={clearReceipt}>Manage subscription</button>
+      </> : <>
+        <div className="session-line"><span>Current access</span><PlanBadge /></div>
+        <p>Do not make another payment while this checkout is being verified.</p>
+        <button type="button" className="primary" disabled={!failed}
+          onClick={() => { setFailed(false); setAttempt(value => value + 1); }}>
+          {failed ? 'Check payment again' : 'Checking payment…'}
+        </button>
+        <a className="outline" href="#home">Back to home</a>
+      </>}
+    </section>
   </div>;
 }
 
@@ -471,15 +494,22 @@ export default function Pro({ signIn, feature }) {
   const displayed = review ? { ...billing, term: selection.term } : billing;
   const manage = displayed?.term;
   const test = billing?.mode === 'test' && billing.canSubscribe;
+  if (receipt) return <section id="plans">
+    <header className="plan-heading">
+      <h1>Your subscription</h1>
+      {receipt.mode === 'test' && <p role="status">Razorpay test mode · Simulated payments only</p>}
+    </header>
+    <PaymentReturn key={receipt.response.razorpay_subscription_id} receipt={receipt} />
+    <p className="billing-note">Razorpay handles your payment details securely.</p>
+  </section>;
   return <section id="plans">
     <header className="plan-heading">
-      <h1>{manage || receipt ? 'Your subscription' : feature ? feature + ' is part of Pro' : 'Choose your plan'}</h1>
-      {receipt && !feature && <PaymentReturn receipt={receipt} />}
+      <h1>{manage ? 'Your subscription' : feature ? feature + ' is part of Pro' : 'Choose your plan'}</h1>
       {test && <p role="status">Razorpay test mode · Simulated payments only</p>}
       {billing && !billing.canSubscribe && <p>Subscriptions are currently unavailable.</p>}
     </header>
     {user && (!billing || error) && <CheckStatus />}
-    {receipt && !active ? null : billing?.state === 'processing' ? <div className="plan-status">
+    {billing?.state === 'processing' ? <div className="plan-status">
       Checking an earlier checkout request. Please wait before trying again.
       <button className="outline" disabled={pending} onClick={() => check()}>Refresh status</button>
     </div> : manage ? <div className="plan-grid">
